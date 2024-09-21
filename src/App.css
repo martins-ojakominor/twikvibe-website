@@ -10,3 +10,30 @@ body{
     transition:linear, 1000ms;
     scroll-behavior: smooth;
 }
+
+@font-face {
+    font-family:"twikVibe-font-bold";
+    src: url("./assets/fonts/LiberationSans-Bold.ttf");
+}
+
+@font-face {
+    font-family:"twikVibe-font-regular";
+    src: url("./assets/fonts/LiberationSans-Regular.ttf");
+}
+
+:root{
+    --twikVibe-dark-theme-bg-color:"#1C1B1B";
+    --twikVibe-light-theme-bg-color:"ivory";
+    --twikVibe-brand-color:"#2B9FFF"; 
+    --twikVibe-dark-btn-color:"#252424";
+    --twikVibe-light-btn-color:"#F3F4F4";
+    --twikVibe-light-theme-color:"#F3F4F4";
+    --twikVibe-dark-theme-color:"#252424";
+    --twikVibe-dark-text-color:"#1C1B1B";
+    --twikVibe-light-text-color:"ivory";
+    --twikVibe-danger-zone-bg-color:"#FD1414";
+    --twikVibe-danger-zone-btn-color:"#FF3F1D";
+    --twikVibe-bold-font:"twikVibe-font-bold";
+    --twikVibe-regular-font:"twikVibe-font-bold";
+}
+
