@@ -31,9 +31,11 @@ body{
     --twikVibe-dark-theme-color:"#252424";
     --twikVibe-dark-text-color:"#1C1B1B";
     --twikVibe-light-text-color:"ivory";
-    --twikVibe-danger-zone-bg-color:"#FD1414";
-    --twikVibe-danger-zone-btn-color:"#FF3F1D";
+    --twikVibe-red-danger-zone-bg-color:"#FD1414";
+    --twikVibe-red-danger-zone-btn-color:"#FF3F1D";
     --twikVibe-bold-font:"twikVibe-font-bold";
     --twikVibe-regular-font:"twikVibe-font-bold";
+    --twik-dark-grey-bg:"#222222";
+    --twik-light-grey-bg:"#F3F4F4"
 }
 
