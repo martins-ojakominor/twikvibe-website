@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom';
+import DarkMode from '../utils/Darkmode';
 
 const Homepage = () => {
     const response = '';
@@ -16,6 +17,9 @@ const Homepage = () => {
                 localStorage.clear()
                 navigate('/login')
             }}>logout</button>
+
+
+            <DarkMode />
         </div>
     )
 }

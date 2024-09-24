@@ -3,18 +3,157 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom"
 import { API_ROUTE } from "../../utils/Api";
 import styled from "styled-components";
+import {jwtDecode} from "jwt-decode";
+import blackBackgroundImage from "../../assets/loaders/blackdesign.png";
+import whiteBackgroundImage from "../../assets/loaders/whitedesign.png";
+import GoogleIcon from "../../assets/icons/google-icon.svg";
+import { TiWarningOutline } from "react-icons/ti";
 
-const Container = styled.div``;
-const InnerContainer = styled.div``;
-const FormContainer = styled.form``;
-const InputContainer = styled.div`
+
+const Container = styled.div`
+    // background-image: ${({ theme }) => (theme === 'dark' ? `url(${blackBackgroundImage})` : `url(${blackBackgroundImage})`)};
+    background-size: cover; 
+    background-position: center; 
+    width: 100vw;
+    height: 100vh; 
     display: flex;
+    justify-content: center;
+    align-items: center;
+    // padding: 20px;
+
+    @media screen and (max-width: 500px){
+        background-image: none;
+
+    }
+
+    @media screen and (max-height: 400px){
+        height: auto; 
+    }
+`;
+const InnerContainer = styled.div`
+    width: 350px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    @media screen and (max-width: 500px){
+        width: 90%;
+
+    }
+`;
+const LogoContainer = styled.div``;
+const Logo = styled.img``;
+const WelcomeText = styled.h1`
+    font-weight: 600;
+    font-size: 18px;
+    text-align: center;
+    color: var(--twikVibe-light-text-color);
+`;
+const FormContainer = styled.form`
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+`;
+const InputContainer = styled.label`
+    display: flex;
+    padding: 8px;
+    background-color: var(--twikVibe-dark-grey-bg);
+    border-radius: 5px;
+    border: 2px solid var(--twikVibe-dark-grey-bg);
+    align-items: center;
+    gap: 5px;
+    justify-content: space-between;
+
+    &:focus-within{
+        border: 2px solid var(--twikVibe-brand-color);
+    }
 `;
 const Input = styled.input`
     flex: 1;
+    width: 100%:
+    font-size: 16px;
+    background: none;
+    border: none;
+    padding: 5px;
+    color: var(--twikVibe-light-text-color);
+    font-weight: 600;
 `;
-const LoginButton = styled.button``;
-const SignupText = styled.h4``;
+const ForgotPassword = styled.div`
+    background: var( --twikVibe-dark-theme-bg-color);
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: var(--twikvibe-grey-color);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+`;
+const LoginButton = styled.button`
+    width: 100%;
+    padding: 15px;
+    // background: var(--twikVibe-brand-color);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--twikvibe-white-color);
+`;
+const SignupText = styled.div`
+    font-size: 13px;
+    color: var(--twikVibe-light-text-color);
+    font-weight: 600;
+    text-align: center;
+`;
+
+const CustomGoogleSignIn = styled.div`
+    color: var(--twikVibe-dark-text-color);
+    font-size: 13px;
+    font-weight: 600;
+    background: var( --twikVibe-light-theme-bg-color);
+    text-align: center;
+    padding: 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    justify-content: center;
+`;
+
+const GoogleIconCon = styled.div`
+    width: 15px;
+    height: 15px;
+`;
+
+const GoogleImage = styled.img`
+    width: 100%;
+    height: 100%;
+`;
+
+const OrSection = styled.div`
+    display: flex;
+    gap: 10px;
+    color: var(--twikvibe-grey-color);
+    align-items: center;
+    padding: 0px 10px;
+`;
+
+const OrLine = styled.div`
+    height: 1px;
+    flex: 1;
+    background: #5c5c5c;
+`;
+const Error = styled.div`
+    color:var(--twikvibe-white-color);
+    background: var(--twikVibe-red-danger-zone-bg-color);
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+`;
 
 // use the email validator to confirm if the login data is an email or regular text
 function isValidEmail(email) {
@@ -22,7 +161,10 @@ function isValidEmail(email) {
     return emailRegex.test(email);
 }
 
+
+
 const Loginpage = () => {
+
     // login type
     const [isGoogleLogin, setIsGoogleLogin] = useState(false);
     const [isUserNameLogin, setIsUserNameLogin] = useState(false);
@@ -105,16 +247,27 @@ const Loginpage = () => {
                 isEmailLogin
             })
 
-            const { accessToken, refreshToken } = response.data;
+            // usernameMartins
+            // martinstega1@gmail.com
 
+            const { darkModeTheme, emailActivated, accessToken, refreshToken } = response.data;
 
+            const userId = jwtDecode(accessToken);
+            console.log(userId.userId)
 
             // set access refresh tokens to local storage
             localStorage.setItem('accessToken', accessToken)
             localStorage.setItem('refreshToken', refreshToken)
+            localStorage.setItem('userId', userId.userId)
 
-            // check if the user email is activated and navigate the user to the homepage
-            const {emailActivated} = await checkIfUserEmailIsActivated(accessToken);
+            // check if the darkModeTheme is set to true and show dark mode
+            if(darkModeTheme){
+                document.querySelector("body").setAttribute('data-theme', 'dark')
+                localStorage.setItem('selectedTheme', 'dark')
+            }else{
+                document.querySelector("body").setAttribute('data-theme', 'light')
+                localStorage.setItem('selectedTheme', 'light')
+            }
 
 
             if(emailActivated){
@@ -122,6 +275,7 @@ const Loginpage = () => {
             }else{
                 navigate(`/activate-email`);
             }
+
             setLoading(false)
 
         } catch (error) {
@@ -130,44 +284,41 @@ const Loginpage = () => {
         }
     }
 
-    const checkIfUserEmailIsActivated =async(accessToken)=>{
-        try {
-            const response = await axios.post(`${API_ROUTE}getUser`,{
-                accessToken
-            })
-
-            const emailActivated = response.data.emailActivated
-
-
-            return {emailActivated};
-        } catch (error) {
-            console.log(error)
-        }
-    }
-
     return (
         <Container>
 
-            {error}<br/><br/>
-
-            {loading?'loading...':''}
-
+        
             <InnerContainer>
+                <WelcomeText>Hey, welcome back.</WelcomeText>
+
                 <FormContainer onSubmit={login}>
+                    {error&&<Error><TiWarningOutline />{error}</Error>}
                     <InputContainer>
                         <Input disabled={loading} value={loginData} onChange={(e)=>onLoginDataChange(e)} placeholder="Username or email address"/>
                     </InputContainer>
 
                     <InputContainer>
                         <Input type={passwordHide?"password":"text"} disabled={loading} value={password} onChange={(e)=>onPasswordChange(e)} placeholder="Password"/>
-                        <div onClick={()=>setPasswordHide(prev=>!prev)}>{passwordHide?'show':'hide'}</div>
+                        <Link className="transparent_click" to='/reset-password'><ForgotPassword>Forgot?</ForgotPassword></Link>
+                        {/* <ForgotPassword onClick={()=>setPasswordHide(prev=>!prev)}>{passwordHide?'show':'hide'}</ForgotPassword> */}
                     </InputContainer>
 
-                    <LoginButton disabled={loading} type="submit" onClick={login}>Login</LoginButton>
+                    {loading
+                    ?<LoginButton style={{background: 'var(--twikVibe-darker-brand-color)', cursor:'not-allowed'}} disabled={loading}>Loading...</LoginButton>
+                    :<LoginButton style={{background: 'var(--twikVibe-brand-color)'}} disabled={loading} type="submit" onClick={login}>Login</LoginButton>}
                 </FormContainer>
 
-                <SignupText>Don't have an account, <Link to='/signup'>Sign Up</Link></SignupText>
+                <OrSection>
+                    <OrLine/>
+                    or
+                    <OrLine/>
+                </OrSection>
 
+                <CustomGoogleSignIn onClick={() => login()}><GoogleIconCon><GoogleImage src={GoogleIcon}/></GoogleIconCon>Login with Google</CustomGoogleSignIn>
+
+                <SignupText>Don't have an account? <Link className="transparent_click" style={{color:' var(--twikVibe-brand-color)'}} to='/signup'>Sign Up</Link></SignupText>
+                    
+                
             </InnerContainer>
             
         </Container>

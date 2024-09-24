@@ -1,16 +1,3 @@
-*{
-    padding: 0;
-    margin: 0;
-    /* transition: all .3s ease-in-out; */
-    outline:none;
-
-}
-
-body{
-    transition:linear, 1000ms;
-    scroll-behavior: smooth;
-}
-
 @font-face {
     font-family:"twikVibe-font-bold";
     src: url("./assets/fonts/LiberationSans-Bold.ttf");
@@ -22,20 +9,82 @@ body{
 }
 
 :root{
-    --twikVibe-dark-theme-bg-color:"#1C1B1B";
-    --twikVibe-light-theme-bg-color:"ivory";
-    --twikVibe-brand-color:"#2B9FFF"; 
-    --twikVibe-dark-btn-color:"#252424";
-    --twikVibe-light-btn-color:"#F3F4F4";
-    --twikVibe-light-theme-color:"#F3F4F4";
-    --twikVibe-dark-theme-color:"#252424";
-    --twikVibe-dark-text-color:"#1C1B1B";
-    --twikVibe-light-text-color:"ivory";
-    --twikVibe-red-danger-zone-bg-color:"#FD1414";
-    --twikVibe-red-danger-zone-btn-color:"#FF3F1D";
-    --twikVibe-bold-font:"twikVibe-font-bold";
-    --twikVibe-regular-font:"twikVibe-font-bold";
-    --twik-dark-grey-bg:"#222222";
-    --twik-light-grey-bg:"#F3F4F4"
+    --twikVibe-dark-theme-bg-color: #1C1B1B;
+    --twikVibe-light-theme-bg-color: #fff;
+    --twikVibe-brand-color: #2B9FFF; 
+    --twikVibe-darker-brand-color: #8dc2ee; 
+    --twikVibe-dark-btn-color: #252424;
+    --twikVibe-light-btn-color: ivory;
+    --twikVibe-light-theme-color: #fff;
+    --twikVibe-dark-theme-color: #252424;
+    --twikVibe-dark-text-color: #1C1B1B;
+    --twikVibe-light-text-color: #fff;
+    --twikVibe-red-danger-zone-bg-color: #FD1414;
+    --twikVibe-red-danger-zone-btn-color: #FF3F1D;
+    --twikVibe-bold-font: "twikVibe-font-bold";
+    --twikVibe-regular-font: "twikVibe-font-regular";
+    --twikVibe-dark-grey-bg: #222222;
+    --twikVibe-light-grey-bg: #F3F4F4;
+    --twikvibe-grey-color: #92928a;
+    --twikvibe-white-color: #fff;
 }
 
+
+[data-theme="dark"]{
+    --twikVibe-dark-theme-bg-color: #1C1B1B;
+    --twikVibe-light-theme-bg-color: #fff;
+    --twikVibe-dark-btn-color: #252424;
+    --twikVibe-light-btn-color: #fff;
+    --twikVibe-light-theme-color: #fff;
+    --twikVibe-dark-theme-color: #252424;
+    --twikVibe-dark-text-color: #1C1B1B;
+    --twikVibe-light-text-color: #fff;
+    --twikVibe-dark-grey-bg: #222222;
+    --twikVibe-light-grey-bg:  #F3F4F4;
+}
+
+[data-theme="light"]{
+    --twikVibe-dark-theme-bg-color: #fff;
+    --twikVibe-light-theme-bg-color: #1C1B1B;
+    --twikVibe-dark-btn-color: #fff;
+    --twikVibe-light-btn-color: #252424;
+    --twikVibe-light-theme-color: #252424;
+    --twikVibe-dark-theme-color: #fff;
+    --twikVibe-dark-text-color: #fff;
+    --twikVibe-light-text-color: #1C1B1B;
+    --twikVibe-dark-grey-bg: #F3F4F4;
+    --twikVibe-light-grey-bg: #222222;
+}
+
+*{
+    padding: 0;
+    margin: 0;
+    /* transition: all .3s ease-in-out; */
+    outline:none;
+}
+
+
+body {
+    scroll-behavior: smooth;
+    /* background-color: var(--twikVibe-dark-theme-bg-color);
+    color: var(--twikVibe-light-text-color); */
+    font-family: var(--twikVibe-regular-font);
+}
+
+/* Dark mode styles */
+body[data-theme="dark"] {
+    background-color: var(--twikVibe-dark-theme-bg-color);
+    color: var(--twikVibe-light-text-color);
+}
+
+/* Light mode styles */
+body[data-theme="light"] {
+    background-color: var(--twikVibe-dark-theme-bg-color);
+    color: var(--twikVibe-light-text-color);
+}
+
+
+.transparent_click{
+    text-decoration: none;
+    outline: none;
+}
