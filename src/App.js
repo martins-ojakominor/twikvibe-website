@@ -9,21 +9,30 @@ import SplashScreen from './pages/SplashScreen';
 import ActivateEmailpage from './pages/ath_pages/ActivateEmailpage';
 import Notfoundpage from './pages/Notfoundpage';
 import ResetPassword from './pages/ath_pages/ResetPassword';
+import Searchpage from './pages/Searchpage';
+import Notificationspage from './pages/Notificationspage';
+import Inboxpage from './pages/Inboxpage';
+import Header from './components/Header';
 
 function App() {
     const [showSplashScreen, setShowSplashScreen] = useState(true);
+    const [showHeader, setShowHeader] = useState(true);
 
 
     return (
-        <div>
+        <div style={{display:'flex'}}>
             {/* show splash screen for some seconds */}
             {showSplashScreen
-            ?<SplashScreen setShowSplashScreen={setShowSplashScreen}/>
-            :<Routes>
-
+            ?<SplashScreen setShowSplashScreen={setShowSplashScreen}/> 
+            :<>
+                <Header/>
+                <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
                     <Route path='/' element={<Homepage/>}/>
+                    <Route path='/search' element={<Searchpage/>}/>
+                    <Route path='/notifications' element={<Notificationspage/>}/>
+                    <Route path='/inbox' element={<Inboxpage/>}/>
                 {/* </Route> */}
 
                 {/* unauthenticated routes */}
@@ -36,7 +45,8 @@ function App() {
 
                 <Route path='*' element={<Notfoundpage/>}/>
                 
-            </Routes>}
+            </Routes>
+            </>}
         </div>
     );
 }

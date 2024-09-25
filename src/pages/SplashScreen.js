@@ -89,7 +89,14 @@ const SplashScreen = ({ setShowSplashScreen }) => {
     }, [accessToken, setShowSplashScreen, navigate]);
 
     useEffect(() => {
-        getUserData();
+        // getUserData();
+        const theme = 'light';
+        document.querySelector("body").setAttribute('data-theme', theme);
+        localStorage.setItem('selectedTheme', theme);
+        
+        setTimeout(() => {
+            setShowSplashScreen(false);
+        }, 2000);
     }, [accessToken, getUserData]);
 
     const theme = localStorage.getItem('selectedTheme') || 'light'; // Default to light
