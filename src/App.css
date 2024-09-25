@@ -102,3 +102,12 @@ body[data-theme="light"] {
     border-radius: 5px;
 }
 
+.app{
+    display: flex;
+}
+
+@media screen and (max-width: 600px){
+    .app{
+        display: block;
+    }
+}

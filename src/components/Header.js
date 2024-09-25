@@ -4,6 +4,12 @@ import NavButton from "./NavButton";
 import { useState } from "react";
 
 const Container = styled.div`
+    position: sticky;
+    top: 0;
+    z-index: 10;
+`;
+
+const DesktopContainer = styled.div`
     display: flex;
     position: sticky;
     top: 0;
@@ -58,9 +64,19 @@ const MenuContainer = styled.div`
 `;
 
 
+const MobileContainer = styled.div`
+    display: none;
+    justify-content: space-between;
+    padding: 10px;
+    
+    @media screen and (max-width: 600px){
+        display: flex;
+    }
+`;
 
 
-const Header = () => {
+
+const Header = ({ showBackButton }) => {
 
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
@@ -85,29 +101,48 @@ const Header = () => {
 
     return (
         <Container>
+
+            {/* side bar for desktop screen */}
+            <DesktopContainer>
         
-            <Link className='transparent_click' to='/'>
-                <LogoContainer style={{transform: `scale(${logoScale})`}} onClick={handleLogoClick}>
-                    logo
-                </LogoContainer>
-            </Link>
+                <Link className='transparent_click' to='/'>
+                    <LogoContainer style={{transform: `scale(${logoScale})`}} onClick={handleLogoClick}>
+                        logo
+                    </LogoContainer>
+                </Link>
 
-            <NavigationContainer>
-                
-                <NavButton text='icon' link='/'/>
-                <NavButton text='icon' link='/search'/>
-                <NavButton text='icon' link='/create'/>
-                <NavButton text='icon' link='/inbox'/>
-                <NavButton text='icon' link='/notifications'/>
-                <NavButton text='icon' link='/profile'/>
+                <NavigationContainer>
+                    
+                    <NavButton text='icon' link='/'/>
+                    <NavButton text='icon' link='/search'/>
+                    <NavButton text='icon' link='/create'/>
+                    <NavButton text='icon' link='/inbox'/>
+                    <NavButton text='icon' link='/notifications'/>
+                    <NavButton text='icon' link='/profile'/>
 
-            </NavigationContainer>
+                </NavigationContainer>
 
-            <MenuContainer style={{ transform: `scale(${menuScale})`, color: menuColor&&menuColor }} onClick={handleMenuClick}>
-                menu
-            </MenuContainer>
+                <MenuContainer style={{ transform: `scale(${menuScale})`, color: menuColor&&menuColor }} onClick={handleMenuClick}>
+                    menu
+                </MenuContainer>
 
+            </DesktopContainer>
+
+            {/* header for mobile */}
+            <MobileContainer>
+                <div></div>
+
+                <Link className='transparent_click' to='/'>
+                    <LogoContainer style={{transform: `scale(${logoScale})`}} onClick={handleLogoClick}>
+                        logo
+                    </LogoContainer>
+                </Link>
+
+                <div></div>
+
+            </MobileContainer>
         </Container>
+        
     )
 }
 

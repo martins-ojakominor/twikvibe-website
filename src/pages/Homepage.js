@@ -2,8 +2,7 @@ import styled from 'styled-components';
 import Header from '../components/Header';
 import Posts from '../components/Posts';
 import Frames from '../components/Frames';
-import { useCallback } from 'react';
-import MobileNav from '../components/MobileNav';
+import { useCallback, useEffect } from 'react';
 // import DarkMode from '../utils/Darkmode';
 
 
@@ -41,7 +40,11 @@ const MenuContainer = styled.div`
     display: flex;
     align-items: center;
     position: sticky;
-    top: 0;
+    top: 0px;
+
+    @media screen and (max-width: 600px){
+        top: 50px;
+    }
 `;
 const MenuItem = styled.div`
     padding: 10px;
@@ -62,9 +65,10 @@ const RightContainer = styled.div`
 
 const Homepage = () => {
 
-    const getPosts = useCallback(async()=>{
+    // const getPosts = useCallback(async()=>{
 
-    })
+    // })
+
     
 
     return (
@@ -89,8 +93,7 @@ const Homepage = () => {
                     suggesstions
                 </RightContainer>
             </InnerContainer>
-            
-            <MobileNav/>
+        
         </Container>
     )
 }
