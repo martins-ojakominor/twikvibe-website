@@ -19,6 +19,7 @@ const InnerContainer = styled.div`
     display: flex;
     justify-content: space-between;
 
+
     @media screen and (max-width: 1100px){
         display: block;
     }
@@ -26,9 +27,18 @@ const InnerContainer = styled.div`
 const LeftContainer = styled.div`
     width: 600px;
     height: 1000px;
+    border-color:#424141;
+    border-width:0.5px;
+    border-style:solid;
+    border-top-color:transparent;
+    border-bottom-color:transparent;
+    display:flex;
+    flex-direction:column;
+    gap:2.5em;
 
     @media screen and (max-width: 1100px){
         margin: auto;
+        border-color:transparent;
     }
 
     @media screen and (max-width: 800px){
@@ -40,21 +50,24 @@ const MenuContainer = styled.div`
     display: flex;
     align-items: center;
     position: sticky;
-    top: 0px;
+    top: 20px;
+    gap:15em;
+    justify-content:center;
 
     @media screen and (max-width: 600px){
         top: 50px;
+        gap:5em;
     }
 `;
 const MenuItem = styled.div`
     padding: 10px;
     cursor: pointer;
 `;
+
 const RightContainer = styled.div`
-    background: pink;
     width: 250px;
     position: sticky;
-    top: 0;
+    top: 30px;
     height: 100vh; 
     overflow: hidden;
 
@@ -85,7 +98,7 @@ const Homepage = () => {
 
                     <Posts />
 
-                    <Frames />
+                    {/* <Frames /> */}
 
                 </LeftContainer>
 

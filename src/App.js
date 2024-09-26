@@ -1,15 +1,15 @@
 import { Route, Routes } from 'react-router-dom';
 import './App.css';
-import Homepage from './pages/HomePage';
+import Homepage from './pages/Homepage';
 import Loginpage from './pages/ath_pages/Loginpage';
 import Signuppage from './pages/ath_pages/Signuppage';
 import { useState } from 'react';
 import SplashScreen from './pages/SplashScreen';
 // import { AuthenticatedRoutes, UnAuthenticatedRoutes } from './utils/PrivateRoutes';
 import ActivateEmailpage from './pages/ath_pages/ActivateEmailpage';
-import Notfoundpage from './pages/NotfoundPage';
+import Notfoundpage from './pages/Notfoundpage';
 import ResetPassword from './pages/ath_pages/ResetPassword';
-import Searchpage from './pages/SearchPage';
+import Searchpage from './pages/Searchpage';
 import Notificationspage from './pages/NotificationspPage';
 import Inboxpage from './pages/Inboxpage';
 import Header from './components/Header';
