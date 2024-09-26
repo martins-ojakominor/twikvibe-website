@@ -2,7 +2,10 @@ import styled from 'styled-components';
 import Header from '../components/Header';
 import Posts from '../components/Posts';
 import Frames from '../components/Frames';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import axios from 'axios';
+import { API_ROUTE } from '../utils/Api';
+import { refreshAccessToken } from '../utils/RefreshAccessToken';
 // import DarkMode from '../utils/Darkmode';
 
 
@@ -65,9 +68,41 @@ const RightContainer = styled.div`
 
 const Homepage = () => {
 
-    // const getPosts = useCallback(async()=>{
+    const userId = localStorage.getItem('userId')
+    const accessToken = localStorage.getItem('accessToken')
+    const [posts, setPosts] = useState([])
 
-    // })
+    const getPosts = useCallback(async()=>{
+        try {
+            const response = await axios.get(`${API_ROUTE}getAllPosts`,{
+                headers: {Authorization: accessToken}
+            })
+
+            setPosts(response.data)
+            console.log(response.data)
+        } catch (error) {
+            // check if access token has expired
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+
+                if(accessToken){
+                    const response = await axios.get(`${API_ROUTE}getAllPosts`,{
+                        headers: {Authorization: accessToken}
+                    })
+    
+                    setPosts(response.data)
+                }
+            }else{
+                console.log(error)
+            }
+        }
+    },[accessToken])
+
+    useEffect(()=>{
+        getPosts();
+    },[getPosts])
+
+    
 
     
 
@@ -86,6 +121,12 @@ const Homepage = () => {
                     <Posts />
 
                     <Frames />
+
+                    {posts.map((post, index)=>(
+                        <div key={index}>
+                            {post.content}
+                        </div>
+                    ))}
 
                 </LeftContainer>
 

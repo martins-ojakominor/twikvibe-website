@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { API_ROUTE } from "../../utils/Api";
 import { Link, useNavigate } from "react-router-dom";
@@ -20,6 +20,7 @@ const Container = styled.div`
     justify-content: center;
     align-items: center;
     // padding: 20px;
+    flex: 1;
 
     @media screen and (max-width: 500px){
         background-image: none;
@@ -176,7 +177,7 @@ function isUsernameValid(username) {
     return regex.test(username);
 }
 
-const Signuppage = () => {
+const Signuppage = ({ setShowHeader }) => {
     // sections
     const [firstSection, setFirstSection] = useState(true);
     const [secondSection, setSecondSection] = useState(false);
@@ -204,6 +205,10 @@ const Signuppage = () => {
 
     const [passwordHide, setPasswordHide] = useState(true)
     const [confirmPasswordHide, setConfirmPasswordHide] = useState(true)
+
+    useEffect(()=>{
+        setShowHeader(false);
+    },[setShowHeader])
 
     const navigate = useNavigate();
 

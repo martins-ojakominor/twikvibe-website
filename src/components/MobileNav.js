@@ -23,7 +23,7 @@ const MobileNav = () => {
     return (
         <Container>
             <MobileNavButton text='icon' link='/'/>
-            <MobileNavButton text='icon' link='/search'/>
+            <MobileNavButton text='ico' link='/search'/>
             <MobileNavButton text='icon' link='/create'/>
             <MobileNavButton text='icon' link='/inbox'/>
             <MobileNavButton text='icon' link='/notifications'/>

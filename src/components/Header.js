@@ -68,7 +68,7 @@ const MobileContainer = styled.div`
     display: none;
     justify-content: space-between;
     padding: 10px;
-    
+
     @media screen and (max-width: 600px){
         display: flex;
     }
@@ -81,6 +81,8 @@ const Header = ({ showBackButton }) => {
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
     const [menuColor, setMenuColor] = useState(null);
+
+    const userName = localStorage.getItem('userName');
 
     const handleLogoClick = () => {
         setLogoScale(prevScale => prevScale - 0.09);
@@ -113,12 +115,12 @@ const Header = ({ showBackButton }) => {
 
                 <NavigationContainer>
                     
-                    <NavButton text='icon' link='/'/>
+                    <NavButton text='ico' link='/'/>
                     <NavButton text='icon' link='/search'/>
                     <NavButton text='icon' link='/create'/>
                     <NavButton text='icon' link='/inbox'/>
                     <NavButton text='icon' link='/notifications'/>
-                    <NavButton text='icon' link='/profile'/>
+                    <NavButton text='icon' link={`/profile/@${userName}`}/>
 
                 </NavigationContainer>
 

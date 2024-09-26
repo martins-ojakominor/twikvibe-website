@@ -20,6 +20,7 @@ const Container = styled.div`
     justify-content: center;
     align-items: center;
     // padding: 20px;
+    flex: 1;
 
     @media screen and (max-width: 500px){
         background-image: none;

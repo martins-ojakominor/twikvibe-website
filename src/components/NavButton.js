@@ -10,6 +10,7 @@ const NavigationIcon = styled.div`
     padding: 10px;
     cursor: pointer;
     border-radius: 5px;
+    width: 40px;
     
     
     &:hover{

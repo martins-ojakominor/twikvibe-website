@@ -7,7 +7,7 @@ const NavigationIcon = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 15px;
+    padding: 15px 0px;
     cursor: pointer;
     border-radius: 5px;
     
