@@ -183,7 +183,9 @@ const Posts = ({posts}) => {
 
                     {/* Post Content Begining */}
                     <PostContentContainer>
-                        <PostContent>{post.content}</PostContent>
+                        <Link to='/post/id'>
+                            <PostContent>{post.content}</PostContent>
+                        </Link>
 
                         {/* check if this post has images */}
                         {post.images&&
