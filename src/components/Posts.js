@@ -6,14 +6,15 @@ import { TbMessage2 } from "react-icons/tb";
 const PostParentContainer = styled.div`
 display:flex;
 flex-direction:column;
-padding:10px;
+// padding:10px;
 flex:1;
-margin-top:-14px;
+gap: 30px;
+// margin-top:-14px;
 `;
 
 const PostContainer = styled.div `
-padding: 20px;
-padding-left:20px;
+padding: 10px;
+// padding-left:20px;
 display:flex;
 flex-direction:column;
 gap:10px;
@@ -78,11 +79,19 @@ const PostContent= styled.div`
 line-height:1.5em;
 `;
 
-const PostContentImg = styled.div`
+const PostContentImgCon = styled.div`
 background:whitesmoke;
 width:auto;
 height:150px;
 border-radius:5px;
+overflow: hidden;
+cursor: pointer;
+`;
+
+const PostContentImg = styled.img`
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 `;
 
 const PostImgGridContainer = styled.div`
@@ -95,70 +104,110 @@ const PostReactionContainer = styled.div`
 font-size:27px;
 display:flex;
 gap:1em;
-cursor:pointer;
+// cursor:pointer;
 padding:5px;
 `;
 
 
-const Posts = () => {
+const Posts = ({posts}) => {
 
-    const dummyDataposts = 
+    const dummyDataposts = [
         {
             userName:"DebbyTheGirl",
             content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-            timestamp: new Date().toISOString().slice(0,10)
-        }
-    
+            timestamp: new Date().toISOString().slice(0,10),
+            images: [
+                'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
+                'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
+                'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
+            ]
+        },
+        {
+            userName:"DebbyTheGirl",
+            content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
+            timestamp: new Date().toISOString().slice(0,10),
+            images: [
+                'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
+                'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
+                'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
+            ]
+        },
+        {
+            userName:"DebbyTheGirl",
+            content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
+            timestamp: new Date().toISOString().slice(0,10),
+            images: [
+                'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
+                'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
+                'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
+            ]
+        },
+        {
+            userName:"DebbyTheGirl",
+            content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
+            timestamp: new Date().toISOString().slice(0,10),
+            images: [
+                'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
+                'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
+                'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
+            ]
+        },
+        
+    ]
     return (
-    <>
-    <PostParentContainer>
-        <PostContainer>
+        <PostParentContainer>
+            {dummyDataposts.map((post, index)=>(
+                <PostContainer key={index}>
 
-            {/* Post profile container beginning */}
-            <PostProfileContainer>
+                    {/* Post profile container beginning */}
+                    <PostProfileContainer>
 
-            <PostProfileParentContainer>
+                    <PostProfileParentContainer>
 
-                {/* Post profile pics beginning */}
-                <PostProfilePics></PostProfilePics>
-            
-                {/* Post UserName Section Beginning */}
-                <PostProfileUserNameContainer>
-                <PostProfileUserName>{dummyDataposts.userName}</PostProfileUserName>
-                <PostTimeStamp>{dummyDataposts.timestamp}</PostTimeStamp>
-                </PostProfileUserNameContainer>
-            
-                </PostProfileParentContainer>
+                        {/* Post profile pics beginning */}
+                        <PostProfilePics></PostProfilePics>
+                    
+                        {/* Post UserName Section Beginning */}
+                        <PostProfileUserNameContainer>
+                        <PostProfileUserName>{post.userName}</PostProfileUserName>
+                        <PostTimeStamp>{post.timestamp}</PostTimeStamp>
+                        </PostProfileUserNameContainer>
+                    
+                        </PostProfileParentContainer>
 
-                {/* Post profile subscription Begining */}
-                <PostProfileSubcribeBtn>Subscribe</PostProfileSubcribeBtn>
+                        {/* Post profile subscription Begining */}
+                        <PostProfileSubcribeBtn>Subscribe</PostProfileSubcribeBtn>
 
-            </PostProfileContainer>
-            {/* Profile Profile Container ending  */}
+                    </PostProfileContainer>
+                    {/* Profile Profile Container ending  */}
 
-            {/* Post Content Begining */}
-            <PostContentContainer>
-                <PostContent>{dummyDataposts.content}</PostContent>
+                    {/* Post Content Begining */}
+                    <PostContentContainer>
+                        <PostContent>{post.content}</PostContent>
 
-            <PostImgGridContainer>
-             <PostContentImg></PostContentImg>
-             <PostContentImg></PostContentImg>
-             <PostContentImg></PostContentImg>
-             <PostContentImg></PostContentImg>
-            </PostImgGridContainer>
+                        {/* check if this post has images */}
+                        {post.images&&
+                        <PostImgGridContainer>
+                            {/* map throught the available images in this post */}
+                            {post.images.map((image, index)=>(
+                                <PostContentImgCon key={index}>
+                                    <PostContentImg src={image} />
+                                </PostContentImgCon>
+                            ))}
+                        </PostImgGridContainer>}
 
-            </PostContentContainer>
+                    </PostContentContainer>
 
-            {/* Post Reaction Begining */}
-            <PostReactionContainer>
-                <AiOutlineHeart/>
-                <TbMessage2/>
-                <AiOutlineDollar/>
-            </PostReactionContainer>
+                    {/* Post Reaction Begining */}
+                    <PostReactionContainer>
+                        <AiOutlineHeart size={25} style={{cursor: 'pointer'}}/>
+                        <TbMessage2 size={25} style={{cursor: 'pointer'}}/>
+                        <AiOutlineDollar size={25} style={{cursor: 'pointer'}}/>
+                    </PostReactionContainer>
 
-        </PostContainer>
+                </PostContainer>
+            ))}
         </PostParentContainer>
-        </>
     )
 }
 

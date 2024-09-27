@@ -8,6 +8,7 @@ import whiteBackgroundImage from "../../assets/loaders/whitedesign.png";
 import GoogleIcon from "../../assets/icons/google-icon.svg";
 import { TiWarningOutline } from "react-icons/ti";
 import { FaAngleLeft } from "react-icons/fa6";
+import { jwtDecode } from "jwt-decode";
 
 
 const Container = styled.div`
@@ -24,7 +25,12 @@ const Container = styled.div`
 
     @media screen and (max-width: 500px){
         background-image: none;
-
+        height: auto; 
+        position: absolute;
+        bottom: 0;
+        top: 0;
+        right: 0;
+        left: 0;
     }
 
     @media screen and (max-height: 400px){
@@ -320,9 +326,13 @@ const Signuppage = ({ setShowHeader }) => {
             });
 
             const { accessToken, refreshToken } = response.data;
+
+            const user = jwtDecode(accessToken);
             // save data to loacl storage
             localStorage.setItem('accessToken', accessToken)
             localStorage.setItem('refreshToken', refreshToken)
+            localStorage.setItem('userId', user.userId)
+            localStorage.setItem('userName', user.userName)
 
             // navigate to home page
             navigate('/activate-email')

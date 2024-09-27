@@ -17,7 +17,7 @@ const NavigationIcon = styled.div`
         background: var(--twikVibe-dark-grey-bg);
     }
 `;
-const NavButton = ({text, link}) => {
+const NavButton = ({icon, link, setShowChat, grey}) => {
     const [scale, setScale] = useState(1);
 
     const handleClick = () => {
@@ -31,16 +31,28 @@ const NavButton = ({text, link}) => {
     };
 
     return (
-        <NavLink className='transparent_click inactive' to={link}>
-            <NavigationIcon
-                onClick={handleClick}
-                style={{
-                    transform: `scale(${scale})`,
+        <>
+            {link
+                ?<NavLink onClick={handleClick}
+                    style={{
+                        transform: `scale(${scale})`,
+                    }} className='transparent_click inactive' to={link}>
+                    <NavigationIcon>
+                        {icon}
+                    </NavigationIcon>
+                </NavLink>
+                :<NavigationIcon onClick={()=>{
+                    handleClick();
+                    setShowChat(prev=>!prev)
                 }}
-                >
-                {text}
-            </NavigationIcon>
-        </NavLink>
+                    style={{
+                        transform: `scale(${scale})`,
+                        color: grey
+                    }} className='transparent_click'>
+                    {icon}
+                </NavigationIcon>}
+        </>
+        
         
     );
 };

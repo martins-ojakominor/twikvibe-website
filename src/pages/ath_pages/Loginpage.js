@@ -24,7 +24,12 @@ const Container = styled.div`
 
     @media screen and (max-width: 500px){
         background-image: none;
-
+        height: auto; 
+        position: absolute;
+        bottom: 0;
+        top: 0;
+        right: 0;
+        left: 0;
     }
 
     @media screen and (max-height: 400px){
@@ -248,18 +253,17 @@ const Loginpage = () => {
                 isEmailLogin
             })
 
-            // usernameMartins
-            // martinstega1@gmail.com
-
+            
             const { darkModeTheme, emailActivated, accessToken, refreshToken } = response.data;
 
-            const userId = jwtDecode(accessToken);
-            console.log(userId.userId)
+            const user = jwtDecode(accessToken);
+            console.log(user.userId)
 
             // set access refresh tokens to local storage
             localStorage.setItem('accessToken', accessToken)
             localStorage.setItem('refreshToken', refreshToken)
-            localStorage.setItem('userId', userId.userId)
+            localStorage.setItem('userId', user.userId)
+            localStorage.setItem('userName', user.userName)
 
             // check if the darkModeTheme is set to true and show dark mode
             if(darkModeTheme){

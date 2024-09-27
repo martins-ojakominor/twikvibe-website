@@ -12,14 +12,11 @@ const NavigationIcon = styled.div`
     border-radius: 5px;
     
     
-    &:hover{
-        background: var(--twikVibe-dark-grey-bg);
-    }
 `;
 
-const MobileNavButton = ({text, link}) => {
+const MobileNavButton = ({icon, link, setShowChat, grey}) => {
     const [scale, setScale] = useState(1);
-
+    
     const handleClick = () => {
         // Increase the scale on click
         setScale(prevScale => prevScale - 0.09);
@@ -31,16 +28,31 @@ const MobileNavButton = ({text, link}) => {
     };
 
     return (
-        <NavLink style={{flex:'1'}} className='transparent_click inactive' to={link}>
-            <NavigationIcon
-                onClick={handleClick}
+        <>
+            {link?
+            <NavLink style={{flex:'1'}} className='transparent_click inactive' to={link}>
+                <NavigationIcon
+                    onClick={handleClick}
+                    style={{
+                        transform: `scale(${scale})`,
+                    }}
+                    >
+                    {icon}
+                </NavigationIcon>
+            </NavLink>
+            :<NavigationIcon
+                onClick={()=>{
+                    handleClick();
+                    setShowChat(prev=>!prev)
+                }}
                 style={{
+                    color: grey,
                     transform: `scale(${scale})`,
                 }}
                 >
-                {text}
-            </NavigationIcon>
-        </NavLink>
+                {icon}
+            </NavigationIcon>}
+        </>
         
     );
 };

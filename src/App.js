@@ -7,9 +7,9 @@ import { useState } from 'react';
 import SplashScreen from './pages/SplashScreen';
 // import { AuthenticatedRoutes, UnAuthenticatedRoutes } from './utils/PrivateRoutes';
 import ActivateEmailpage from './pages/ath_pages/ActivateEmailpage';
-import Notfoundpage from './pages/Notfoundpage';
+import Notfoundpage from './pages/NotfoundPage';
 import ResetPassword from './pages/ath_pages/ResetPassword';
-import Searchpage from './pages/Searchpage';
+import Searchpage from './pages/SearchPage';
 import Notificationspage from './pages/NotificationspPage';
 // import Inboxpage from './pages/Inboxpage';
 import Header from './components/Header';
@@ -17,6 +17,7 @@ import MobileNav from './components/MobileNav';
 import ProfilePage from './pages/ProfilePage';
 import CreatePostPage from './pages/CreatePostPage';
 import ChatInbox from './components/ChatInbox';
+import PostDetailPage from './pages/PostDetailPage';
 
 function App() {
     const [showSplashScreen, setShowSplashScreen] = useState(true);
@@ -29,6 +30,14 @@ function App() {
 
     const [showChat, setShowChat] = useState(false);
 
+    // this will be available for all the pages that will be used to pass chat variabels
+    const [selectedUser, setSelectedUser] = useState({
+        userId: null,
+        fullName: null,
+        profilePicture: null,
+        userName: null
+    });
+
 
     return (
         <div className='app'>
@@ -36,13 +45,13 @@ function App() {
             {showSplashScreen
             ?<SplashScreen setShowSplashScreen={setShowSplashScreen}/> 
             :<>
-                {showHeader&&<Header showBackButton={showBackButton}/>}
+                {showHeader&&<Header setShowChat={setShowChat} showBackButton={showBackButton}/>}
                 <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
                     <Route path='/' element={<Homepage />}/>
-                    <Route path='/profile/:userName' element={<ProfilePage/>}/>
-                    <Route path='/post/:postId' element={<Searchpage/>}/>
+                    <Route path='/:userName' element={<ProfilePage setSelectedUser={setSelectedUser} selectedUser={selectedUser} setShowChat={setShowChat}/>}/>
+                    <Route path='/post/:postId' element={<PostDetailPage/>}/>
                     <Route path='/create' element={<CreatePostPage/>}/>
                     <Route path='/search' element={<Searchpage/>}/>
                     <Route path='/notifications' element={<Notificationspage/>}/>
@@ -60,9 +69,9 @@ function App() {
                 <Route path='*' element={<Notfoundpage/>}/>
                 
             </Routes>
-            {showHeader&&<MobileNav/>}
+            {showHeader&&<MobileNav setShowChat={setShowChat}/>}
 
-            {showChat&&<ChatInbox/>}
+            {showChat&&<ChatInbox setSelectedUser={setSelectedUser} selectedUser={selectedUser} setShowChat={setShowChat}/>}
             </>}
         </div>
     );

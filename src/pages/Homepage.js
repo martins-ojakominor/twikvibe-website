@@ -11,7 +11,7 @@ import { refreshAccessToken } from '../utils/RefreshAccessToken';
 
 const Container = styled.div`
     flex: 1;  // use flex: 1 for all the pages container.
-    padding-right: 10px;
+    // padding-right: 10px;
 
     @media screen and (max-width: 1100px){
         padding: 0;
@@ -22,26 +22,16 @@ const InnerContainer = styled.div`
     display: flex;
     justify-content: space-between;
 
-
     @media screen and (max-width: 1100px){
         display: block;
     }
 `;
 const LeftContainer = styled.div`
-    width: 600px;
-    height: 1000px;
-    border-color:#424141;
-    border-width:0.5px;
-    border-style:solid;
-    border-top-color:transparent;
-    border-bottom-color:transparent;
-    display:flex;
-    flex-direction:column;
-    gap:2.5em;
+    width: 500px;
+    // height: 1000px;
 
     @media screen and (max-width: 1100px){
         margin: auto;
-        border-color:transparent;
     }
 
     @media screen and (max-width: 800px){
@@ -53,24 +43,20 @@ const MenuContainer = styled.div`
     display: flex;
     align-items: center;
     position: sticky;
-    top: 20px;
-    gap:15em;
-    justify-content:center;
+    top: 0px;
 
     @media screen and (max-width: 600px){
         top: 50px;
-        gap:5em;
     }
 `;
 const MenuItem = styled.div`
     padding: 10px;
     cursor: pointer;
 `;
-
 const RightContainer = styled.div`
     width: 250px;
     position: sticky;
-    top: 30px;
+    top: 0;
     height: 100vh; 
     overflow: hidden;
 
@@ -131,15 +117,15 @@ const Homepage = () => {
                         <MenuItem>Following</MenuItem>
                     </MenuContainer>
 
-                    <Posts />
+                    <Posts posts={posts}/>
 
                     {/* <Frames /> */}
-
+{/* 
                     {posts.map((post, index)=>(
-                        <div key={index}>
-                            {post.content}
+                        <div>
+                            
                         </div>
-                    ))}
+                    ))} */}
 
                 </LeftContainer>
 

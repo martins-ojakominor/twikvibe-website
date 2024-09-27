@@ -2,6 +2,12 @@ import { Link, NavLink } from "react-router-dom";
 import styled from "styled-components"
 import NavButton from "./NavButton";
 import { useState } from "react";
+import { RiHomeSmile2Fill } from "react-icons/ri";
+import { FiSearch } from "react-icons/fi";
+import { IoMdPerson } from "react-icons/io";
+import { RiMessage3Line } from "react-icons/ri";
+import { BsStars } from "react-icons/bs";
+
 
 const Container = styled.div`
     position: sticky;
@@ -12,17 +18,17 @@ const Container = styled.div`
 const DesktopContainer = styled.div`
     display: flex;
     position: sticky;
-    top: 6px;
+    top: 0;
     z-index: 10;
     padding: 0px 10px;
     height: 100vh;
     flex-direction: column;
     overflow: hidden;
     justify-content: space-between;
-    width: 250px;
-    gap: 15px;
+    // width: 50px;
+    gap: 20px;
     overflow-y: auto;
-    
+
     @media screen and (max-width: 600px){
         display: none;
     }
@@ -30,26 +36,22 @@ const DesktopContainer = styled.div`
 
 const LogoContainer = styled.div`
     text-align: center;
-    margin-top: 25px;
+    margin-top: 10px;
     cursor: pointer;
     transition: transform 0.2s ease;
+    color: var(--twikVibe-light-text-color);
 
     &:hover {
         transform: scale(1.9);
     }
-          @media screen and (max-width: 600px){
-        margin-top:10px;
-    }
 `;
 const Logo = styled.img``;
-
 const NavigationContainer = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 20px;
     flex-direction: column;
-    margin-top:-150px;
 `;
 
 const MenuContainer = styled.div`
@@ -62,7 +64,7 @@ const MenuContainer = styled.div`
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    width:250px;
+
     &:hover {
         color: var(--twikVibe-light-text-color);
     }
@@ -81,8 +83,7 @@ const MobileContainer = styled.div`
 
 
 
-// side bar | side navigation 
-const Header = ({ showBackButton }) => {
+const Header = ({ showBackButton, setShowChat }) => {
 
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
@@ -92,6 +93,7 @@ const Header = ({ showBackButton }) => {
 
     const handleLogoClick = () => {
         setLogoScale(prevScale => prevScale - 0.09);
+        
         setTimeout(() => {
             setLogoScale(1);
         }, 200);
@@ -120,12 +122,11 @@ const Header = ({ showBackButton }) => {
 
                 <NavigationContainer>
                     
-                    <NavButton text='ico' link='/'/>
-                    <NavButton text='icon' link='/search'/>
-                    <NavButton text='icon' link='/create'/>
-                    <NavButton text='icon' link='/inbox'/>
-                    <NavButton text='icon' link='/notifications'/>
-                    <NavButton text='icon' link={`/profile/@${userName}`}/>
+                    <NavButton icon={<RiHomeSmile2Fill size={25}/>} link='/'/>
+                    <NavButton icon={<FiSearch size={25}/>} link='/search'/>
+                    <NavButton icon={<BsStars size={25}/>} link='/create'/>
+                    <NavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} setShowChat={setShowChat}/>
+                    <NavButton icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
 
                 </NavigationContainer>
 

@@ -2,6 +2,11 @@ import { Link, NavLink } from "react-router-dom";
 import styled from "styled-components"
 import { useState } from "react";
 import MobileNavButton from "./MobileNavButton";
+import { RiHomeSmile2Fill } from "react-icons/ri";
+import { FiSearch } from "react-icons/fi";
+import { IoMdPerson } from "react-icons/io";
+import { RiMessage3Line } from "react-icons/ri";
+import { BsStars } from "react-icons/bs";
 
 const Container = styled.div`
     display: flex;
@@ -13,21 +18,22 @@ const Container = styled.div`
     display: none;
     padding: 5px;
     gap: 5px;
+    background-image: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0, 0.9) 90%);
 
     @media screen and (max-width: 600px){
         display: flex;
     }
 `;
 
-const MobileNav = () => {
+const MobileNav = ({setShowChat}) => {
+    const userName = localStorage.getItem('userName');
     return (
         <Container>
-            <MobileNavButton text='icon' link='/'/>
-            <MobileNavButton text='ico' link='/search'/>
-            <MobileNavButton text='icon' link='/create'/>
-            <MobileNavButton text='icon' link='/inbox'/>
-            <MobileNavButton text='icon' link='/notifications'/>
-            <MobileNavButton text='icon' link='/profile'/>
+            <MobileNavButton icon={<RiHomeSmile2Fill size={25}/>} link='/'/>
+            <MobileNavButton icon={<FiSearch size={25}/>} link='/search'/>
+            <MobileNavButton icon={<BsStars size={25}/>} link='/create'/>
+            <MobileNavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} setShowChat={setShowChat}/>
+            <MobileNavButton icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
         </Container>
     )
 }
