@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { AiOutlineDollar } from "react-icons/ai";
 import { AiOutlineHeart } from "react-icons/ai";
 import { TbMessage2 } from "react-icons/tb";
+import { Link } from "react-router-dom";
 
 const PostParentContainer = styled.div`
 display:flex;
