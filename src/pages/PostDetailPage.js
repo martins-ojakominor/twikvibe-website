@@ -146,7 +146,7 @@ const PostDetailPage = () => {
         <CommentInputParentContainer>
           <CommentInputContainer>
           <CommentInputBox placeholder="What do you have to say ?" />
-          <BsFillSendFill size={25}/>
+          <BsFillSendFill size={25} style={{cursor:"pointer"}}/>
           </CommentInputContainer>
         </CommentInputParentContainer>
 
