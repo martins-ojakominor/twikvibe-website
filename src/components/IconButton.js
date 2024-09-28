@@ -11,7 +11,7 @@ const IconContainer = styled.div`
     justify-content: center;
     cursor: pointer;
 `;
-const IconButton = ({icon}) => {
+const IconButton = ({icon, onClick}) => {
     const [scale, setScale] = useState(1);
 
     const handleClick = () => {
@@ -24,7 +24,7 @@ const IconButton = ({icon}) => {
         }, 200);
     };
     return (
-        <IconContainer onClick={handleClick} style={{
+        <IconContainer onClick={()=>{handleClick(); onClick()}} style={{
             transform: `scale(${scale})`,
         }}>{icon}</IconContainer>
     )
