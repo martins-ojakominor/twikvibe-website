@@ -31,13 +31,6 @@ function App() {
 
     const [showChat, setShowChat] = useState(false);
 
-    // this will be available for all the pages that will be used to pass chat variabels
-    const [selectedUser, setSelectedUser] = useState({
-        userId: null,
-        fullName: null,
-        profilePicture: null,
-        userName: null
-    });
 
 
     return (
@@ -51,7 +44,7 @@ function App() {
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
                     <Route path='/' element={<Homepage />}/>
-                    <Route path='/:userName' element={<ProfilePage setSelectedUser={setSelectedUser} selectedUser={selectedUser} setShowChat={setShowChat}/>}/>
+                    <Route path='/:userName' element={<ProfilePage/>}/>
                     <Route path='/post/:postId' element={<PostDetailPage/>}/>
                     <Route path='/create' element={<CreatePostPage/>}/>
                     <Route path='/search' element={<Searchpage/>}/>
@@ -72,7 +65,7 @@ function App() {
             </Routes>
             {showHeader&&<MobileNav setShowChat={setShowChat}/>}
 
-            {showChat&&<ChatInbox showChat={showChat} setSelectedUser={setSelectedUser} selectedUser={selectedUser} setShowChat={setShowChat}/>}
+            {showChat&&<ChatInbox showChat={showChat} setShowChat={setShowChat}/>}
 
             </>}
         </div>

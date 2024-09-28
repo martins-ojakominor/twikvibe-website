@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styled, { keyframes } from "styled-components"
 import { API_ROUTE } from "../utils/Api";
@@ -32,11 +32,7 @@ function shortenText(text, maxLength) {
 const Container = styled.div`
     flex: 1;
 `;
-const HeaderContainer = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-`;
+
 const ProfileContainer = styled.div`
     width: 500px;
     margin: auto;
@@ -48,6 +44,11 @@ const ProfileContainer = styled.div`
     @media screen and (max-width: 600px){
         width: auto;
     }
+`;
+const HeaderContainer = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 `;
 const ProfileImageSection = styled.div`
     display: flex;
@@ -86,7 +87,6 @@ const WalletBalance = styled.div`
 `;
 const ProfilePopupContainer = styled.div`
     position: absolute;
-
     padding: 5px;
     border-radius: 10px;
     box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
@@ -113,6 +113,56 @@ const ProfilePopupItem = styled.div`
         background: var(--twikvibe-transparent-black-color);
     }
 `;
+
+const SendMessagePopup  = styled.form`
+    position: absolute;
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+    z-index: 12;
+    background: var(--twikVibe-dark-theme-bg-color);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    top: 50px;
+    right: 0px;
+`;
+const SendMessagePopupText  = styled.div`
+    font-size: 15px;
+    color: var(--twikVibe-light-text-color);
+`;
+const SendMessagePopupInputContainer  = styled.div`
+    display: flex;
+    padding: 10px;
+    background-color: var(--twikVibe-dark-grey-bg);
+    border-radius: 10px;
+    align-items: center;
+    gap: 5px;
+    min-width: 200px;
+`;
+const SendMessagePopupInput  = styled.textarea`
+    width: 100%;
+    font-size: 16px;
+    color: var(--twikVibe-light-text-color);
+    background: none;
+    border: none;
+    resize: none !important;
+    draggable: false !important; 
+    max-height: 100px;
+`;
+const SendMessagePopupButton  = styled.button`
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--twikVibe-brand-color);
+    color: var(--twikvibe-white-color);
+    cursor: pointer;
+    border: none;
+    // text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+`;
+
 const ReportContainerBackground = styled.div`
     background: var(--twikvibe-transparent-black-color);
     position: fixed;
@@ -233,10 +283,10 @@ const SocialLinkItem = styled.a`
 `;
 
 const SubscribeButton = styled.div`
-    // color: var(--twikvibe-white-color);
-    // background: var(--twikVibe-brand-color);
-    color: var(--twikVibe-dark-text-color);
-    background: var(--twikVibe-light-theme-bg-color);
+    color: var(--twikvibe-white-color);
+    background: var(--twikVibe-brand-color);
+    // color: var(--twikVibe-dark-text-color);
+    // background: var(--twikVibe-light-theme-bg-color);
     padding: 10px;
     flex: 1;
     border-radius: 10px;
@@ -256,8 +306,10 @@ const TipButton = styled.div`
     font-size: 15px;
 `;
 const WithdrawButton = styled.div`
-    color: var(--twikVibe-dark-text-color);
-    background: var(--twikVibe-light-theme-bg-color);
+    color: var(--twikvibe-white-color);
+    background: var(--twikVibe-brand-color);
+    // color: var(--twikVibe-dark-text-color);
+    // background: var(--twikVibe-light-theme-bg-color);
     padding: 10px;
     flex: 1;
     border-radius: 10px;
@@ -344,6 +396,21 @@ const LoadingSpinnerElement=styled.div`
     margin-left: 20px;
 `;
 
+const MessageLoadingSpinnerElement=styled.div`
+    padding:5px;
+    background-color:transparent;
+    border-radius:100px;
+    width:4px;
+    height:4px;
+    border-style:solid;
+    border-left-color:var(--twikvibe-white-color);
+    border-top-color:var(--twikvibe-white-color);
+    border-width:3px;
+    border-right-color:rgba(214, 214, 212, 0.39);
+    border-bottom-color:rgba(214, 214, 212, 0.39);
+    transition:linear,500ms;
+    animation:${rotate} 1s linear infinite;
+`;
 
 
 // isBlocked container
@@ -419,17 +486,23 @@ const ProfilePage = () => {
     const [iBlockedThisUser, setIblockedThisUser] = useState(false)
     const [loadingBlock, setLoadingBlock] = useState(false)
     const [openReportModal, setOpenReportModal] = useState(false)
+    const [showSendMMessagePopup, setShowsendmessagePopup] = useState(false)
     const [reportIndex, setReportIndex] = useState(0)
     const [showProfilePopupContainer, setShowProfilePopupContainer] = useState(false)
     const [loading, setLoading] = useState(true)
     const [loadingSendingReport, setLoadingSendingReport] = useState(false);
     const [loadingSubscribe, setLoadingSubscribe] = useState(false)
+    const [loadingSendMessage, setLoadingSendMessage] = useState(false);
     const [isSubscribed, setIsSubscribed] = useState(false)
     const [currentPostButton, setCurrentPostButton] = useState(1)
     const navigate = useNavigate();
     const { userName } = useParams();
     const accessToken = localStorage.getItem('accessToken')
     const userId = localStorage.getItem('userId')
+
+    // message state
+    const [messageContent, setMessageContent] = useState('');
+    const textareaRef = useRef(null);
 
     const [subscribeScale, setSubscribeScale] = useState(1);
     const [tipScale, setTipScale] = useState(1);
@@ -663,7 +736,7 @@ const ProfilePage = () => {
     }
 
     // remove scrollbar if popup is open
-    if(showProfilePopupContainer || openReportModal){
+    if(showProfilePopupContainer || openReportModal || showSendMMessagePopup){
         document.body.style.overflow = 'hidden';
     }else{
         document.body.style.overflow = 'auto';
@@ -672,6 +745,55 @@ const ProfilePage = () => {
     const goBack=()=>{
         navigate(-1);
     }
+
+    const handleInputChange = (e)=>{
+        const value = e.target.value;
+        setMessageContent(value);
+
+        const maxRows = 5;
+
+        const textarea = textareaRef.current;
+
+        textarea.style.height = "auto";
+
+        // Calculate the number of rows based on the scrollHeight
+        const rows = Math.min(textarea.scrollHeight / textarea.offsetHeight, maxRows);
+
+        if (rows >= maxRows) {
+            textarea.style.height = `${textarea.scrollHeight}px`;
+            textarea.style.overflowY = "scroll"; // Enable scrolling after reaching max rows
+        } else {
+            textarea.style.height = `${textarea.scrollHeight}px`;
+            textarea.style.overflowY = "hidden"; // Disable scrolling while growing
+        }
+
+    }
+
+    // function to send message to a user from their profile
+    const handleSendMessage = async (e) => {
+        e.preventDefault();
+        setLoadingSendMessage(true);
+        if(!messageContent){
+            return;
+        }
+        
+        try {
+            await axios.post(`${API_ROUTE}messages`, {
+                senderId: userId,
+                receiverId: user.returnWithoutPassword._id,  // This should now be the userId of the selected user
+                content: messageContent,
+            });
+            setMessageContent('');
+            setShowsendmessagePopup(prev=>!prev);
+            setLoadingSendMessage(false);
+        } catch (error) {
+            console.log(error)
+            setLoadingSendMessage(false);
+        }
+        
+    };
+
+    
     
     
     return (
@@ -699,9 +821,24 @@ const ProfilePage = () => {
                     </ProfileImageContainer>
 
                     <ProfileTopIconsContainer>
-                        {!isMyProfile&&<IconButton icon={<IoPaperPlane />}/>}
-                        {isMyProfile&&<WalletBalance><HiMiniWallet /> ${user.returnWithoutPassword.walletBalance.toFixed(2)}</WalletBalance>}
+                        {/* send message icon here  */}
+                        {!isMyProfile&&<IconButton onClick={()=>setShowsendmessagePopup(prev=>!prev)} icon={<IoPaperPlane />}/>}
+                        {/* send message popup here ================================================================ */}
+                        {showSendMMessagePopup&&
+                        <SendMessagePopup onSubmit={handleSendMessage}>
+                            <SendMessagePopupText>Say hi to <strong>{userName}</strong></SendMessagePopupText>
+                            <SendMessagePopupInputContainer>
+                                <SendMessagePopupInput disabled={loadingSendMessage} rows={3} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)} />
+                            </SendMessagePopupInputContainer>
 
+                            <SendMessagePopupButton disabled={loadingSendMessage} type="submit" onClick={handleSendMessage}>{loadingSendMessage?<MessageLoadingSpinnerElement/>:'Send'}</SendMessagePopupButton>
+                        </SendMessagePopup>}
+                        {/* end of message popup  */}
+
+                        {isMyProfile&&<WalletBalance><HiMiniWallet /> ${user.returnWithoutPassword.walletBalance.toFixed(2)}</WalletBalance>}
+                        
+
+                        {/* profile menu popup icon here ===================== */}
                         <IconButton onClick={()=>setShowProfilePopupContainer(prev=>!prev)} icon={<BsThreeDotsVertical />}/>
 
                         {/* This is where the report, block and copy profile links button will be */}
@@ -715,11 +852,11 @@ const ProfilePage = () => {
 
                             <CopyToClipboard text={`http://localhost:3000/@${cleanUsername}`} onCopy={()=>{
                                 setCopyProfileLink(true);
-                                setShowProfilePopupContainer(false);
                                 // hide the copied icon after 2 seconds
                                 setTimeout(() => {
                                     setCopyProfileLink(false);
-                                }, 2000);
+                                    setShowProfilePopupContainer(false);
+                                }, 1000);
                             }}>
                                 <ProfilePopupItem>Copy link {copyProfileLink?<GrStatusGood size={20}/>:<LuShare size={20}/>}</ProfilePopupItem>
                             </CopyToClipboard>
@@ -805,6 +942,7 @@ const ProfilePage = () => {
                 <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(1)}>Posts</PostMediaButton>
                 <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(2)}>Media</PostMediaButton>
             </PostMediaButtonsContainer>
+
             <PostsContainer>
                 <Posts/>
             </PostsContainer>
@@ -831,7 +969,9 @@ const ProfilePage = () => {
 
                 </ReportContainer>
             </ReportContainerBackground>}
-            {showProfilePopupContainer&&<PopupBackground onClick={()=>setShowProfilePopupContainer(false)}/>}
+
+            {/* the background that closes any open modal */}
+            {showProfilePopupContainer||showSendMMessagePopup&&<PopupBackground onClick={()=>{setShowProfilePopupContainer(false); setShowsendmessagePopup(prev=>!prev);}}/>}
         </Container>
     )
 }

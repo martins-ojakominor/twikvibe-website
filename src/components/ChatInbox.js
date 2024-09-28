@@ -23,7 +23,6 @@ const Container = styled.div`
     position: fixed;
     left: 150px;
     bottom: 20px;
-    z-index: 600;
     width: 300px;
     background: var(--twikVibe-dark-theme-bg-color);
     height: 400px;
@@ -265,10 +264,8 @@ const MessageInput = styled.textarea`
     max-height: 100px;
     // padding: 1px;
     // background: blue;
-
-    
 `;
-const MessageSendButton = styled.div``;
+const MessageSendButton = styled.button``;
 
 const NoChatlist = styled.div``;
 const NoMessage = styled.div``;
@@ -408,7 +405,8 @@ const PopupBackground = styled.div`
 
 
 
-const ChatInbox = ({setShowChat, selectedUser, setSelectedUser, showChat}) => {
+const ChatInbox = ({setShowChat, showChat}) => {
+
     const [chatList, setChatList] = useState([]);
     const [filteredChatList, setFilteredChatList] = useState([])
     const userId = localStorage.getItem('userId')
@@ -416,12 +414,12 @@ const ChatInbox = ({setShowChat, selectedUser, setSelectedUser, showChat}) => {
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchChatQuery, setSearchChatQuery] = useState('');
-    // const [selectedUser, setSelectedUser] = useState({
-    //     userId: null,
-    //     fullName: null,
-    //     profilePicture: null,
-    //     userName: null
-    // });
+    const [selectedUser, setSelectedUser] = useState({
+        userId: null,
+        fullName: null,
+        profilePicture: null,
+        userName: null
+    });
     const [messageContent, setMessageContent] = useState('');
     const chatEndRef = useRef(null);
     const textareaRef = useRef(null);
@@ -724,7 +722,7 @@ const ChatInbox = ({setShowChat, selectedUser, setSelectedUser, showChat}) => {
                         <MessageInputContainer>
                             <MessageInput rows={1} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)}/>
                         </MessageInputContainer>
-                        <MessageSendButton onClick={handleSendMessage}>send</MessageSendButton>
+                        <MessageSendButton type="submit" onClick={handleSendMessage}>send</MessageSendButton>
                     </BottomInputContainer>
                 </MessageContainer>}
 

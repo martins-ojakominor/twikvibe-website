@@ -4,6 +4,63 @@ import { AiOutlineHeart } from "react-icons/ai";
 import { TbMessage2 } from "react-icons/tb";
 import { Link } from "react-router-dom";
 
+
+// Function to detect and convert URLs and @tags into clickable links
+function detectAndConvertLinks(text) {
+    // Regex to match URLs
+    const urlRegex = /((https?:\/\/[^\s]+)|(www\.[^\s]+)|([a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
+    
+    // Regex to match @tags
+    const tagRegex = /(@[a-zA-Z0-9_]+)/g;
+  
+    // Merge both regexes into a combined regex
+    const combinedRegex = new RegExp(`${urlRegex.source}|${tagRegex.source}`, 'g');
+  
+    const parts = [];
+    let lastIndex = 0;
+  
+    // Replace matches (either URLs or @tags) with clickable links
+    text.replace(combinedRegex, (match, ...args) => {
+        const index = args[args.length - 2];
+        if (index > lastIndex) {
+            // Push the text between the last match and the current match
+            parts.push(text.slice(lastIndex, index));
+        }
+    
+        if (match.startsWith('@')) {
+            // Handle @tags: Create custom link for your website
+            const profileUrl = `http://localhost:3000/@${match.slice(1)}`; // Your custom URL
+            parts.push(
+                <Link key={index} to={profileUrl}>
+                    {match}
+                </Link>
+            );
+        } else {
+            // Handle URLs: Make them clickable links
+            let href = match;
+            if (!href.startsWith('http://') && !href.startsWith('https://')) {
+                href = 'http://' + href;
+            }
+
+            parts.push(
+                <a key={index} href={href} target="_blank" rel="noopener noreferrer">
+                    {match}
+                </a>
+            );
+        }
+  
+        lastIndex = index + match.length;
+        return match; // Keep the match as it is
+    });
+  
+    // Add the remaining text after the last match
+    if (lastIndex < text.length) {
+        parts.push(text.slice(lastIndex));
+    }
+  
+    return parts;
+}
+
 const PostParentContainer = styled.div`
 display:flex;
 flex-direction:column;
@@ -220,9 +277,7 @@ const Posts = ({posts}) => {
 
                     {/* Post Content Begining */}
                     <PostContentContainer>
-                        <Link to='/post/id'>
-                            <PostContent>{post.content}</PostContent>
-                        </Link>
+                        <PostContent>{detectAndConvertLinks(post.content)}</PostContent>
 
                         {/* check if this post has images */}
                         {post.images&&
