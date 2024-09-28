@@ -186,12 +186,7 @@ ${(props)=>{
                     }
                     `
                     }
-                    else{
-                    if(ImageCount===4){
-
-                    }
-                    }
-                }
+                             }
             }
         }}
 `;
@@ -206,51 +201,9 @@ padding:5px;
 
 
 const Posts = ({posts}) => {
-
-    const dummyDataposts = [
-        {
-            userName:"DebbyTheGirl",
-            content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-            timestamp: new Date().toISOString().slice(0,10),
-            images: [
-                'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
-            ]
-        },
-        {
-            userName:"DebbyTheGirl",
-            content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-            timestamp: new Date().toISOString().slice(0,10),
-            images: [
-                'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
-                'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg'
-            ]
-        },
-        {
-            userName:"DebbyTheGirl",
-            content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-            timestamp: new Date().toISOString().slice(0,10),
-            images: [
-                'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
-                'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
-                'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
-            ]
-        },
-        {
-            userName:"DebbyTheGirl",
-            content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-            timestamp: new Date().toISOString().slice(0,10),
-            images: [
-                'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
-                'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
-                'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg',
-                 'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
-            ]
-        },
-        
-    ]
     return (
         <PostParentContainer>
-            {dummyDataposts.map((post, index)=>(
+            {posts.map((data, index)=>(
                 <PostContainer key={index}>
 
                     {/* Post profile container beginning */}
@@ -263,8 +216,8 @@ const Posts = ({posts}) => {
                     
                         {/* Post UserName Section Beginning */}
                         <PostProfileUserNameContainer>
-                        <PostProfileUserName>{post.userName}</PostProfileUserName>
-                        <PostTimeStamp>{post.timestamp}</PostTimeStamp>
+                        <PostProfileUserName>{data.userName}</PostProfileUserName>
+                        <PostTimeStamp>{data.timestamp}</PostTimeStamp>
                         </PostProfileUserNameContainer>
                     
                         </PostProfileParentContainer>
@@ -277,13 +230,19 @@ const Posts = ({posts}) => {
 
                     {/* Post Content Begining */}
                     <PostContentContainer>
+<<<<<<< HEAD
                         <PostContent>{detectAndConvertLinks(post.content)}</PostContent>
+=======
+                        <Link to='/post/id'>
+                            <PostContent>{data.content}</PostContent>
+                        </Link>
+>>>>>>> cda306d6e3c14704ab925c4931542b0f29de64b8
 
                         {/* check if this post has images */}
-                        {post.images&&
+                        {data.images&&
                         <PostImgGridContainer>
                             {/* map throught the available images in this post */}
-                            {post.images.map((image, index)=>(
+                            {data.images.map((image, index)=>(
                                 <PostContentImgCon key={index}>
                                     <PostContentImg src={image} />
                                 </PostContentImgCon>
