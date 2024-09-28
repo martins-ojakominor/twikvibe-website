@@ -67,42 +67,81 @@ const RightContainer = styled.div`
 
 const Homepage = () => {
 
-    const userId = localStorage.getItem('userId')
-    const accessToken = localStorage.getItem('accessToken')
-    const [posts, setPosts] = useState([])
+    // const userId = localStorage.getItem('userId')
+    // const accessToken = localStorage.getItem('accessToken')
+    // const [posts, setPosts] = useState([])
 
-    const getPosts = useCallback(async()=>{
-        try {
-            const response = await axios.get(`${API_ROUTE}getAllPosts`,{
-                headers: {Authorization: accessToken}
-            })
+    // const getPosts = useCallback(async()=>{
+    //     try {
+    //         const response = await axios.get(`${API_ROUTE}getAllPosts`,{
+    //             headers: {Authorization: accessToken}
+    //         })
 
-            setPosts(response.data)
-            console.log(response.data)
-        } catch (error) {
-            // check if access token has expired
-            if(error.status === 403){
-                const { accessToken } = await refreshAccessToken();
+    //         setPosts(response.data)
+    //         console.log(response.data)
+    //     } catch (error) {
+    //         // check if access token has expired
+    //         if(error.status === 403){
+    //             const { accessToken } = await refreshAccessToken();
 
-                if(accessToken){
-                    const response = await axios.get(`${API_ROUTE}getAllPosts`,{
-                        headers: {Authorization: accessToken}
-                    })
+    //             if(accessToken){
+    //                 const response = await axios.get(`${API_ROUTE}getAllPosts`,{
+    //                     headers: {Authorization: accessToken}
+    //                 })
     
-                    setPosts(response.data)
-                }
-            }else{
-                console.log(error)
-            }
-        }
-    },[accessToken])
+    //                 setPosts(response.data)
+    //             }
+    //         }else{
+    //             console.log(error)
+    //         }
+    //     }
+    // },[accessToken])
 
-    useEffect(()=>{
-        getPosts();
-    },[getPosts])
+    // useEffect(()=>{
+    //     getPosts();
+    // },[getPosts])
 
-    
-
+    // dummy Data Object  
+const dummyDataposts = [
+    {
+        userName:"DebbyTheGirl",
+        content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
+        timestamp: new Date().toISOString().slice(0,10),
+        images: [
+            'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
+        ]
+    },
+    {
+        userName:"DebbyTheGirl",
+        content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
+        timestamp: new Date().toISOString().slice(0,10),
+        images: [
+            'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
+            'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg'
+        ]
+    },
+    {
+        userName:"DebbyTheGirl",
+        content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
+        timestamp: new Date().toISOString().slice(0,10),
+        images: [
+            'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
+            'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
+            'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
+        ]
+    },
+    {
+        userName:"DebbyTheGirl",
+        content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
+        timestamp: new Date().toISOString().slice(0,10),
+        images: [
+            'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
+            'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
+            'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg',
+             'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
+        ]
+    },
+]
     
 
     return (
@@ -117,15 +156,10 @@ const Homepage = () => {
                         <MenuItem>Following</MenuItem>
                     </MenuContainer>
 
-                    <Posts posts={posts}/>
+                    {/* parse dummy data to the post component  */}
+                    {/* Martins no vex say i do this thing o  */}
+                    <Posts posts={dummyDataposts}/>
 
-                    {/* <Frames /> */}
-{/* 
-                    {posts.map((post, index)=>(
-                        <div>
-                            
-                        </div>
-                    ))} */}
 
                 </LeftContainer>
 
