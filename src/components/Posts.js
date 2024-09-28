@@ -130,9 +130,6 @@ ${(props)=>{
                     `
                     }
                     else{
-                    if(ImageCount===4){
-
-                    }
                     }
                 }
             }
