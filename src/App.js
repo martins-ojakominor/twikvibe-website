@@ -19,6 +19,7 @@ import CreatePostPage from './pages/CreatePostPage';
 import ChatInbox from './components/ChatInbox';
 import PostDetailPage from './pages/PostDetailPage';
 
+
 function App() {
     const [showSplashScreen, setShowSplashScreen] = useState(true);
 
@@ -71,7 +72,8 @@ function App() {
             </Routes>
             {showHeader&&<MobileNav setShowChat={setShowChat}/>}
 
-            {showChat&&<ChatInbox setSelectedUser={setSelectedUser} selectedUser={selectedUser} setShowChat={setShowChat}/>}
+            {showChat&&<ChatInbox showChat={showChat} setSelectedUser={setSelectedUser} selectedUser={selectedUser} setShowChat={setShowChat}/>}
+
             </>}
         </div>
     );

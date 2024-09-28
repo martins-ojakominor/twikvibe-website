@@ -7,6 +7,7 @@ import { FiSearch } from "react-icons/fi";
 import { IoMdPerson } from "react-icons/io";
 import { RiMessage3Line } from "react-icons/ri";
 import { BsStars } from "react-icons/bs";
+import PopupMenu from "./PopupMenu";
 
 
 const Container = styled.div`
@@ -81,6 +82,15 @@ const MobileContainer = styled.div`
     }
 `;
 
+const PopupBackground = styled.div`
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 11;
+    cursor: pointer;
+`;
 
 
 const Header = ({ showBackButton, setShowChat }) => {
@@ -88,6 +98,14 @@ const Header = ({ showBackButton, setShowChat }) => {
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
     const [menuColor, setMenuColor] = useState(null);
+    const [popupmenuOpen, setPopupMenuOpen] = useState(false);
+
+    // remove scrollbar if popup is open
+    if(popupmenuOpen){
+        document.body.style.overflow = 'hidden';
+    }else{
+        document.body.style.overflow = 'auto';
+    }
 
     const userName = localStorage.getItem('userName');
 
@@ -100,12 +118,24 @@ const Header = ({ showBackButton, setShowChat }) => {
     };
 
     const handleMenuClick = () => {
-        setMenuScale(prevScale => prevScale - 0.09);
-        setMenuColor('var(--twikVibe-light-text-color)')
+
+        if(popupmenuOpen){
+            setMenuColor('var(--twikVibe-grey-color)')
+            
+            setPopupMenuOpen(false);
+
+        }else{
+            setMenuScale(prevScale => prevScale - 0.09);
+            setMenuColor('var(--twikVibe-light-text-color)')
+            
+            setPopupMenuOpen(true);
+            setTimeout(() => {
+                setMenuScale(1);
+            }, 200);
+        }
         
-        setTimeout(() => {
-            setMenuScale(1);
-        }, 200);
+
+
     };
 
     return (
@@ -149,6 +179,10 @@ const Header = ({ showBackButton, setShowChat }) => {
                 <div></div>
 
             </MobileContainer>
+            
+            {popupmenuOpen&&<PopupMenu/>}
+
+            {popupmenuOpen&&<PopupBackground onClick={handleMenuClick}/>}
         </Container>
         
     )

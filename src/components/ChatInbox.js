@@ -9,7 +9,8 @@ import { BiArrowBack } from "react-icons/bi";
 import { MdCancel } from "react-icons/md";
 
 
-const socket = io('http://localhost:5000');
+const socket = io('https://twikvibe-node.onrender.com');
+// const socket = io('http://localhost:5000');
 
 function shortenText(text, maxLength) {
     if (text.length > maxLength) {
@@ -29,6 +30,7 @@ const Container = styled.div`
     border-radius: 10px;
     padding: 10px;
     box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+    z-index: 12;
 
     @media screen and (max-width: 600px){
         left: 0;
@@ -45,6 +47,7 @@ const Container = styled.div`
 const InboxContainer = styled.div`
     overflow-y: auto;
     height: 100%;
+    
 
 `;
 
@@ -392,9 +395,20 @@ const ShimmeringMessage = styled.div`
 `;
 
 
+const PopupBackground = styled.div`
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 11;
+    cursor: pointer;
+`;
 
 
-const ChatInbox = ({setShowChat, selectedUser, setSelectedUser}) => {
+
+
+const ChatInbox = ({setShowChat, selectedUser, setSelectedUser, showChat}) => {
     const [chatList, setChatList] = useState([]);
     const [filteredChatList, setFilteredChatList] = useState([])
     const userId = localStorage.getItem('userId')
@@ -598,114 +612,126 @@ const ChatInbox = ({setShowChat, selectedUser, setSelectedUser}) => {
             console.log(error)
         }
     }
+
+    // remove scrollbar if popup is open
+    if(showChat){
+        document.body.style.overflow = 'hidden';
+    }else{
+        document.body.style.overflow = 'auto';
+    }
     
     return (
-        <Container>
-            {!selectedUser.userId
-            ?<InboxContainer>
+        <>
+            <Container>
+                {!selectedUser.userId
+                ?<InboxContainer>
 
-                <SearchChatHeader>
-                    <SearchChatHeaderIconsCon>
-                        <h2>Inbox</h2>
-                        <SearchChatHeaderIcon onClick={()=>setShowChat(false)}>
-                            <MdCancel style={{right: 0, color: 'var(--twikvibe-grey-color)', }} size={20}  />
-                        </SearchChatHeaderIcon>
-                    </SearchChatHeaderIconsCon>
-                    <SearchContainer>
-                        <SearchInput disabled={loading} onChange={(e)=>handleChatQuery(e)} value={searchChatQuery} placeholder="full name, username, last message" type="text"/>
-                    </SearchContainer>
-                </SearchChatHeader>
-                
-                {/* check if chat list is still loading */}
-                {!chatList.length && loading
-                ?<InboxListContainr>
-                    {Array.from({ length: 5 }).map((_, index) => (
-                        <ShimmeringItem style={{marginBottom:'10px'}}>
-                            <ShimmeringImage />
-                            <ShimmeringNameAndMessageCon>
-                                <ShimmeringName />
-                                <ShimmeringMessage />
-                            </ShimmeringNameAndMessageCon>
-                        </ShimmeringItem>
-                        ))}
+                    <SearchChatHeader>
+                        <SearchChatHeaderIconsCon>
+                            <h2>Inbox</h2>
+                            <SearchChatHeaderIcon onClick={()=>setShowChat(false)}>
+                                <MdCancel style={{right: 0, color: 'var(--twikvibe-grey-color)', }} size={20}  />
+                            </SearchChatHeaderIcon>
+                        </SearchChatHeaderIconsCon>
+                        <SearchContainer>
+                            <SearchInput disabled={loading} onChange={(e)=>handleChatQuery(e)} value={searchChatQuery} placeholder="full name, username, last message" type="text"/>
+                        </SearchContainer>
+                    </SearchChatHeader>
+                    
+                    {/* check if chat list is still loading */}
+                    {!chatList.length && loading
+                    ?<InboxListContainr>
+                        {Array.from({ length: 5 }).map((_, index) => (
+                            <ShimmeringItem style={{marginBottom:'10px'}}>
+                                <ShimmeringImage />
+                                <ShimmeringNameAndMessageCon>
+                                    <ShimmeringName />
+                                    <ShimmeringMessage />
+                                </ShimmeringNameAndMessageCon>
+                            </ShimmeringItem>
+                            ))}
 
-                </InboxListContainr>
+                    </InboxListContainr>
 
-                // {/* check if chat list has loaded but no chat list */}
-                :!chatList.length && !loading
-                ?<InboxListContainr>
-                    <NoChatlist>
-                        No chat list find a friend to chat with
-                    </NoChatlist>    
-                </InboxListContainr>
+                    // {/* check if chat list has loaded but no chat list */}
+                    :!chatList.length && !loading
+                    ?<InboxListContainr>
+                        <NoChatlist>
+                            No chat list find a friend to chat with
+                        </NoChatlist>    
+                    </InboxListContainr>
 
-                // {/* check if chat list has loaded and there is chat list */}
-                :chatList.length && !loading
-                ?<InboxListContainr>
-                {filteredChatList.map((chat, index)=>(
-                    <InboxItem style={{backgroundColor: chat.unreadCount > 0 && chat.lastMessage.receiver===userId ? 'var(--twikVibe-dark-grey-bg)' : 'var(--twikVibe-dark-theme-bg-color)'}} onClick={() => handleSelectUser({userId:chat.userId, fullName: chat.fullName, profilePicture: chat.profilePicture, userName: chat.userName})} key={index}>
-                        <InboxImageAndTextCon>
-                            <InboxImageCon>
-                                <InboxImage src={chat.profilePicture} alt="profile"/>
-                            </InboxImageCon>
-                            <TextCon>
-                                <InboxName>{chat.fullName}</InboxName>
-                                <InboxLastMessage>{shortenText(chat.lastMessage.content,23)}</InboxLastMessage>
-                            </TextCon>
-                        </InboxImageAndTextCon>
+                    // {/* check if chat list has loaded and there is chat list */}
+                    :chatList.length && !loading
+                    ?<InboxListContainr>
+                    {filteredChatList.map((chat, index)=>(
+                        <InboxItem style={{backgroundColor: chat.unreadCount > 0 && chat.lastMessage.receiver===userId ? 'var(--twikVibe-dark-grey-bg)' : 'var(--twikVibe-dark-theme-bg-color)'}} onClick={() => handleSelectUser({userId:chat.userId, fullName: chat.fullName, profilePicture: chat.profilePicture, userName: chat.userName})} key={index}>
+                            <InboxImageAndTextCon>
+                                <InboxImageCon>
+                                    <InboxImage src={chat.profilePicture} alt="profile"/>
+                                </InboxImageCon>
+                                <TextCon>
+                                    <InboxName>{chat.fullName}</InboxName>
+                                    <InboxLastMessage>{shortenText(chat.lastMessage.content,23)}</InboxLastMessage>
+                                </TextCon>
+                            </InboxImageAndTextCon>
 
-                        <InboxLasTime>{formatDateTime(chat.lastMessage.timestamp)} {chat.unreadCount > 0 && chat.lastMessage.receiver===userId && <span> ({chat.unreadCount} unread)</span>}</InboxLasTime>
-                    </InboxItem>
-                ))}
-                </InboxListContainr>:null}
-
-            </InboxContainer>
-            
-            :<MessageContainer>
-                <ChatHeader>
-                    <ChatHeaderImageAndTextCon>
-                        <ChatHeaderIcon onClick={goBackToChatList}>
-                            <BiArrowBack color="var(--twikVibe-light-text-color)" />
-                        </ChatHeaderIcon>
-                        <ChatHeaderImageCon>
-                            <ChatHeaderImage src={selectedUser.profilePicture} alt="profile"/>
-                        </ChatHeaderImageCon>
-
-                        <ChatHeaderName> {selectedUser.fullName}</ChatHeaderName>
-                        <ChatHeaderActive></ChatHeaderActive>
-                    </ChatHeaderImageAndTextCon>
-
-                    <ChatHeaderIcon>
-                        <BsThreeDotsVertical color="var(--twikVibe-light-text-color)" />
-                    </ChatHeaderIcon>
-                </ChatHeader>
-
-                {messages.length
-                ?<ChatMessagesCon>
-                    {messages.map((msg, index)=>(
-                        <ChatMessage isMine={msg.sender === userId} key={index}>
-                            <ChatMessageText isMine={msg.sender === userId}>{msg.content}</ChatMessageText>
-                            <ChatMessageDate>{formatDateTime(msg.timestamp)}</ChatMessageDate>
-                        </ChatMessage>
+                            <InboxLasTime>{formatDateTime(chat.lastMessage.timestamp)} {chat.unreadCount > 0 && chat.lastMessage.receiver===userId && <span> ({chat.unreadCount} unread)</span>}</InboxLasTime>
+                        </InboxItem>
                     ))}
-                    <small>all messages are end to end encrypted</small>
-                    <div ref={chatEndRef} />
-                </ChatMessagesCon>
-                :<ChatMessagesCon>
-                    <NoMessage>
-                        No messages between you and {selectedUser.fullName}, tell them hello
-                        <small>all messages are end to end encrypted</small>
-                    </NoMessage>
-                </ChatMessagesCon>}
+                    </InboxListContainr>:null}
+
+                </InboxContainer>
                 
-                <BottomInputContainer>
-                    <MessageInputContainer>
-                        <MessageInput rows={1} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)}/>
-                    </MessageInputContainer>
-                    <MessageSendButton onClick={handleSendMessage}>send</MessageSendButton>
-                </BottomInputContainer>
-            </MessageContainer>}
-        </Container>
+                :<MessageContainer>
+                    <ChatHeader>
+                        <ChatHeaderImageAndTextCon>
+                            <ChatHeaderIcon onClick={goBackToChatList}>
+                                <BiArrowBack color="var(--twikVibe-light-text-color)" />
+                            </ChatHeaderIcon>
+                            <ChatHeaderImageCon>
+                                <ChatHeaderImage src={selectedUser.profilePicture} alt="profile"/>
+                            </ChatHeaderImageCon>
+
+                            <ChatHeaderName> {selectedUser.fullName}</ChatHeaderName>
+                            <ChatHeaderActive></ChatHeaderActive>
+                        </ChatHeaderImageAndTextCon>
+
+                        <ChatHeaderIcon>
+                            <BsThreeDotsVertical color="var(--twikVibe-light-text-color)" />
+                        </ChatHeaderIcon>
+                    </ChatHeader>
+
+                    {messages.length
+                    ?<ChatMessagesCon>
+                        {messages.map((msg, index)=>(
+                            <ChatMessage isMine={msg.sender === userId} key={index}>
+                                <ChatMessageText isMine={msg.sender === userId}>{msg.content}</ChatMessageText>
+                                <ChatMessageDate>{formatDateTime(msg.timestamp)}</ChatMessageDate>
+                            </ChatMessage>
+                        ))}
+                        <small>all messages are end to end encrypted</small>
+                        <div ref={chatEndRef} />
+                    </ChatMessagesCon>
+                    :<ChatMessagesCon>
+                        <NoMessage>
+                            No messages between you and {selectedUser.fullName}, tell them hello
+                            <small>all messages are end to end encrypted</small>
+                        </NoMessage>
+                    </ChatMessagesCon>}
+                    
+                    <BottomInputContainer>
+                        <MessageInputContainer>
+                            <MessageInput rows={1} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)}/>
+                        </MessageInputContainer>
+                        <MessageSendButton onClick={handleSendMessage}>send</MessageSendButton>
+                    </BottomInputContainer>
+                </MessageContainer>}
+
+                
+            </Container>
+            {showChat&&<PopupBackground onClick={()=>setShowChat(false)}/>}
+        </>
     )
 }
 

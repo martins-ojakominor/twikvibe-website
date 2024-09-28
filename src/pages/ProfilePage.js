@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import styled from "styled-components"
+import styled, { keyframes } from "styled-components"
 import { API_ROUTE } from "../utils/Api";
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
 import { BsThreeDotsVertical } from "react-icons/bs";
@@ -9,11 +9,33 @@ import { IoPaperPlane } from "react-icons/io5";
 import { IoLinkOutline } from "react-icons/io5";
 import IconButton from "../components/IconButton";
 import { HiMiniWallet } from "react-icons/hi2";
+import { FaArrowLeftLong } from "react-icons/fa6";
+import { MdBlockFlipped } from "react-icons/md";
+import { LuShare } from "react-icons/lu";
+import { TiWarningOutline } from "react-icons/ti";
+import {CopyToClipboard} from 'react-copy-to-clipboard';
+// import {QRCode} from 'react-qrcode-logo';
+// import { IoCopyOutline } from "react-icons/io5";
+import { GrStatusGood } from "react-icons/gr";
+import { IoClose } from "react-icons/io5";
+import { FaAngleRight } from "react-icons/fa6";
+import Posts from "../components/Posts";
 
 
+function shortenText(text, maxLength) {
+    if (text.length > maxLength) {
+        return text.substring(0, maxLength) + '...';
+    }
+    return text;
+}
 
 const Container = styled.div`
     flex: 1;
+`;
+const HeaderContainer = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 `;
 const ProfileContainer = styled.div`
     width: 500px;
@@ -22,6 +44,10 @@ const ProfileContainer = styled.div`
     display: flex;
     flex-direction: column;
     gap: 20px;
+
+    @media screen and (max-width: 600px){
+        width: auto;
+    }
 `;
 const ProfileImageSection = styled.div`
     display: flex;
@@ -44,6 +70,7 @@ const ProfileTopIconsContainer = styled.div`
     display: flex;
     align-items: center;
     gap: 20px;
+    position: relative;
 `;
 const WalletBalance = styled.div`
     padding: 10px;
@@ -56,6 +83,93 @@ const WalletBalance = styled.div`
     cursor: pointer;
     gap: 10px;
     font-size: 15px;
+`;
+const ProfilePopupContainer = styled.div`
+    position: absolute;
+
+    padding: 5px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+    // border: solid .2px var(--twikvibe-grey-color);
+    background: var(--twikVibe-dark-grey-bg);
+    width: 180px;
+    top: 50px;
+    right: 0px;
+    z-index: 12;
+`;
+
+const ProfilePopupItem = styled.div`
+    padding: 15px;
+    border-radius: 10px;
+    background: var(--twikVibe-dark-grey-bg);
+    color: var(--twikVibe-light-text-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+
+    &:hover{
+        background: var(--twikvibe-transparent-black-color);
+    }
+`;
+const ReportContainerBackground = styled.div`
+    background: var(--twikvibe-transparent-black-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 11;
+`;
+const ReportContainer = styled.div`
+    background: var(--twikVibe-dark-grey-bg);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border-radius: 10px;
+    max-height: 90vh;
+    overflow-y: auto;
+    width: 600px;
+`;
+
+const ReportHeader = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+`;
+const ReportHeaderMainTitle = styled.h1`
+    color: var(--twikVibe-light-text-color);
+    font-size: 30px;
+`;
+const ReportHeaderTitle = styled.div`
+    color: var(--twikVibe-light-text-color);
+    font-size: 20px;
+    font-weight: 600;
+`;
+const ReportHeaderDescription = styled.div`
+    color: var(--twikvibe-grey-color);
+    border-bottom: solid .2px var(--twikvibe-grey-color);
+    padding-bottom: 10px;
+    font-size: 15px;
+`;
+const ReportItemsContainer = styled.div``;
+const ReportItem = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--twikVibe-light-text-color);
+    padding: 15px;
+    cursor: pointer;
+    font-size: 15px;
+
+    &:hover{
+
+    }
 `;
 const UserFullName = styled.div`
     color: var(--twikVibe-light-text-color);
@@ -72,13 +186,13 @@ const Bio = styled.div`
 const AnalyticsSection = styled.div`
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 10px;
 `;
 const AnalyticsItem = styled.div`
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     color: var(--twikvibe-grey-color);
 
     &:hover{
@@ -86,9 +200,9 @@ const AnalyticsItem = styled.div`
     }
 `;
 const AnalyticsNumber = styled.div`
-    color: var(--twikvibe-grey-color);
-    font-size: 15px;
-
+    color: var(--twikVibe-light-text-color);
+    font-size: 16px;
+    // font-weight: 600;
 `;
 const AnalyticsText = styled.div`
     color: var(--twikvibe-grey-color);
@@ -104,8 +218,18 @@ const FlexedDiv = styled.div`
     align-items: center;
     gap: 20px;
 `;
-const UserLinks = styled.div`
+const SocialLinksContainer = styled.div`
     font-size: 15px;
+`;
+const SocialLinkItem = styled.a`
+    font-size: 15px;
+    color: var(--twikVibe-brand-color);
+    align-items: center;
+    margin-right: 10px;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    text-decoration: none;
 `;
 
 const SubscribeButton = styled.div`
@@ -153,10 +277,74 @@ const TopUpButton = styled.div`
     font-size: 15px;
 `;
 
+const PostMediaButtonsContainer = styled.div`
+    display: flex;
+    width: 500px;
+    margin: auto;
+    border-bottom: solid .2px var(--twikvibe-grey-color);
+    margin-top: 20px;
+    margin-bottom: 20px;
+
+    @media screen and (max-width: 600px){
+        width: auto;
+    }
+
+
+`;
+const PostMediaButton = styled.div`
+    padding: 10px;
+    color: var(--twikVibe-grey-color);
+    flex: 1;
+    text-align: center;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+`;
+
+
+const PostsContainer = styled.div`
+    width: 500px;
+    margin: auto;
+
+    @media screen and (max-width: 600px){
+        width: auto;
+    }
+`;
+
+
+
 
 
 // loadding
 const LoadingContainer = styled.div``;
+
+const rotate=keyframes`
+    from {
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg)
+    }
+`;
+
+const LoadingSpinnerElement=styled.div`
+    padding:5px;
+    background-color:transparent;
+    border-radius:100px;
+    width:2px;
+    height:2px;
+    border-style:solid;
+    border-left-color:var(--twikVibe-brand-color);
+    border-top-color:var(--twikVibe-brand-color);
+    border-width:5px;
+    border-right-color:rgba(214, 214, 212, 0.39);
+    border-bottom-color:rgba(214, 214, 212, 0.39);
+    transition:linear,500ms;
+    animation:${rotate} 1s linear infinite;
+    margin-left: 20px;
+`;
+
+
 
 // isBlocked container
 const IsBlockedContainer = styled.div``;
@@ -165,13 +353,79 @@ const IsBlockedContainer = styled.div``;
 // isSuspended container
 const IsSuspendedContainer = styled.div``;
 
-
+const PopupBackground = styled.div`
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 11;
+    cursor: pointer;
+`;
+function formatNumber(num) {
+    if (num >= 1_000_000_000) {
+        // If number is 1 billion or more
+        return (num / 1_000_000_000).toFixed(2) + 'b';
+    } else if (num >= 1_000_000) {
+        // If number is 1 million or more
+        return (num / 1_000_000).toFixed(1) + 'm';
+    } else if (num >= 1_000) {
+        // If number is 1 thousand or more
+        return (num / 1_000).toFixed(1) + 'k';
+    } else {
+        // If number is less than 1 thousand
+        return num.toString();
+    }
+}
 
 const ProfilePage = () => {
+    const reports = [
+        {
+            report: 'The owner is under 18'
+        },
+        {
+            report: 'Violent, hateful or disturbing content'
+        },
+        {
+            report: 'Fake profile'
+        },
+        {
+            report: 'Suicide or self-harm'
+        },
+        {
+            report: 'Bullying, harrassment or abuse'
+        },
+        {
+            report: 'Selling or promoting restricted items'
+        },
+        {
+            report: 'Scam, fraud or false information'
+        },
+        {
+            report: 'Spam'
+        },
+        {
+            report: 'Copyright infringement'
+        },
+        {
+            report: 'Something else'
+        },
+        
+    ]
+
     const [user, setUser] = useState({});
     const [isMyProfile, setIsMyProfile] = useState(false)
+    const [copyProfileLink, setCopyProfileLink] = useState(false);
+    const [iBlockedThisUser, setIblockedThisUser] = useState(false)
+    const [loadingBlock, setLoadingBlock] = useState(false)
+    const [openReportModal, setOpenReportModal] = useState(false)
+    const [reportIndex, setReportIndex] = useState(0)
+    const [showProfilePopupContainer, setShowProfilePopupContainer] = useState(false)
     const [loading, setLoading] = useState(true)
+    const [loadingSendingReport, setLoadingSendingReport] = useState(false);
+    const [loadingSubscribe, setLoadingSubscribe] = useState(false)
     const [isSubscribed, setIsSubscribed] = useState(false)
+    const [currentPostButton, setCurrentPostButton] = useState(1)
     const navigate = useNavigate();
     const { userName } = useParams();
     const accessToken = localStorage.getItem('accessToken')
@@ -254,6 +508,8 @@ const ProfilePage = () => {
                 setIsSubscribed(false);
             }
 
+            // check if i blocked this user
+            setIblockedThisUser(response.data.iBlockedThisUser)
             setUser(response.data)
             setLoading(false);
         } catch (error) {
@@ -297,7 +553,7 @@ const ProfilePage = () => {
     },[getUserProfile])
 
     const toggleSubscribeToUser = async()=>{
-
+        setLoadingSubscribe(true);
         try {
 
             const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${user.returnWithoutPassword._id}`,
@@ -306,6 +562,7 @@ const ProfilePage = () => {
                     headers: {Authorization: accessToken}
                 });
 
+            setLoadingSubscribe(false);
             // set the subscribe button to the opposite of what it was initially
             setIsSubscribed(prev => !prev);
 
@@ -320,16 +577,101 @@ const ProfilePage = () => {
                         {
                             headers: {Authorization: accessToken}
                         });
-
+                    
+                        setLoadingSubscribe(false);
                     // set the subscribe button to the opposite of what it was initially
                     setIsSubscribed(prev => !prev);
                 }
             }else{
+                setLoadingSubscribe(false);
                 console.log(error)
             }
         }
     }
 
+    const toggleBlockUser = async()=>{
+        setLoadingBlock(true);
+        try {
+            const response = await axios.post(`${API_ROUTE}toggleBlockUser?blockedUserId=${user.returnWithoutPassword._id}`,
+            {},
+            {
+                headers: {Authorization: accessToken}
+            });
+
+            setIblockedThisUser(prev=>!prev)
+            setLoadingBlock(false);
+        } catch (error) {
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+                
+
+                if(accessToken){
+                const response = await axios.post(`${API_ROUTE}toggleBlockUser?blockedUserId=${user.returnWithoutPassword._id}`,
+                    {},
+                    {
+                        headers: {Authorization: accessToken}
+                    });
+
+                    setIblockedThisUser(prev=>!prev)
+                    setLoadingBlock(false);
+                    
+                }
+            }else{
+                setLoadingBlock(false);
+
+                console.log(error)
+            }
+        }
+    }
+
+    const reportUser = async({reportReason, index})=>{
+        setLoadingSendingReport(true);
+        setReportIndex(index);
+        try {
+            const response = await axios.post(`${API_ROUTE}reportUser`,
+            {
+                reportedUserId: user.returnWithoutPassword._id,
+                complaint: reportReason
+            },
+            {
+                headers: {Authorization: accessToken}
+            });
+
+            setLoadingSendingReport(false);
+            setOpenReportModal(prev=>!prev)
+        } catch (error) {
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+
+                if(accessToken){
+                    const response = await axios.post(`${API_ROUTE}reportUser`,
+                    {
+                        reportedUserId: user.returnWithoutPassword._id,
+                        complaint: reportReason
+                    },
+                    {
+                        headers: {Authorization: accessToken}
+                    });
+
+                    setLoadingSendingReport(false);
+                    setOpenReportModal(prev=>!prev)
+                }
+            }else{
+                console.log()
+            }
+        }
+    }
+
+    // remove scrollbar if popup is open
+    if(showProfilePopupContainer || openReportModal){
+        document.body.style.overflow = 'hidden';
+    }else{
+        document.body.style.overflow = 'auto';
+    }
+
+    const goBack=()=>{
+        navigate(-1);
+    }
     
     
     return (
@@ -348,6 +690,9 @@ const ProfilePage = () => {
                 this user is suspended
             </IsSuspendedContainer>
             :<ProfileContainer>
+                <HeaderContainer>
+                    <IconButton onClick={goBack} icon={<FaArrowLeftLong />}/>
+                </HeaderContainer>
                 <ProfileImageSection>
                     <ProfileImageContainer>
                         <ProfileImage src={user.returnWithoutPassword.profilePicture} alt="profile"/>
@@ -356,8 +701,32 @@ const ProfilePage = () => {
                     <ProfileTopIconsContainer>
                         {!isMyProfile&&<IconButton icon={<IoPaperPlane />}/>}
                         {isMyProfile&&<WalletBalance><HiMiniWallet /> ${user.returnWithoutPassword.walletBalance.toFixed(2)}</WalletBalance>}
-                        <IconButton icon={<BsThreeDotsVertical />}/>
+
+                        <IconButton onClick={()=>setShowProfilePopupContainer(prev=>!prev)} icon={<BsThreeDotsVertical />}/>
+
+                        {/* This is where the report, block and copy profile links button will be */}
+                        {showProfilePopupContainer&&
+                        <ProfilePopupContainer>
+                            {!isMyProfile&&<ProfilePopupItem onClick={()=>{setOpenReportModal(prev=>!prev); setShowProfilePopupContainer(prev=>!prev)}} style={{color: 'var(--twikVibe-red-danger-zone-bg-color)'}}>Report <TiWarningOutline size={20}/></ProfilePopupItem>}
+
+                            {loadingBlock
+                            ?<>{!isMyProfile&&<ProfilePopupItem>{iBlockedThisUser?'Unblock':'Block'}</ProfilePopupItem>}</>
+                            :<>{!isMyProfile&&<ProfilePopupItem onClick={toggleBlockUser}>{iBlockedThisUser?'Unblock':'Block'} <MdBlockFlipped size={20}/></ProfilePopupItem>}</>}
+
+                            <CopyToClipboard text={`http://localhost:3000/@${cleanUsername}`} onCopy={()=>{
+                                setCopyProfileLink(true);
+                                setShowProfilePopupContainer(false);
+                                // hide the copied icon after 2 seconds
+                                setTimeout(() => {
+                                    setCopyProfileLink(false);
+                                }, 2000);
+                            }}>
+                                <ProfilePopupItem>Copy link {copyProfileLink?<GrStatusGood size={20}/>:<LuShare size={20}/>}</ProfilePopupItem>
+                            </CopyToClipboard>
+                        </ProfilePopupContainer>}
+
                     </ProfileTopIconsContainer>
+
                 </ProfileImageSection>
 
                 <UserFullName>{user.returnWithoutPassword.fullName}</UserFullName>
@@ -367,32 +736,58 @@ const ProfilePage = () => {
                 {/* analytics sections followers,  */}
                 <AnalyticsSection>
                     <AnalyticsItem>
-                        <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
+                        <AnalyticsNumber>{formatNumber(user.subscribersLength)}</AnalyticsNumber>
                         <AnalyticsText>subscribers</AnalyticsText>
                     </AnalyticsItem>
 
                     <AnalyticsDot/>
 
                     <AnalyticsItem>
+                        <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
+                        <AnalyticsText>posts</AnalyticsText>
+                    </AnalyticsItem>
+                    {/* <AnalyticsItem>
                         <AnalyticsNumber>{user.subscribedToLength}</AnalyticsNumber>
                         <AnalyticsText>following</AnalyticsText>
+                    </AnalyticsItem> */}
+
+                    <AnalyticsDot/>
+
+                    <AnalyticsItem>
+                        <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
+                        <AnalyticsText>videos</AnalyticsText>
                     </AnalyticsItem>
 
                     <AnalyticsDot/>
 
+                    <AnalyticsItem>
+                        <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
+                        <AnalyticsText>images</AnalyticsText>
+                    </AnalyticsItem>
+                    
+
                 </AnalyticsSection>
                 
                 {/* social and website links */}
-                <UserLinks>
-
-                </UserLinks>
+                {user.returnWithoutPassword.socialLinks&&
+                <SocialLinksContainer>
+                    {user.returnWithoutPassword.socialLinks.map((link, index)=>(
+                        <SocialLinkItem href={link} target="-blank" rel="noreferrer" key={index}>
+                            <IoLinkOutline color="var(--twikvibe-grey-color)" size={20}/>
+                            {shortenText(link, 40)}
+                        </SocialLinkItem>
+                    ))}
+                </SocialLinksContainer>}
 
 
                 {/* show subscribe button if its not my profile */}
-                {isMyProfile&&
+                {!isMyProfile&&
                 <FlexedDiv>
-                    <SubscribeButton style={{transform: `scale(${subscribeScale})`}} onClick={()=>{handlesubscribeScaleClick();}}>{isSubscribed?'Unsubscribe':'Subscribe'}</SubscribeButton>
-                    <TipButton style={{transform: `scale(${tipScale})`}} onClick={()=>{handletipScaleClick()}}>Tip @{user.returnWithoutPassword.userName}</TipButton>
+                    {loadingSubscribe
+                    ?<SubscribeButton style={{transform: `scale(${subscribeScale})`}}>{isSubscribed?'Unsubscribe':'Subscribe'}</SubscribeButton>
+                    :<SubscribeButton style={{transform: `scale(${subscribeScale})`}} onClick={()=>{handlesubscribeScaleClick();}}>{isSubscribed?'Unsubscribe':'Subscribe'}</SubscribeButton>}
+
+                    <TipButton style={{transform: `scale(${tipScale})`}} onClick={()=>{handletipScaleClick()}}>$Tip</TipButton>
                 </FlexedDiv>}
 
                 {/* show topup button if its my wallet */}
@@ -402,6 +797,41 @@ const ProfilePage = () => {
                     <TopUpButton style={{transform: `scale(${topUpScale})`}} onClick={()=>{handletopUpScaleClick()}}>Top Up Wallet</TopUpButton>
                 </FlexedDiv>}
             </ProfileContainer>}
+
+
+            {/* posts section */}
+
+            <PostMediaButtonsContainer>
+                <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(1)}>Posts</PostMediaButton>
+                <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(2)}>Media</PostMediaButton>
+            </PostMediaButtonsContainer>
+            <PostsContainer>
+                <Posts/>
+            </PostsContainer>
+            
+
+            {/* report modal */}
+            {openReportModal&&
+            <ReportContainerBackground onClick={()=>setOpenReportModal(prev=>!prev)}>
+                <ReportContainer onClick={(e)=>{ e.stopPropagation()}}>
+                    <ReportHeader>
+                        <div/>
+                        <ReportHeaderMainTitle>Report</ReportHeaderMainTitle>
+                        <IconButton onClick={()=>{setOpenReportModal(prev=>!prev);}} icon={<IoClose size={25}/>}/>
+                    </ReportHeader>
+
+                    <ReportHeaderTitle>Why are you reporting this profile?</ReportHeaderTitle>
+                    <ReportHeaderDescription>If someone is in immediate danger, get help before reporting to Twikvibe. Don't wait.</ReportHeaderDescription>
+
+                    <ReportItemsContainer>
+                        {reports.map((report, index)=>(
+                            <ReportItem key={index} onClick={()=>reportUser({reportReason: report.report, index: index})}>{report.report} {loadingSendingReport&&reportIndex===index?<LoadingSpinnerElement/>:<FaAngleRight />}</ReportItem>
+                        ))}
+                    </ReportItemsContainer>
+
+                </ReportContainer>
+            </ReportContainerBackground>}
+            {showProfilePopupContainer&&<PopupBackground onClick={()=>setShowProfilePopupContainer(false)}/>}
         </Container>
     )
 }
