@@ -314,7 +314,8 @@ import { AiOutlineDollar } from "react-icons/ai";
 import { AiOutlineHeart } from "react-icons/ai";
 import { TbMessage2 } from "react-icons/tb";
 import { Link } from "react-router-dom";
-
+import { AiFillHeart } from "react-icons/ai"; // filed icon 
+import {useState} from "react"
 
 // Function to detect and convert URLs and @tags into clickable links
 function detectAndConvertLinks(text) {
@@ -512,6 +513,27 @@ padding:5px;
 
 
 const Posts = ({posts}) => {
+
+    const [isFilled,setFilled] =useState({
+        toggleFilled:"none",
+        toggleOutlined:"block"
+    })
+    const [isPlaying,setAnimationPlay] = useState(false)
+
+    const fillIcon =()=>{
+        setFilled({
+            toggleFilled:"block",
+            toggleOutlined:"none"
+        })
+    }
+
+    const unFilIcon=()=>{
+        setFilled({
+            toggleFilled:"none",
+            toggleOutlined:"block"
+        });
+    }
+
     return (
         <PostParentContainer>
             {posts.map((data, index)=>(
@@ -541,7 +563,7 @@ const Posts = ({posts}) => {
 
                     {/* Post Content Begining */}
                     <PostContentContainer>
-                        <PostContent>{detectAndConvertLinks(data.content)}</PostContent>
+                        {/* <PostContent>{detectAndConvertLinks(data.content)}</PostContent> */}
                         <Link to='/post/id'>
                             <PostContent>{data.content}</PostContent>
                         </Link>
@@ -560,10 +582,12 @@ const Posts = ({posts}) => {
                     </PostContentContainer>
 
                     {/* Post Reaction Begining */}
+            
                     <PostReactionContainer>
-                        <AiOutlineHeart size={25} style={{cursor: 'pointer'}}/>
+                        <AiFillHeart size={25} style={{cursor:'pointer',display:isFilled.toggleFilled ,fill:'var(--twikVibe-brand-color)'}} onClick={unFilIcon} /> 
+                        <AiOutlineHeart size={25}  style={{cursor: 'pointer', display:isFilled.toggleOutlined}} onClick={fillIcon} />
                         <TbMessage2 size={25} style={{cursor: 'pointer'}}/>
-                        <AiOutlineDollar size={25} style={{cursor: 'pointer'}}/>
+                        <AiOutlineDollar size={25}  style={{cursor: 'pointer'}}/>
                     </PostReactionContainer>
 
                 </PostContainer>

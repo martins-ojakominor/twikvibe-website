@@ -24,7 +24,7 @@ import AccountSettings from './pages/settings_pages/AccountSettings';
 import DisplaySettings from './pages/settings_pages/DisplaySettings';
 import VerificationBadge from './pages/settings_pages/VerificationBadge';
 import Settingspage from './pages/settings_pages/Settingspage';
-
+import WalletPage from "./pages/WalletPage"
 
 const PopupBackground = styled.div`
     position: fixed;
@@ -72,6 +72,8 @@ function App() {
                     <Route path='/settings/my-account' element={<AccountSettings/>}/>
                     <Route path='/settings/display' element={<DisplaySettings/>}/>
                     <Route path='/settings/get-verification-badge' element={<VerificationBadge/>}/>
+                    <Route path='/wallet' element={<WalletPage/>}/>
+                    
                     {/* <Route path='/inbox' element={<Inboxpage setShowHeader={setShowHeader}/>}/> */}
                 {/* </Route> */}
 
