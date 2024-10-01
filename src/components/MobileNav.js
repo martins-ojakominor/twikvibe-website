@@ -18,7 +18,7 @@ const Container = styled.div`
     display: none;
     padding: 5px;
     gap: 5px;
-    background-image: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0, 0.9) 90%);
+    // background-image: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0, 0.9) 90%);
 
     @media screen and (max-width: 600px){
         display: flex;

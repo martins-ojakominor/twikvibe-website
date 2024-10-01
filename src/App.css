@@ -27,16 +27,18 @@
     --twikVibe-dark-theme-color: #252424;
     --twikVibe-dark-text-color: #1C1B1B;
     --twikVibe-light-text-color: #fff;
-    --twikVibe-red-danger-zone-bg-color: #FD1414;
-    --twikVibe-red-danger-zone-btn-color: #FF3F1D;
+    --twikVibe-red-danger-zone-bg-color: rgba(255, 0, 0, 0.8);
+    --twikVibe-red-danger-zone-btn-color: #ed1515;
     --twikVibe-bold-font: "twikVibe-font-bold";
     --twikVibe-regular-font: "twikVibe-font-regular";
     --twikVibe-dark-grey-bg: #222222;
     --twikVibe-light-grey-bg: #F3F4F4;
     --twikvibe-grey-color: #92928a;
     --twikvibe-white-color: #fff;
-    --twikvibe-transparent-white-color: rgba(255, 255, 255, 0.8);
-    --twikvibe-transparent-black-color: rgba(0,0,0,0.2);
+    --twikvibe-transparent-white-color: rgba(255, 255, 255, 0.1);
+    --twikvibe-transparent-black-color: rgba(0,0,0,0.3);
+    --twikVibe--light-transparent-black-color: rgba(0,0,0,0.1);
+    --twikVibe--darker-transparent-black-color: rgba(0,0,0,0.2);
 }
 
 [data-theme="dark"]{
@@ -50,6 +52,8 @@
     --twikVibe-light-text-color: #fff;
     --twikVibe-dark-grey-bg: #222222;
     --twikVibe-light-grey-bg:  #F3F4F4;
+    --twikVibe--light-transparent-black-color: rgba(0,0,0,0.1);
+    --twikVibe--darker-transparent-black-color: rgba(0,0,0,0.2);
 }
 
 [data-theme="light"]{
@@ -63,6 +67,8 @@
     --twikVibe-light-text-color: #1C1B1B;
     --twikVibe-dark-grey-bg: #F3F4F4;
     --twikVibe-light-grey-bg: #222222;
+    --twikVibe--light-transparent-black-color: rgba(0,0,0,0.2);
+    --twikVibe--darker-transparent-black-color: rgba(0,0,0,0.1);
 }
 
 

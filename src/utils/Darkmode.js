@@ -7,27 +7,37 @@ import { API_ROUTE } from './Api';
 import { refreshAccessToken } from './RefreshAccessToken';
 
 
-const DarkModeTogle = styled.div`
+const DarkModeTogle = styled.h1`
     
 `;
 
 const Container = styled.label`
+    border-radius: 10px;
+    padding: 20px;
+    // border: solid 1px var(--twikvibe-grey-color);
     display: flex;
-    align-items:center;
-    gap: 20px;
-    cursor:pointer;
-    color: var(--dark_color);
-    cursor:pointer;
-    color: var(--dark_color);
-    font-size: 15px;
-    font-weight: 00;
-    padding: 15px;
-    border-radius:10px;
-    text-align: center;
+    gap: 10px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
 
     &:hover{
-        background: var(--light_transparent_black);
+        background: var(--twikVibe--darker-transparent-black-color);
     }
+`;
+
+const SettingsTitle = styled.h1`
+    color: var(--twikVibe-light-text-color);
+    font-size: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+`;
+
+const SettingsDescription = styled.div`
+    color: var(--twikvibe-grey-color);
+    font-size: 14px;
+    font-weight: 600;
 `;
 
 const DarkMode = () => {
@@ -38,7 +48,7 @@ const DarkMode = () => {
     
     const setDarkModeTheme = async ({darkModeTheme}) => {
         try {
-            const response = await axios.post(`${API_ROUTE}updateProfile`,
+             await axios.post(`${API_ROUTE}updateProfile`,
                 { darkModeTheme: darkModeTheme.toString()},
                 {headers: {
                     Authorization: accessToken
@@ -51,7 +61,7 @@ const DarkMode = () => {
 
                 if (accessToken) {
                     // Optionally, update the authorization header with the new token
-                    const retryResponse = await axios.post(`${API_ROUTE}updateProfile`, 
+                     await axios.post(`${API_ROUTE}updateProfile`, 
                         { darkModeTheme: darkModeTheme.toString() },
                         {
                             headers: {
@@ -61,9 +71,11 @@ const DarkMode = () => {
                     );
         
                 }
+            }else{
+                console.log(error.message)
             }
 
-            console.log(error.message)
+           
         }
     }
 
@@ -101,8 +113,13 @@ const DarkMode = () => {
     return (
         <DarkModeTogle onClick={()=>{}} className='darkmodetoggle'>
             <Container>
-                {/* <MdOutlineLightMode style={{cursor:'pointer', color:'var(--dark_color)'}}/> */}
-                {currentMode}
+                <SettingsTitle>
+                    {currentMode}
+                    <SettingsDescription>Adjust the appearance of Twikvibe to reduce glare</SettingsDescription>
+                    <SettingsDescription style={{fontWeight:'500', fontSize:'14px'}}>We care about your eyes.</SettingsDescription>
+                </SettingsTitle>
+                
+                
                 <ToggleSwitch
                     isChecked={selecetedTheme!=='dark'?false:true}
                     onChange={toggleTheme}

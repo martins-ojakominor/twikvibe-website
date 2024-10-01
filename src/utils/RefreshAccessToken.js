@@ -18,6 +18,11 @@ export const refreshAccessToken = async () => {
         // just navigate them to the login page again and log them out
         localStorage.setItem('accessToken', null)
         localStorage.setItem('refreshToken', null)
+        localStorage.setItem('userId', null)
+        localStorage.setItem('userName', null)
+        localStorage.setItem('selectedTheme', null)
+        // localStorage.clear();
+        
         window.location.href = '/login';
         return null;
     }

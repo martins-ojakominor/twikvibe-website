@@ -110,7 +110,7 @@ const ProfilePopupItem = styled.div`
     font-size: 15px;
 
     &:hover{
-        background: var(--twikvibe-transparent-black-color);
+        background: var(--twikVibe--darker-transparent-black-color);
     }
 `;
 
@@ -164,7 +164,7 @@ const SendMessagePopupButton  = styled.button`
 `;
 
 const ReportContainerBackground = styled.div`
-    background: var(--twikvibe-transparent-black-color);
+    background: var(--twikVibe--darker-transparent-black-color);
     position: fixed;
     top: 0;
     left: 0;
@@ -736,7 +736,7 @@ const ProfilePage = () => {
     }
 
     // remove scrollbar if popup is open
-    if(showProfilePopupContainer || openReportModal || showSendMMessagePopup){
+    if( openReportModal || showSendMMessagePopup){
         document.body.style.overflow = 'hidden';
     }else{
         document.body.style.overflow = 'auto';
@@ -798,7 +798,7 @@ const ProfilePage = () => {
     
     return (
 
-        <Container>
+        <Container onClick={()=>setShowProfilePopupContainer(false)}>
             {loading?
             <LoadingContainer>
                 loading...
@@ -843,8 +843,8 @@ const ProfilePage = () => {
 
                         {/* This is where the report, block and copy profile links button will be */}
                         {showProfilePopupContainer&&
-                        <ProfilePopupContainer>
-                            {!isMyProfile&&<ProfilePopupItem onClick={()=>{setOpenReportModal(prev=>!prev); setShowProfilePopupContainer(prev=>!prev)}} style={{color: 'var(--twikVibe-red-danger-zone-bg-color)'}}>Report <TiWarningOutline size={20}/></ProfilePopupItem>}
+                        <ProfilePopupContainer onClick={(e)=>e.stopPropagation()}>
+                            {!isMyProfile&&<ProfilePopupItem onClick={()=>{setOpenReportModal(prev=>!prev); setShowProfilePopupContainer(prev=>!prev)}}>Report <TiWarningOutline size={20}/></ProfilePopupItem>}
 
                             {loadingBlock
                             ?<>{!isMyProfile&&<ProfilePopupItem>{iBlockedThisUser?'Unblock':'Block'}</ProfilePopupItem>}</>
@@ -944,7 +944,7 @@ const ProfilePage = () => {
             </PostMediaButtonsContainer>
 
             <PostsContainer>
-                <Posts/>
+                {/* <Posts/> */}
             </PostsContainer>
             
 

@@ -7,7 +7,6 @@ import { FiSearch } from "react-icons/fi";
 import { IoMdPerson } from "react-icons/io";
 import { RiMessage3Line } from "react-icons/ri";
 import { BsStars } from "react-icons/bs";
-import PopupMenu from "./PopupMenu";
 
 
 const Container = styled.div`
@@ -82,30 +81,15 @@ const MobileContainer = styled.div`
     }
 `;
 
-const PopupBackground = styled.div`
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 11;
-    cursor: pointer;
-`;
 
 
-const Header = ({ showBackButton, setShowChat }) => {
+
+const Header = ({ showBackButton, setShowChat, popupmenuOpen, setPopupMenuOpen }) => {
 
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
     const [menuColor, setMenuColor] = useState(null);
-    const [popupmenuOpen, setPopupMenuOpen] = useState(false);
-
-    // remove scrollbar if popup is open
-    if(popupmenuOpen){
-        document.body.style.overflow = 'hidden';
-    }else{
-        document.body.style.overflow = 'auto';
-    }
+    
 
     const userName = localStorage.getItem('userName');
 
@@ -133,10 +117,15 @@ const Header = ({ showBackButton, setShowChat }) => {
                 setMenuScale(1);
             }, 200);
         }
-        
-
 
     };
+
+    // remove scrollbar if popup is open
+    if(popupmenuOpen){
+        document.body.style.overflow = 'hidden';
+    }else{
+        document.body.style.overflow = 'auto';
+    }
 
     return (
         <Container>
@@ -180,9 +169,7 @@ const Header = ({ showBackButton, setShowChat }) => {
 
             </MobileContainer>
             
-            {popupmenuOpen&&<PopupMenu/>}
-
-            {popupmenuOpen&&<PopupBackground onClick={handleMenuClick}/>}
+            
         </Container>
         
     )

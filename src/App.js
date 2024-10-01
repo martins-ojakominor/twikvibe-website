@@ -18,7 +18,23 @@ import ProfilePage from './pages/ProfilePage';
 import CreatePostPage from './pages/CreatePostPage';
 import ChatInbox from './components/ChatInbox';
 import PostDetailPage from './pages/PostDetailPage';
+import PopupMenu from './components/PopupMenu';
+import styled from 'styled-components';
+import AccountSettings from './pages/settings_pages/AccountSettings';
+import DisplaySettings from './pages/settings_pages/DisplaySettings';
+import VerificationBadge from './pages/settings_pages/VerificationBadge';
+import Settingspage from './pages/settings_pages/Settingspage';
 
+
+const PopupBackground = styled.div`
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 11;
+    cursor: pointer;
+`;
 
 function App() {
     const [showSplashScreen, setShowSplashScreen] = useState(true);
@@ -31,6 +47,9 @@ function App() {
 
     const [showChat, setShowChat] = useState(false);
 
+    const [popupmenuOpen, setPopupMenuOpen] = useState(false);
+
+
 
 
     return (
@@ -39,7 +58,7 @@ function App() {
             {showSplashScreen
             ?<SplashScreen setShowSplashScreen={setShowSplashScreen}/> 
             :<>
-                {showHeader&&<Header setShowChat={setShowChat} showBackButton={showBackButton}/>}
+                {showHeader&&<Header popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} setShowChat={setShowChat} showBackButton={showBackButton}/>}
                 <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
@@ -49,12 +68,16 @@ function App() {
                     <Route path='/create' element={<CreatePostPage/>}/>
                     <Route path='/search' element={<Searchpage/>}/>
                     <Route path='/notifications' element={<Notificationspage/>}/>
+                    <Route path='/settings' element={<Settingspage/>}/>
+                    <Route path='/settings/my-account' element={<AccountSettings/>}/>
+                    <Route path='/settings/display' element={<DisplaySettings/>}/>
+                    <Route path='/settings/get-verification-badge' element={<VerificationBadge/>}/>
                     {/* <Route path='/inbox' element={<Inboxpage setShowHeader={setShowHeader}/>}/> */}
                 {/* </Route> */}
 
                 {/* unauthenticated routes */}
                 {/* <Route element={<UnAuthenticatedRoutes/>}> */}
-                    <Route path='/login' element={<Loginpage/>}/>
+                    <Route path='/login' element={<Loginpage setShowHeader={setShowHeader}/>}/>
                     <Route path='/signup' element={<Signuppage setShowHeader={setShowHeader}/>}/>
                     <Route path='/reset-password' element={<ResetPassword/>}/>
                     <Route path='/activate-email' element={<ActivateEmailpage/>}/>
@@ -66,6 +89,10 @@ function App() {
             {showHeader&&<MobileNav setShowChat={setShowChat}/>}
 
             {showChat&&<ChatInbox showChat={showChat} setShowChat={setShowChat}/>}
+
+            {popupmenuOpen&&<PopupMenu setPopupMenuOpen={setPopupMenuOpen}/>}
+
+            {popupmenuOpen&&<PopupBackground title="close modal" onClick={()=>setPopupMenuOpen(false)}/>}
 
             </>}
         </div>

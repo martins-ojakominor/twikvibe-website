@@ -9,10 +9,16 @@ const SplashScreenContainer = styled.div`
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 100vw;
-    height: 100vh;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
     background-color: ${({ theme }) => (theme === 'dark' ? 'var(--twikVibe-dark-theme-bg-color)' : 'var(--twikVibe-light-theme-bg-color)')};
     color: ${({ theme }) => (theme === 'dark' ? 'var(--twikVibe-light-text-color)' : 'var(--twikVibe-dark-text-color)')};
+    // background-color: var(--twikVibe-dark-theme-bg-color);
+    // color: var(--twikVibe-light-text-color);
+
     transition: background-color 300ms linear, color 300ms linear;
 `;
 
@@ -90,6 +96,7 @@ const SplashScreen = ({ setShowSplashScreen }) => {
 
     useEffect(() => {
         getUserData();
+        // localStorage.clear()
         // const theme = 'light';
         // document.querySelector("body").setAttribute('data-theme', theme);
         // localStorage.setItem('selectedTheme', theme);
@@ -97,7 +104,7 @@ const SplashScreen = ({ setShowSplashScreen }) => {
         // setTimeout(() => {
         //     setShowSplashScreen(false);
         // }, 2000);
-    }, [accessToken, getUserData]);
+    }, [accessToken, getUserData]); 
 
     const theme = localStorage.getItem('selectedTheme') || 'light'; // Default to light
 

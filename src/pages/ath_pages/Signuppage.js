@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { API_ROUTE } from "../../utils/Api";
 import { Link, useNavigate } from "react-router-dom";
 import blackBackgroundImage from "../../assets/loaders/blackdesign.png";
@@ -61,6 +61,7 @@ const FormContainer = styled.form`
     flex-direction: column;
     gap: 10px;
 `;
+
 const InputContainer = styled.label`
     display: flex;
     padding: 8px;
@@ -74,6 +75,20 @@ const InputContainer = styled.label`
     &:focus-within{
         border: 2px solid var(--twikVibe-brand-color);
     }
+`;
+const DotCom = styled.div`
+    font-size: 14px;
+    background: none;
+    border: none;
+    padding: 5px;
+    color: var(--twikvibe-grey-color);
+    font-weight: 600;
+    user-select: none;
+    -khtml-user-select: none;
+    -o-user-select: none;
+    -moz-user-select: -moz-none;
+    -webkit-user-select: none;
+    cursor: text;
 `;
 const Input = styled.input`
     flex: 1;
@@ -172,6 +187,31 @@ const BackButton = styled.div`
     }
 `;
 
+const rotate=keyframes`
+    from {
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg)
+    }
+`;
+
+const LoadingSpinnerElement=styled.div`
+    padding:4px;
+    background-color:transparent;
+    border-radius:100px;
+    width:4px;
+    height:4px;
+    border-style:solid;
+    border-left-color:var(--twikVibe-light-theme-bg-color);
+    border-top-color:var(--twikVibe-light-theme-bg-color);
+    border-width:3px;
+    border-right-color:rgba(214, 214, 212, 0.39);
+    border-bottom-color:rgba(214, 214, 212, 0.39);
+    transition:linear,500ms;
+    animation:${rotate} 1s linear infinite;
+    margin: auto;
+`;
 
 function isValidEmail(email) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -179,7 +219,7 @@ function isValidEmail(email) {
 }
 
 function isUsernameValid(username) {
-    const regex = /^[a-zA-Z_]{4,20}$/;
+    const regex = /^[a-zA-Z0-9_]{4,20}$/;
     return regex.test(username);
 }
 
@@ -199,12 +239,15 @@ const Signuppage = ({ setShowHeader }) => {
 
     const [confirmPassword, setConfirmPassword] = useState('')
 
+    const [usernameExists, setUsernameExists] = useState(true)
+
     const [error, setError] = useState('')
     const [emailError, setEmailError] = useState('')
     const [userNameError, setUserNameError] = useState('')
     const [passwordError, setPasswordError] = useState('')
 
     const [loading, setLoading] = useState(false)
+    const [dataCheckLoading, setdataCheckLoading] = useState(false)
 
     const [isGoogleSignUp, setIsGoogleSignUp] = useState('')
 
@@ -220,7 +263,7 @@ const Signuppage = ({ setShowHeader }) => {
 
     const onEmailChange = (data)=>{
         const value = data.target.value;
-
+        setError('')
         setEmail(value);
 
         if(!isValidEmail(value)){
@@ -235,9 +278,12 @@ const Signuppage = ({ setShowHeader }) => {
 
         setUserName(value);
 
+
         if(!isUsernameValid(value)){
-            setUserNameError('Enter a valid username');
+            setUserNameError('Username must be 4 to 20 characters long and can only contain letters, numbers, and underscores.');
         }else{
+            // check if the username exists in the db
+            checkUsernameExists(value);
             setUserNameError('');
         }
     }
@@ -313,6 +359,10 @@ const Signuppage = ({ setShowHeader }) => {
                 setLoading(false)
                 return;
             }
+
+            if(usernameExists){
+                setUserNameError('This username already exists');
+            }
             
 
             const response = await axios.post(`${API_ROUTE}signUp`,{
@@ -353,15 +403,18 @@ const Signuppage = ({ setShowHeader }) => {
         setUserNameError('');
         setPasswordError('');
 
+        setdataCheckLoading(true);
         setLoading(true);
         if(!email) {
             setError('Email is required');
+            setdataCheckLoading(false)
             setLoading(false)
             return;
         }
 
         if(!isValidEmail(email)) {
             setEmailError('Enter a valid email');
+            setdataCheckLoading(false)
             setLoading(false)
             return;
         }
@@ -377,6 +430,7 @@ const Signuppage = ({ setShowHeader }) => {
             setFirstSection(false);
             setSecondSection(true);
             setThirdSection(false);
+            setdataCheckLoading(false)
             setLoading(false)
         } catch (error) {
             if(error.response.status===400){
@@ -384,6 +438,7 @@ const Signuppage = ({ setShowHeader }) => {
             }else{
                 console.log(error.response.data.error)
             }
+            setdataCheckLoading(false)
             setLoading(false)
         }
     }
@@ -411,21 +466,21 @@ const Signuppage = ({ setShowHeader }) => {
 
     }
 
-    const checkUsernameExists = async(e)=>{
-        e.preventDefault()
-        setLoading(true);
+    const checkUsernameExists = async(value)=>{
+        // e.preventDefault()
+        setdataCheckLoading(true);
         setError('');
         setEmailError('');
         setUserNameError('');
         setPasswordError('');
 
-        if(!userName) {
+        if(!value) {
             setUserNameError('Username is required');
             setLoading(false)
             return;
         }
 
-        if(!isUsernameValid(userName)) {
+        if(!isUsernameValid(value)) {
             setUserNameError('Enter a valid username');
             setLoading(false)
             return;
@@ -433,24 +488,28 @@ const Signuppage = ({ setShowHeader }) => {
         
         try {
             const response = await axios.post(`${API_ROUTE}checkUsernameExists`,{
-                userName
+                userName: value
             })
 
             if(response.status===200){
                 console.log('username okay')
             }
 
-            // setLoading(false)
-            signUp(e);
+            setUsernameExists(false)
+
+            setdataCheckLoading(false)
+            // signUp(e);
 
           
         } catch (error) {
             if(error.response.status===400){
-                setError(error.response.data.error)
+                setUserNameError(error.response.data.error)
+                setUsernameExists(true)
+                
             }else{
                 console.log(error.response.data.error)
             }
-            setLoading(false)
+            setdataCheckLoading(false)
         }
     } 
     return (
@@ -465,6 +524,10 @@ const Signuppage = ({ setShowHeader }) => {
                         <FormContainer onSubmit={checkEmailExists}>
                             <InputContainer>
                                 <Input disabled={loading} value={email} onChange={(e)=>onEmailChange(e)} placeholder="Email address"/>
+                                {dataCheckLoading&&
+                                    <div>
+                                        <LoadingSpinnerElement/>
+                                    </div>}
                             </InputContainer>
 
                             {emailError&&<ErrorContainer>{emailError}</ErrorContainer>}
@@ -477,7 +540,7 @@ const Signuppage = ({ setShowHeader }) => {
                                 <Input disabled={loading} value={lastName} onChange={(e)=>setLastName(e.target.value)} placeholder="Last name"/>
                             </InputContainer>
 
-                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)'}} disabled={loading} onClick={checkEmailExists}>Continue</SignupButton>
+                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading &&'not-allowed'}} disabled={loading||userNameError||dataCheckLoading} onClick={checkEmailExists}>Continue</SignupButton>
                         </FormContainer>
                     </>
                     :!firstSection&&secondSection&&!thirdSection
@@ -500,7 +563,7 @@ const Signuppage = ({ setShowHeader }) => {
 
                             {passwordError&&<ErrorContainer>{passwordError}</ErrorContainer>}
 
-                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)'}} disabled={loading} onClick={checkPassword}>Continue</SignupButton>
+                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)', cursor: loading||dataCheckLoading &&'not-allowed'}} disabled={loading} onClick={checkPassword}>Continue</SignupButton>
 
                             <BackButton onClick={()=>{
                                 setFirstSection(true);
@@ -513,16 +576,19 @@ const Signuppage = ({ setShowHeader }) => {
                     </>
                     :!firstSection&&!secondSection&&thirdSection
                     ?<>
-                        <FormContainer onSubmit={checkUsernameExists}>
+                        <FormContainer onSubmit={signUp}>
                             <InputContainer>
+                                <DotCom>twikvibe.com/@</DotCom>
                                 <Input disabled={loading} value={userName} onChange={(e)=>onUsernameChange(e)} placeholder="Username"/>
+                                {dataCheckLoading&&
+                                    <div>
+                                        <LoadingSpinnerElement/>
+                                    </div>}
                             </InputContainer>
 
-                            {userNameError&&<ErrorContainer>{userNameError}</ErrorContainer>}
+                            {userNameError&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{userNameError}</div>}
 
-                            {loading
-                            ?<SignupButton style={{background: 'var(--twikVibe-darker-brand-color)', cursor:'not-allowed'}} disabled={loading}>Loading...</SignupButton>
-                            :<SignupButton style={{background: 'var(--twikVibe-brand-color)'}} disabled={loading} type="submit" onClick={checkUsernameExists}>Sign Up</SignupButton>}
+                            <SignupButton style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading &&'not-allowed'}} disabled={loading||userNameError||dataCheckLoading} type="submit" onClick={signUp}>{loading?<div><LoadingSpinnerElement style={{borderLeftColor:'var(--twikvibe-white-color)',borderTopColor:'var(--twikvibe-white-color)' }}/></div>: 'Sign Up'}</SignupButton>
 
                             <BackButton onClick={()=>{
                                 setFirstSection(false);

@@ -1,0 +1,215 @@
+
+import styled from "styled-components";
+import { IoPerson } from "react-icons/io5";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { FaArrowLeftLong } from "react-icons/fa6";
+import { FaMoneyBillAlt } from "react-icons/fa";
+import { MdOutlineRemoveRedEye } from "react-icons/md";
+import { IoIosCheckmarkCircle } from "react-icons/io";
+import { FaShield } from "react-icons/fa6";
+import { MdOutlineHelp } from "react-icons/md";
+
+
+
+const Container = styled.div`
+    width: 350px;
+    position: sticky;
+    top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    
+    
+    @media screen and (max-height: 400px){
+        height: 300px;
+        overflow-y: auto;
+    }
+`;
+
+const HeaderContainer = styled.h1`
+    display: flex;
+    align-items: center;
+    color: var(--twikVibe-light-text-color);
+    font-size: 18px;
+    gap: 20px;
+    padding: 0px 15px;
+`;
+const SettingsItemsContainer = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+`;
+const SettingsItem = styled.div`
+    border-radius: 10px;
+    padding: 15px;
+    // border: solid 1px var(--twikvibe-grey-color);
+    display: flex;
+    gap: 10px;
+    cursor: pointer;
+    align-items: center;
+
+    &:hover{
+        background: var(--twikVibe--darker-transparent-black-color);
+    }
+`;
+const SettingsIconContainer = styled.div`
+    
+`;
+const SettingsTextContainer = styled.div`
+    flex-direction: column;
+    gap: 2px;
+`;
+const SettingsTitle = styled.h1`
+    color: var(--twikVibe-light-text-color);
+    font-size: 15px;
+`;
+const SettingsDescription = styled.div`
+    color: var(--twikVibe-light-text-color);
+    font-size: 13px;
+`;
+const DangerZoneContainer = styled.div``;
+const DangerZoneItem = styled.div`
+    background: var(--twikVibe-red-danger-zone-bg-color);
+    border-radius: 10px;
+    padding: 10px;
+    border: solid 1px var(--twikVibe-red-danger-zone-btn-color);
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+`;
+const DangerZoneIconContainer = styled.div`
+
+`;
+const DangerZoneTextContainer = styled.div`
+    display: flex;
+    gap: 10px;
+    align-items: center;
+`;
+const DangerZoneTitle = styled.h1`
+    color: var(--twikvibe-white-color);
+    font-size: 15px;
+`;
+const DangerZoneDescription = styled.div`
+    color: var(--twikVibe-light-text-color);
+    font-size: 13px;
+`;
+const DangerZoneDeleteButton = styled.div`
+    color: var(--twikvibe-white-color);
+    background: var(--twikVibe-red-danger-zone-btn-color);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+`;
+
+
+
+
+const AllSettingsComponent = () => {
+
+    // the list of settings we have for now
+    const settings = [
+        {
+            icon: <IoPerson style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            title: "My Account",
+            link: '/settings/my-account'
+        },
+        // {
+        //     icon: <FaMoneyBillAlt style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+        //     title: "Monetization",
+        //     link: 'settings/monetization'
+        // },
+        {
+            icon: <MdOutlineRemoveRedEye style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            title: "Display & Languages",
+            link: "/settings/display"
+        },
+        {
+            icon: <IoIosCheckmarkCircle style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            title: "Verification Badge",
+            link: "/settings/get-verification-badge"
+        },
+        {
+            icon: <FaShield style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            title: "Security & Privacy",
+        },
+        {
+            icon: <MdOutlineHelp style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            title: "Help Center",
+        },
+        
+    ];
+
+    const [deviceWidth, setDeviceWidth] = useState(window.innerWidth)
+    const [settingIsSelected, setSettingIsSelected] = useState(true);
+    const [selectedSetting, setSelectedSetting] = useState('my-account');
+
+    const navigate = useNavigate();
+
+    useEffect(()=>{
+        const handleResize = ()=> setDeviceWidth(window.innerWidth)
+
+        window.addEventListener('resize', handleResize);
+
+        return ()=>{
+            window.removeEventListener('resize', handleResize)
+        }
+    },[])
+
+    useEffect(()=>{
+        if(deviceWidth<700){
+
+        }
+    },[])
+
+    const goBack=()=>{
+        navigate(-1);
+    }
+
+    return (
+        <Container>
+            {/* <SettingsContainer> */}
+
+                
+            <HeaderContainer>
+                {/* <IconButton onClick={goBack} icon={<FaArrowLeftLong />}/> */}
+                <FaArrowLeftLong style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                Settings
+            </HeaderContainer>
+                {/* {deviceWidth} */}
+
+                <SettingsItemsContainer>
+                    {settings.map((setting, index)=>(
+                        <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" key={index} to={setting.link}>
+                            <SettingsItem >
+                                <SettingsIconContainer >{setting.icon}</SettingsIconContainer>
+                                <SettingsTextContainer>
+                                    <SettingsTitle>{setting.title}</SettingsTitle>
+                                </SettingsTextContainer>
+                            </SettingsItem>
+                        </Link>
+                    ))}
+                </SettingsItemsContainer>
+
+                {/* danger zone area  */}
+                <DangerZoneContainer>
+                    <DangerZoneItem>
+
+                        <DangerZoneTextContainer>
+                            <DangerZoneIconContainer><IoPerson color="var(--twikvibe-white-color)"/></DangerZoneIconContainer>
+                            <DangerZoneTitle>Delete Account</DangerZoneTitle>
+                        </DangerZoneTextContainer>
+
+                        <DangerZoneDeleteButton>Delete</DangerZoneDeleteButton>
+                    </DangerZoneItem>
+                </DangerZoneContainer>
+
+
+            {/* </SettingsContainer> */}
+        </Container>
+    )
+}
+
+export default AllSettingsComponent
+
+

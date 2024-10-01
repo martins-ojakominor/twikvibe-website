@@ -24,7 +24,7 @@ const IconButton = ({icon, onClick}) => {
         }, 200);
     };
     return (
-        <IconContainer onClick={()=>{handleClick(); onClick()}} style={{
+        <IconContainer onClick={(e)=>{ e.stopPropagation(); handleClick(); onClick()}} style={{
             transform: `scale(${scale})`,
         }}>{icon}</IconContainer>
     )

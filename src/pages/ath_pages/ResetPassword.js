@@ -148,6 +148,11 @@ const ResendButton = styled.div`
     padding: 10px;
     border-radius: 20px;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+
 `;
 const ResponseText = styled.div`
     color: var(--twikVibe-red-danger-zone-bg-color);
@@ -191,6 +196,22 @@ const LoadingSpinnerElement=styled.div`
     margin-left: 20px;
 `;
 
+const ResendOTPLoadingSpinnerElement=styled.div`
+    padding:5px;
+    background-color:transparent;
+    border-radius:100px;
+    width:4px;
+    height:4px;
+    border-style:solid;
+    border-left-color:var(--twikvibe-white-color);
+    border-top-color:var(--twikvibe-white-color);
+    border-width:3px;
+    border-right-color:rgba(214, 214, 212, 0.39);
+    border-bottom-color:rgba(214, 214, 212, 0.39);
+    transition:linear,500ms;
+    animation:${rotate} 1s linear infinite;
+    margin: auto;
+`;
 
 // use the email validator to confirm if the login data is an email or regular text
 function isValidEmail(email) {
@@ -228,6 +249,7 @@ const ResetPassword = () => {
     const [message, setMessage] = useState('')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
+    const [resendOTPLoading, setResendOTPLoading] = useState(false)
 
     
 
@@ -328,7 +350,7 @@ const ResetPassword = () => {
 
     const regenerateNewOTP = async () => {
         // Call your API to resend the OTP here...
-        setLoading(true);
+        setResendOTPLoading(true);
         setError('');
 
         try {
@@ -341,11 +363,11 @@ const ResetPassword = () => {
 
 
                 startTimer();
-                setLoading(false);
+                setResendOTPLoading(false);
             }
         } catch (error) {
             setError(error.response.data.error)
-            setLoading(false);
+            setResendOTPLoading(false);
         }
     }
 
@@ -524,14 +546,14 @@ const ResetPassword = () => {
                 </Label>
 
                 {message&&<ResponseText style={{color:'var(--twikVibe-brand-color)'}}>{message}</ResponseText>}
-                {error&&<ResponseText>{error}</ResponseText>}
+                {error&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{error}</div>}
                 
                 <ResendContainer>
 
                 {canResend ? (
-                    <ResendButton onClick={regenerateNewOTP}>Resend Code?</ResendButton>
+                    <ResendButton disabled={resendOTPLoading} onClick={regenerateNewOTP}>{resendOTPLoading?'Sending':'Resend Code?'} {resendOTPLoading&&<ResendOTPLoadingSpinnerElement/>}</ResendButton>
                 ) : (
-                    <ResendButton style={{cursor: 'not-allowed'}}>{formatTime(timeLeft)} left</ResendButton>
+                    <ResendButton disabled={resendOTPLoading} style={{cursor: 'not-allowed'}}>{formatTime(timeLeft)} left</ResendButton>
                 )}
                 </ResendContainer>
 
@@ -553,11 +575,11 @@ const ResetPassword = () => {
                     </InputContainer>
                 </Inputabel>
                 
-                {error&&<ResponseText>{error}</ResponseText>}
+                {error&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{error}</div>}
                 
 
                 {loading
-                ?<ActionButton disabled={loading} >Loading...</ActionButton>
+                ?<ActionButton disabled={loading} ><ResendOTPLoadingSpinnerElement/></ActionButton>
                 :<ActionButton disabled={loading} type='submit' onClick={resetPassword}>Reset Password</ActionButton>}
             </MiddleSection>
 
@@ -569,10 +591,10 @@ const ResetPassword = () => {
                         <Input disabled={loading}  value={resetPasswordData} placeholder="Username or email address" onChange={(e)=>onResetPasswordDataChange(e)} />
                     </InputContainer>
                 </Inputabel>
-                {error&&<ResponseText>{error}</ResponseText>}
+                {error&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{error}</div>}
 
                 {loading
-                ?<ActionButton disabled={loading} >Loading...</ActionButton>
+                ?<ActionButton disabled={loading} ><ResendOTPLoadingSpinnerElement/></ActionButton>
                 :<ActionButton disabled={loading} type='submit' onClick={findUserAccount}>Continue</ActionButton>}
             </MiddleSection>}
 

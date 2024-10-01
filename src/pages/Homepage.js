@@ -44,6 +44,7 @@ const MenuContainer = styled.div`
     align-items: center;
     position: sticky;
     top: 0px;
+    background: var(--twikVibe-dark-theme-bg-color);
 
     @media screen and (max-width: 600px){
         top: 50px;

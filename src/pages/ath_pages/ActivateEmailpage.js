@@ -390,6 +390,11 @@ const ActivateEmailpage = () => {
                         )}
                 </ResendContainer>
 
+                <div onClick={()=>{
+                    localStorage.clear()
+                    navigate('/login')
+                }}>logout</div>
+
 
                 {/* <SecuredByText><SheildIconImg src={SheildIcon}/> Secured by <span style={{color: "var(--twikVibe-brand-color)"}}>Lumina</span></SecuredByText> */}
             </InnerContainer>}

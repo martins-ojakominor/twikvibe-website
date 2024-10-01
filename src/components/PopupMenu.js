@@ -4,6 +4,7 @@ import ToggleSwitch from "./ToggleSwitch";
 import axios from "axios";
 import { API_ROUTE } from "../utils/Api";
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
+import { Link } from "react-router-dom";
 
 const Container = styled.div`
     position: fixed;
@@ -15,7 +16,7 @@ const Container = styled.div`
 `;
 
 
-const PopupMenu = () => {
+const PopupMenu = ({setPopupMenuOpen}) => {
     const [loading, setLoading] = useState(false);
     const selecetedTheme = localStorage.getItem('selectedTheme');
     const [currentMode, setCurrentMode] = useState(selecetedTheme==='dark'?'Dark Mode':'Light Mode')
@@ -89,7 +90,10 @@ const PopupMenu = () => {
     
     return (
         <Container>
-            {currentMode}
+            <Link onClick={()=>setPopupMenuOpen(prev=>!prev)} to='/settings'>
+                <div>Settings</div>
+            </Link>
+
             <ToggleSwitch
                 isChecked={selecetedTheme!=='dark'?false:true}
                 onChange={toggleTheme}

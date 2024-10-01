@@ -5,7 +5,7 @@ const LabelSwitch = styled.label`
     position: relative;
     display: inline-block;
     width: 60px;
-    height: 30px;
+    height: 28px;
     border-radius: 17px; /* Rounded shape */
 `;
 
@@ -29,11 +29,11 @@ const Slider = styled.span`
     &:before {
         position: absolute;
         content: "";
-        height: 22px;
-        width: 22px;
-        left: 8px;
+        height: 20px;
+        width: 20px;
+        left: 10px;
         bottom: 4px;
-        background: white;
+        background: var(--twikvibe-white-color);
         border-radius: 50%; /* Rounded circle */
         transition: transform 0.3s ease;
     }
@@ -41,7 +41,7 @@ const Slider = styled.span`
 
 const StyledInput = styled(Input)`
     &:checked + ${Slider} {
-        background: var(--primary_color); /* Blue background when checked */
+        background: var(--twikVibe-brand-color); /* Blue background when checked */
     }
 
     &:checked + ${Slider}:before {

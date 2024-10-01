@@ -1,8 +1,8 @@
 import axios from "axios";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom"
 import { API_ROUTE } from "../../utils/Api";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import {jwtDecode} from "jwt-decode";
 import blackBackgroundImage from "../../assets/loaders/blackdesign.png";
 import whiteBackgroundImage from "../../assets/loaders/whitedesign.png";
@@ -97,7 +97,7 @@ const ForgotPassword = styled.div`
 const LoginButton = styled.button`
     width: 100%;
     padding: 15px;
-    // background: var(--twikVibe-brand-color);
+    background: var(--twikVibe-brand-color);
     border: none;
     border-radius: 5px;
     cursor: pointer;
@@ -161,6 +161,32 @@ const Error = styled.div`
     gap: 10px;
 `;
 
+const rotate=keyframes`
+    from {
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg)
+    }
+`;
+
+const LoadingSpinnerElement=styled.div`
+    padding:5px;
+    background-color:transparent;
+    border-radius:100px;
+    width:4px;
+    height:4px;
+    border-style:solid;
+    border-left-color:var(--twikvibe-white-color);
+    border-top-color:var(--twikvibe-white-color);
+    border-width:3px;
+    border-right-color:rgba(214, 214, 212, 0.39);
+    border-bottom-color:rgba(214, 214, 212, 0.39);
+    transition:linear,500ms;
+    animation:${rotate} 1s linear infinite;
+    margin: auto;
+`;
+
 // use the email validator to confirm if the login data is an email or regular text
 function isValidEmail(email) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -188,10 +214,13 @@ const Loginpage = () => {
     // loading state
     const [loading, setLoading] = useState(false);
 
-    const [passwordHide, setPasswordHide] = useState(true)
 
 
     const navigate = useNavigate();
+
+    // useEffect(()=>{
+    //     setShowHeader(false);
+    // },[setShowHeader])
 
     const onLoginDataChange = (data) => {
         const value = data.target.value;
@@ -303,14 +332,14 @@ const Loginpage = () => {
                     </InputContainer>
 
                     <InputContainer>
-                        <Input type={passwordHide?"password":"text"} disabled={loading} value={password} onChange={(e)=>onPasswordChange(e)} placeholder="Password"/>
+                        <Input type="password" disabled={loading} value={password} onChange={(e)=>onPasswordChange(e)} placeholder="Password"/>
                         <Link className="transparent_click" to='/reset-password'><ForgotPassword>Forgot?</ForgotPassword></Link>
                         {/* <ForgotPassword onClick={()=>setPasswordHide(prev=>!prev)}>{passwordHide?'show':'hide'}</ForgotPassword> */}
                     </InputContainer>
 
                     {loading
-                    ?<LoginButton style={{background: 'var(--twikVibe-darker-brand-color)', cursor:'not-allowed'}} disabled={loading}>Loading...</LoginButton>
-                    :<LoginButton style={{background: 'var(--twikVibe-brand-color)'}} disabled={loading} type="submit" onClick={login}>Login</LoginButton>}
+                    ?<LoginButton style={{cursor:'not-allowed'}} disabled={loading}><LoadingSpinnerElement/></LoginButton>
+                    :<LoginButton disabled={loading} type="submit" onClick={login}>Login</LoginButton>}
                 </FormContainer>
 
                 <OrSection>
