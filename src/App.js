@@ -18,7 +18,7 @@ import ProfilePage from './pages/ProfilePage';
 import CreatePostPage from './pages/CreatePostPage';
 import ChatInbox from './components/ChatInbox';
 import PostDetailPage from './pages/PostDetailPage';
-
+import WalletPage from "./pages/WalletPage"
 
 function App() {
     const [showSplashScreen, setShowSplashScreen] = useState(true);
@@ -49,6 +49,8 @@ function App() {
                     <Route path='/create' element={<CreatePostPage/>}/>
                     <Route path='/search' element={<Searchpage/>}/>
                     <Route path='/notifications' element={<Notificationspage/>}/>
+                    <Route path='/wallet' element={<WalletPage/>}/>
+                    
                     {/* <Route path='/inbox' element={<Inboxpage setShowHeader={setShowHeader}/>}/> */}
                 {/* </Route> */}
 
