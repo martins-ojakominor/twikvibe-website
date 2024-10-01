@@ -314,7 +314,6 @@ import { AiOutlineDollar } from "react-icons/ai";
 import { AiOutlineHeart } from "react-icons/ai";
 import { TbMessage2 } from "react-icons/tb";
 import { Link } from "react-router-dom";
-import Lottie from "react-lottie";
 import { AiFillHeart } from "react-icons/ai"; // filed icon 
 import {useState} from "react"
 
@@ -516,8 +515,8 @@ padding:5px;
 const Posts = ({posts}) => {
 
     const [isFilled,setFilled] =useState({
-        showFilled:"none",
-        showOutlined:"block"
+        toggleFilled:"none",
+        toggleOutlined:"block"
     })
     const [isPlaying,setAnimationPlay] = useState(false)
 
@@ -526,13 +525,6 @@ const Posts = ({posts}) => {
             toggleFilled:"block",
             toggleOutlined:"none"
         })
-        // handle animation after react button is clicked 
-        if(isPlaying){
-            setAnimationPlay(true);
-            setTimeout(()=>{
-                setAnimationPlay(false)
-            },1000)
-        }
     }
 
     const unFilIcon=()=>{
@@ -541,14 +533,6 @@ const Posts = ({posts}) => {
             toggleOutlined:"block"
         });
     }
-
-    // define lottie options params 
-    const defaultOptions={
-        loop:false,
-        autoplay:true,
-        animationData:require("./animation.json")
-    }
-
 
     return (
         <PostParentContainer>
@@ -598,9 +582,9 @@ const Posts = ({posts}) => {
                     </PostContentContainer>
 
                     {/* Post Reaction Begining */}
-                    <Lottie options={defaultOptions} width={40} height={40} />
+            
                     <PostReactionContainer>
-                        <AiFillHeart size={25} style={{cursor:'pointer',display:isFilled.toggleFilled,fill:'var(--twikVibe-brand-color)'}} onClick={unFilIcon} /> 
+                        <AiFillHeart size={25} style={{cursor:'pointer',display:isFilled.toggleFilled ,fill:'var(--twikVibe-brand-color)'}} onClick={unFilIcon} /> 
                         <AiOutlineHeart size={25}  style={{cursor: 'pointer', display:isFilled.toggleOutlined}} onClick={fillIcon} />
                         <TbMessage2 size={25} style={{cursor: 'pointer'}}/>
                         <AiOutlineDollar size={25}  style={{cursor: 'pointer'}}/>
