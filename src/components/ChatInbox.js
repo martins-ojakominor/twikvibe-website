@@ -9,8 +9,8 @@ import { BiArrowBack } from "react-icons/bi";
 import { MdCancel } from "react-icons/md";
 
 
-const socket = io('https://twikvibe-node.onrender.com');
-// const socket = io('http://localhost:5000');
+// const socket = io('https://twikvibe-node.onrender.com');
+const socket = io('http://localhost:5000');
 
 function shortenText(text, maxLength) {
     if (text.length > maxLength) {
@@ -229,6 +229,7 @@ const ChatMessageText  = styled.div`
     color: ${props =>(props.isMine? 'var(--twikVibe-dark-text-color)' : 'var(--twikVibe-dark-text-color)')}; 
     background: ${props => (props.isMine ? 'var(--twikVibe-light-theme-bg-color)' : 'var(--twikVibe-dark-grey-bg)')}; 
     border-radius: 30px;
+    word-break: break-word;
 `;
 
 
@@ -655,7 +656,7 @@ const ChatInbox = ({setShowChat, showChat}) => {
                     :!chatList.length && !loading
                     ?<InboxListContainr>
                         <NoChatlist>
-                            No chat list find a friend to chat with
+                            No chat list, find a friend to chat with.
                         </NoChatlist>    
                     </InboxListContainr>
 

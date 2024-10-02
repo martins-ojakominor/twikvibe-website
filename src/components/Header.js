@@ -75,16 +75,24 @@ const MobileContainer = styled.div`
     display: none;
     justify-content: space-between;
     padding: 10px;
+    background: var(--twikVibe-dark-theme-bg-color);
+    
 
     @media screen and (max-width: 600px){
         display: flex;
+        align-items: center;
     }
+`;
+
+const MobileLogoCon = styled.div`
+
 `;
 
 
 
 
-const Header = ({ showBackButton, setShowChat, popupmenuOpen, setPopupMenuOpen }) => {
+
+const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, setPopupMenuOpen }) => {
 
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
@@ -144,7 +152,9 @@ const Header = ({ showBackButton, setShowChat, popupmenuOpen, setPopupMenuOpen }
                     <NavButton icon={<RiHomeSmile2Fill size={25}/>} link='/'/>
                     <NavButton icon={<FiSearch size={25}/>} link='/search'/>
                     <NavButton icon={<BsStars size={25}/>} link='/create'/>
-                    <NavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} setShowChat={setShowChat}/>
+
+                    {/* pass the unreadchatcount to th enavbutton to show it  */}
+                    <NavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} setShowChat={setShowChat}/>
                     <NavButton icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
 
                 </NavigationContainer>
@@ -160,9 +170,9 @@ const Header = ({ showBackButton, setShowChat, popupmenuOpen, setPopupMenuOpen }
                 <div></div>
 
                 <Link className='transparent_click' to='/'>
-                    <LogoContainer style={{transform: `scale(${logoScale})`}} onClick={handleLogoClick}>
+                    <MobileLogoCon style={{transform: `scale(${logoScale})`}} onClick={handleLogoClick}>
                         logo
-                    </LogoContainer>
+                    </MobileLogoCon>
                 </Link>
 
                 <div></div>

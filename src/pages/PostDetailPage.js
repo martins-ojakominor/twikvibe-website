@@ -8,10 +8,17 @@ import {Link} from "react-router-dom"
 import { BsFillSendFill } from "react-icons/bs";
 
 const Container = styled.div`
-display:flex;
-flex:1;
-flex-direction:column;
-align-items:center;
+    background: var(--twikVibe--darker-transparent-black-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 11;
+    
 `;
 
 const PostDetailContainer = styled.div`

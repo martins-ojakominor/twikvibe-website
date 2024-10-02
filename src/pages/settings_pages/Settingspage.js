@@ -4,6 +4,7 @@ import { IoPerson } from "react-icons/io5";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaArrowLeftLong } from "react-icons/fa6";
+import { IoArrowBackOutline } from "react-icons/io5"
 import { FaMoneyBillAlt } from "react-icons/fa";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { IoIosCheckmarkCircle } from "react-icons/io";
@@ -182,7 +183,7 @@ const Settingspage = () => {
                 
                 <HeaderContainer>
                     {/* <IconButton onClick={goBack} icon={<FaArrowLeftLong />}/> */}
-                    <FaArrowLeftLong style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                    <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
                     Settings
                 </HeaderContainer>
                 {/* {deviceWidth} */}

@@ -11,13 +11,31 @@ const NavigationIcon = styled.div`
     cursor: pointer;
     border-radius: 5px;
     width: 40px;
+    // position: relative;
     
     
     &:hover{
         background: var(--twikVibe-dark-grey-bg);
     }
 `;
-const NavButton = ({icon, link, setShowChat, grey}) => {
+
+const FloatingNumberCount = styled.div`
+    position: fixed;
+    right: 0px;
+    top: 0px;
+    // width: 20px;
+    padding: 3px 5px;
+    // height: 20px;
+    border-radius: 20px;
+    background: var(--twikVibe-brand-color);
+    color: var(--twikvibe-white-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+`;
+
+const NavButton = ({icon, link, unreadChatCount, setShowChat, grey}) => {
     const [scale, setScale] = useState(1);
 
     const handleClick = () => {
@@ -41,7 +59,10 @@ const NavButton = ({icon, link, setShowChat, grey}) => {
                         {icon}
                     </NavigationIcon>
                 </NavLink>
-                :<NavigationIcon onClick={()=>{
+
+                // check if the number of unred messages is greater or equal to zero to show it
+                :unreadChatCount>=0
+                ?<NavigationIcon onClick={()=>{
                     handleClick();
                     setShowChat(prev=>!prev)
                 }}
@@ -50,7 +71,9 @@ const NavButton = ({icon, link, setShowChat, grey}) => {
                         color: grey
                     }} className='transparent_click'>
                     {icon}
-                </NavigationIcon>}
+                    <FloatingNumberCount>{unreadChatCount}</FloatingNumberCount>
+                </NavigationIcon>
+                :null}
         </>
         
         

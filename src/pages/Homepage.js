@@ -11,16 +11,17 @@ import { refreshAccessToken } from '../utils/RefreshAccessToken';
 
 const Container = styled.div`
     flex: 1;  // use flex: 1 for all the pages container.
-    // padding-right: 10px;
+    // background-color: var(--twikVibe-dark-grey-bg);
 
-    @media screen and (max-width: 1100px){
-        padding: 0;
-    }
+    // @media screen and (max-width: 1100px){
+    //     padding: 0;
+    // }
 `;
 
 const InnerContainer = styled.div`
     display: flex;
     justify-content: space-between;
+    // padding: 10px;
 
     @media screen and (max-width: 1100px){
         display: block;
@@ -39,19 +40,30 @@ const LeftContainer = styled.div`
     }
 
 `;
+
+const PostsContainer = styled.div`
+    // height: 100vh; 
+    // overflow-x: hidden;
+    // padding: 10px;
+
+
+`;
 const MenuContainer = styled.div`
     display: flex;
     align-items: center;
     position: sticky;
     top: 0px;
     background: var(--twikVibe-dark-theme-bg-color);
+    // backdrop-filter: blur(10px);
+
+    z-index: 11;
 
     @media screen and (max-width: 600px){
-        top: 50px;
+        top: 34px;
     }
 `;
 const MenuItem = styled.div`
-    padding: 10px;
+    padding: 20px;
     cursor: pointer;
 `;
 const RightContainer = styled.div`
@@ -68,82 +80,90 @@ const RightContainer = styled.div`
 
 const Homepage = () => {
 
-    // const userId = localStorage.getItem('userId')
-    // const accessToken = localStorage.getItem('accessToken')
-    // const [posts, setPosts] = useState([])
-
-    // const getPosts = useCallback(async()=>{
-    //     try {
-    //         const response = await axios.get(`${API_ROUTE}getAllPosts`,{
-    //             headers: {Authorization: accessToken}
-    //         })
-
-    //         setPosts(response.data)
-    //         console.log(response.data)
-    //     } catch (error) {
-    //         // check if access token has expired
-    //         if(error.status === 403){
-    //             const { accessToken } = await refreshAccessToken();
-
-    //             if(accessToken){
-    //                 const response = await axios.get(`${API_ROUTE}getAllPosts`,{
-    //                     headers: {Authorization: accessToken}
-    //                 })
     
-    //                 setPosts(response.data)
-    //             }
-    //         }else{
-    //             console.log(error)
-    //         }
-    //     }
-    // },[accessToken])
+    const accessToken = localStorage.getItem('accessToken')
+    const [posts, setPosts] = useState([])
 
-    // useEffect(()=>{
-    //     getPosts();
-    // },[getPosts])
 
-    // dummy Data Object  
-const dummyDataposts = [
-    {
-        userName:"DebbyTheGirl",
-        content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-        timestamp: new Date().toISOString().slice(0,10),
-        images: [
-            'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
-        ]
-    },
-    {
-        userName:"DebbyTheGirl",
-        content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-        timestamp: new Date().toISOString().slice(0,10),
-        images: [
-            'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
-            'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg'
-        ]
-    },
-    {
-        userName:"DebbyTheGirl",
-        content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-        timestamp: new Date().toISOString().slice(0,10),
-        images: [
-            'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
-            'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
-            'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
-        ]
-    },
-    {
-        userName:"DebbyTheGirl",
-        content:"Just checking out my ass,loremn ipt sun rgtkjh some daa krhhr you mmight like lorem ipsum ipt tohem doreh  it lol",
-        timestamp: new Date().toISOString().slice(0,10),
-        images: [
-            'https://i.pinimg.com/564x/a4/be/48/a4be48abc1c1c1fb2601e1b0580a3ec9.jpg',
-            'https://i.pinimg.com/564x/7e/c9/03/7ec903b3a86c80bc740ebfe18f181a5f.jpg',
-            'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg',
-             'https://i.pinimg.com/564x/2e/9d/07/2e9d07a6b225b7fe5422186ff63cc92c.jpg'
-        ]
-    },
-]
+
+    const getUserProfile = useCallback(async({userId})=>{
+        try {
+            const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`,{
+                headers: {Authorization: accessToken}
+            });
+
+            const userName = response.data.returnWithoutPassword.userName;
+            const fullName = response.data.returnWithoutPassword.fullName;
+            const profilePicture = response.data.returnWithoutPassword.profilePicture;
+            const subscribers = response.data.returnWithoutPassword.subscribers;
+            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers};
+        } catch (error) {
+            
+        }
+    },[accessToken])
+
+    const getPosts = useCallback(async()=>{
+        try {
+            const response = await axios.get(`${API_ROUTE}getAllPosts`,{
+                headers: {Authorization: accessToken}
+            })
+
+            const userData = await Promise.all(
+                response.data.map(async (post) => {
+                    const userProfile = await getUserProfile({ userId: post.userId });
+                    return {
+                        ...post,
+                        userName: userProfile.userName,
+                        fullName: userProfile.fullName, // Attach the fetched full name to the chat
+                        profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
+                        subscribers: userProfile.subscribers,
+                    };
+                })
+            );
+
+            console.log(userData)
+
+            setPosts(userData)
+            // console.log(response.data)
+        } catch (error) {
+            // check if access token has expired
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+
+                if(accessToken){
+                    const response = await axios.get(`${API_ROUTE}getAllPosts`,{
+                        headers: {Authorization: accessToken}
+                    })
+                    
+                    const userData = await Promise.all(
+                        response.data.map(async (post) => {
+                            const userProfile = await getUserProfile({ userId: post.userId });
+                            return {
+                                ...post,
+                                userName: userProfile.userName,
+                                fullName: userProfile.fullName, // Attach the fetched full name to the chat
+                                profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
+                                subscribers: userProfile.subscribers,
+                            };
+                        })
+                    );
+
+                    console.log(userData)
+                    setPosts(userData)
+                }
+            }else{
+                console.log(error)
+            }
+        }
+    },[accessToken, getUserProfile])
+
     
+
+    useEffect(()=>{
+        getPosts();
+    },[getPosts])
+
+
 
     return (
         <Container>
@@ -159,7 +179,9 @@ const dummyDataposts = [
 
                     {/* parse dummy data to the post component  */}
                     {/* Martins no vex say i do this thing o  */}
-                    <Posts posts={dummyDataposts}/>
+                    <PostsContainer>
+                        <Posts posts={posts} setPosts={setPosts}/>
+                    </PostsContainer>
 
 
                 </LeftContainer>

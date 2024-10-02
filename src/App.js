@@ -3,7 +3,7 @@ import './App.css';
 import Homepage from './pages/Homepage';
 import Loginpage from './pages/ath_pages/Loginpage';
 import Signuppage from './pages/ath_pages/Signuppage';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import SplashScreen from './pages/SplashScreen';
 // import { AuthenticatedRoutes, UnAuthenticatedRoutes } from './utils/PrivateRoutes';
 import ActivateEmailpage from './pages/ath_pages/ActivateEmailpage';
@@ -25,6 +25,17 @@ import DisplaySettings from './pages/settings_pages/DisplaySettings';
 import VerificationBadge from './pages/settings_pages/VerificationBadge';
 import Settingspage from './pages/settings_pages/Settingspage';
 import WalletPage from "./pages/WalletPage"
+
+import axios from "axios";
+import { API_ROUTE } from "./utils/Api";
+import  io  from "socket.io-client";
+
+
+
+const socket = io('http://localhost:5000');
+
+
+
 
 const PopupBackground = styled.div`
     position: fixed;
@@ -50,6 +61,39 @@ function App() {
     const [popupmenuOpen, setPopupMenuOpen] = useState(false);
 
 
+    const userId = '66e842fb84422b63a6ba6923'
+
+    const [unreadChatCount, setUnreadChatCount] = useState(0);
+
+    // Fetch unread messages count from the server
+    const fetchUnreadCount = useCallback(async () => {
+        try {
+            const response = await axios.get(`${API_ROUTE}getChatList/${userId}`);
+            
+            // Sum up all unread messages count from the chat list response
+            const totalUnread = response.data.reduce((total, chat) => total + (chat.unreadCount || 0), 0);
+
+            // Update the unread count state
+            setUnreadChatCount(totalUnread);
+        } catch (error) {
+            console.error('Error fetching unread count', error);
+        }
+    }, [userId]);
+
+    // Listen for real-time updates via socket
+    useEffect(() => {
+        // Fetch the unread count on component mount
+        fetchUnreadCount();
+
+        // Listen for the 'chatListUpdate' event to fetch the unread count in real-time
+        socket.on('chatListUpdate', fetchUnreadCount);
+
+        return () => {
+            // Cleanup the socket listener on component unmount
+            socket.off('chatListUpdate');
+        };
+    }, [userId, fetchUnreadCount, socket]);
+
 
 
     return (
@@ -58,7 +102,7 @@ function App() {
             {showSplashScreen
             ?<SplashScreen setShowSplashScreen={setShowSplashScreen}/> 
             :<>
-                {showHeader&&<Header popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} setShowChat={setShowChat} showBackButton={showBackButton}/>}
+                {showHeader&&<Header unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} setShowChat={setShowChat} showBackButton={showBackButton}/>}
                 <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
@@ -88,7 +132,7 @@ function App() {
                 <Route path='*' element={<Notfoundpage/>}/>
                 
             </Routes>
-            {showHeader&&<MobileNav setShowChat={setShowChat}/>}
+            {showHeader&&<MobileNav unreadChatCount={unreadChatCount} setShowChat={setShowChat}/>}
 
             {showChat&&<ChatInbox showChat={showChat} setShowChat={setShowChat}/>}
 

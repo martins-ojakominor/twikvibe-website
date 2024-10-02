@@ -7,6 +7,7 @@ import { refreshAccessToken } from "../../utils/RefreshAccessToken";
 import { RiPencilFill } from "react-icons/ri";
 import { Link, useNavigate } from "react-router-dom";
 import { FaArrowLeftLong } from "react-icons/fa6";
+import { IoArrowBackOutline } from "react-icons/io5"
 
 
 const Container = styled.div`
@@ -689,7 +690,7 @@ const AccountSettings = () => {
                 {!passwordConfirmed
                 ?<AccountSettingsContainer onSubmit={confirmPassword}>
                     <HeaderContainer>
-                        <FaArrowLeftLong style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                        <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
                         Edit Profile Information
 
                     </HeaderContainer>
@@ -711,7 +712,7 @@ const AccountSettings = () => {
                 :<AccountSettingsContainer>
                     <HeaderContainer style={{justifyContent:'space-between'}}>
                         <div style={{display:'flex', alignItems:'center', gap:'20px'}}>
-                            <FaArrowLeftLong style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                            <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
                             Edit Profile Information
                         </div>
 
