@@ -341,7 +341,6 @@ const PostMediaButtonsContainer = styled.div`
         width: auto;
     }
 
-
 `;
 const PostMediaButton = styled.div`
     padding: 10px;
@@ -495,8 +494,9 @@ const ProfilePage = () => {
     const [loadingSendMessage, setLoadingSendMessage] = useState(false);
     const [isSubscribed, setIsSubscribed] = useState(false)
     const [currentPostButton, setCurrentPostButton] = useState(1)
+    const [profileNotFound, setProfileNotFound] = useState(false);
     const navigate = useNavigate();
-    const { userName } = useParams();
+    const { username } = useParams();
     const accessToken = localStorage.getItem('accessToken')
     const userId = localStorage.getItem('userId')
 
@@ -549,14 +549,14 @@ const ProfilePage = () => {
     
 
     // this will be sent to backend witouth the @
-    const cleanUsername = userName.replace('@', '');
+    const cleanUsername = username.replace('@', '');
 
     // check if there is no @sign before username and put it there
     useEffect(()=>{
-        if(!userName.includes('@')){
-            navigate(`/profile/@${userName}`);
+        if(!username.includes('@')){
+            navigate(`/@${username}`);
         }
-    },[navigate, userName])
+    },[navigate, username])
 
     const getUserProfile = useCallback(async()=>{
 
@@ -615,6 +615,8 @@ const ProfilePage = () => {
             }else if(error.status === 404){
                 // navigate to not found if no user exists with this username
                 console.log(error)
+                setProfileNotFound(true);
+                setLoading(false);
             }else{
                 console.log(error)
             }
@@ -627,6 +629,9 @@ const ProfilePage = () => {
 
     const toggleSubscribeToUser = async()=>{
         setLoadingSubscribe(true);
+        // set the subscribe button to the opposite of what it was initially
+        setIsSubscribed(prev => !prev);
+        
         try {
 
             const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${user.returnWithoutPassword._id}`,
@@ -637,7 +642,7 @@ const ProfilePage = () => {
 
             setLoadingSubscribe(false);
             // set the subscribe button to the opposite of what it was initially
-            setIsSubscribed(prev => !prev);
+            // setIsSubscribed(prev => !prev);
 
         } catch (error) {
             if(error.status === 403){
@@ -652,11 +657,15 @@ const ProfilePage = () => {
                         });
                     
                         setLoadingSubscribe(false);
-                    // set the subscribe button to the opposite of what it was initially
-                    setIsSubscribed(prev => !prev);
+                        // set the subscribe button to the opposite of what it was initially
+                        // setIsSubscribed(prev => !prev);
                 }
             }else{
                 setLoadingSubscribe(false);
+
+                // verse the subscribe toggle if anything goes wrong
+                // set the subscribe button to the opposite of what it was initially
+                setIsSubscribed(prev => !prev);
                 console.log(error)
             }
         }
@@ -799,14 +808,24 @@ const ProfilePage = () => {
     return (
 
         <Container onClick={()=>setShowProfilePopupContainer(false)}>
+
+            {/* check if profile is loading */}
             {loading?
             <LoadingContainer>
                 loading...
             </LoadingContainer>
+
+            // check if the profile is not found
+            :profileNotFound
+            ?<div>PROFILE NOT FOUND</div>
+            
+            // check if the current user is blocked from seeing this profile
             :user.isBlocked?
             <IsBlockedContainer>
-                you are blocked from viewing {userName}'s profile'
+                you are blocked from viewing {username}'s profile'
             </IsBlockedContainer>
+
+            // check if the user is suspended
             :user.returnWithoutPassword.isUserSuspended?
             <IsSuspendedContainer>
                 this user is suspended
@@ -826,7 +845,7 @@ const ProfilePage = () => {
                         {/* send message popup here ================================================================ */}
                         {showSendMMessagePopup&&
                         <SendMessagePopup onSubmit={handleSendMessage}>
-                            <SendMessagePopupText>Say hi to <strong>{userName}</strong></SendMessagePopupText>
+                            <SendMessagePopupText>Say hi to <strong>{username}</strong></SendMessagePopupText>
                             <SendMessagePopupInputContainer>
                                 <SendMessagePopupInput disabled={loadingSendMessage} rows={3} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)} />
                             </SendMessagePopupInputContainer>
@@ -933,19 +952,22 @@ const ProfilePage = () => {
                     <WithdrawButton style={{transform: `scale(${withdrawScale})`}} onClick={()=>{handlewithdrawScaleScaleClick()}}>Withdraw</WithdrawButton>
                     <TopUpButton style={{transform: `scale(${topUpScale})`}} onClick={()=>{handletopUpScaleClick()}}>Top Up Wallet</TopUpButton>
                 </FlexedDiv>}
+
+
+                {/* posts section */}
+
+                <PostMediaButtonsContainer>
+                    <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(1)}>Posts</PostMediaButton>
+                    <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(2)}>Media</PostMediaButton>
+                </PostMediaButtonsContainer>
+
+                <PostsContainer>
+                    {/* <Posts/> */}
+                </PostsContainer>
             </ProfileContainer>}
 
 
-            {/* posts section */}
-
-            <PostMediaButtonsContainer>
-                <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(1)}>Posts</PostMediaButton>
-                <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(2)}>Media</PostMediaButton>
-            </PostMediaButtonsContainer>
-
-            <PostsContainer>
-                {/* <Posts/> */}
-            </PostsContainer>
+            
             
 
             {/* report modal */}

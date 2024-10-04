@@ -69,7 +69,7 @@ const InputContainer = styled.label`
     border-radius: 5px;
     border: 2px solid var(--twikVibe-dark-grey-bg);
     align-items: center;
-    gap: 5px;
+    gap: px;
     justify-content: space-between;
 
     &:focus-within{
@@ -89,10 +89,11 @@ const DotCom = styled.div`
     -moz-user-select: -moz-none;
     -webkit-user-select: none;
     cursor: text;
+    width: 105px;
 `;
 const Input = styled.input`
     flex: 1;
-    width: 100%:
+    width: 50%:
     font-size: 16px;
     background: none;
     border: none;
@@ -586,7 +587,7 @@ const Signuppage = ({ setShowHeader }) => {
                                     </div>}
                             </InputContainer>
 
-                            {userNameError&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{userNameError}</div>}
+                            {userNameError&&<div style={{color:'red', fontSize: '13px', fontWeight:'500'}}>{userNameError}</div>}
 
                             <SignupButton style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading &&'not-allowed'}} disabled={loading||userNameError||dataCheckLoading} type="submit" onClick={signUp}>{loading?<div><LoadingSpinnerElement style={{borderLeftColor:'var(--twikvibe-white-color)',borderTopColor:'var(--twikvibe-white-color)' }}/></div>: 'Sign Up'}</SignupButton>
 

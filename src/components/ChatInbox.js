@@ -98,6 +98,7 @@ const InboxItem = styled.div`
     gap: 10px;
     padding: 10px;
     cursor: pointer;
+    border-radius: 10px;
 `;
 
 const InboxImageAndTextCon = styled.div`
@@ -107,8 +108,8 @@ const InboxImageAndTextCon = styled.div`
 `;
 
 const InboxImageCon = styled.div`
-    width: 40px;
-    height: 40px;
+    width: 35px;
+    height: 35px;
     background: var(--twikVibe-dark-grey-bg);
     border-radius: 100%;
     // overflow: hidden;
@@ -125,12 +126,12 @@ const TextCon = styled.div`
     gap: 2px;
 `;
 const InboxName = styled.div`
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--twikVibe-light-text-color);
 `;
 const InboxLastMessage = styled.div`
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--twikVibe-light-text-color);
 `;
@@ -149,7 +150,7 @@ const MessageContainer = styled.div`
     flex-direction: column;
     position: relative;
     justify-content: flex-end;
-
+    
 
     @media screen and (max-width: 750px){
         // height: auto;
@@ -226,10 +227,12 @@ const ChatMessageUserImage = styled.img`
 const ChatMessageText  = styled.div`
     padding: 10px; 
     font-size: 15px; 
-    color: ${props =>(props.isMine? 'var(--twikVibe-dark-text-color)' : 'var(--twikVibe-dark-text-color)')}; 
+    color: ${props =>(props.isMine? 'var(--twikVibe-dark-text-color)' : 'var(--twikVibe-light-text-color)')}; 
     background: ${props => (props.isMine ? 'var(--twikVibe-light-theme-bg-color)' : 'var(--twikVibe-dark-grey-bg)')}; 
     border-radius: 30px;
     word-break: break-word;
+    margin-right:  ${props =>(props.isMine? '0' : '50px')}; 
+    margin-left:  ${props =>(props.isMine? '50px' : '0')}; 
 `;
 
 
@@ -237,6 +240,8 @@ const ChatMessageDate = styled.div`
     font-size: 12px; 
     color: var(--twikvibe-grey-color); 
     // align-self: flex-end;
+    margin-right:  ${props =>(props.isMine? '0' : '50px')}; 
+    margin-left:  ${props =>(props.isMine? '50px' : '0')}; 
 `;
 
 
@@ -670,8 +675,8 @@ const ChatInbox = ({setShowChat, showChat}) => {
                                     <InboxImage src={chat.profilePicture} alt="profile"/>
                                 </InboxImageCon>
                                 <TextCon>
-                                    <InboxName>{chat.fullName}</InboxName>
-                                    <InboxLastMessage>{shortenText(chat.lastMessage.content,23)}</InboxLastMessage>
+                                    <InboxName>{shortenText(chat.fullName, 15)}</InboxName>
+                                    <InboxLastMessage>{shortenText(chat.lastMessage.content,15)}</InboxLastMessage>
                                 </TextCon>
                             </InboxImageAndTextCon>
 
@@ -706,7 +711,7 @@ const ChatInbox = ({setShowChat, showChat}) => {
                         {messages.map((msg, index)=>(
                             <ChatMessage isMine={msg.sender === userId} key={index}>
                                 <ChatMessageText isMine={msg.sender === userId}>{msg.content}</ChatMessageText>
-                                <ChatMessageDate>{formatDateTime(msg.timestamp)}</ChatMessageDate>
+                                <ChatMessageDate isMine={msg.sender === userId}>{formatDateTime(msg.timestamp)}</ChatMessageDate>
                             </ChatMessage>
                         ))}
                         <small>all messages are end to end encrypted</small>

@@ -71,7 +71,7 @@ const NavButton = ({icon, link, unreadChatCount, setShowChat, grey}) => {
                         color: grey
                     }} className='transparent_click'>
                     {icon}
-                    <FloatingNumberCount>{unreadChatCount}</FloatingNumberCount>
+                    {unreadChatCount>0&&<FloatingNumberCount>{unreadChatCount}</FloatingNumberCount>}
                 </NavigationIcon>
                 :null}
         </>

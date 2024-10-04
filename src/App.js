@@ -34,7 +34,11 @@ import  io  from "socket.io-client";
 
 const socket = io('http://localhost:5000');
 
-
+const BottomSpace = styled.div`
+    @media screen and (max-width: 600px) {
+        height: 200px;
+    }
+`;
 
 
 const PopupBackground = styled.div`
@@ -61,7 +65,7 @@ function App() {
     const [popupmenuOpen, setPopupMenuOpen] = useState(false);
 
 
-    const userId = '66e842fb84422b63a6ba6923'
+    const userId = localStorage.getItem('userId')
 
     const [unreadChatCount, setUnreadChatCount] = useState(0);
 
@@ -94,7 +98,18 @@ function App() {
         };
     }, [userId, fetchUnreadCount, socket]);
 
+    
+    useEffect(() => {
+        socket.emit('join', userId);
 
+        socket.on('newMessage', (newMessage) => {
+            fetchUnreadCount(); // Refresh chat list to update unread counts
+        });
+
+        return () => {
+            socket.off('newMessage');
+        };
+    }, [ userId, fetchUnreadCount]);
 
     return (
         <div className='app'>
@@ -107,10 +122,11 @@ function App() {
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
                     <Route path='/' element={<Homepage />}/>
-                    <Route path='/:userName' element={<ProfilePage/>}/>
-                    <Route path='/post/:postId' element={<PostDetailPage/>}/>
+                    <Route path='/:userName/post/:postId' element={<PostDetailPage/>}/>
+                    <Route path='/:username' element={<ProfilePage/>}/>
                     <Route path='/create' element={<CreatePostPage/>}/>
                     <Route path='/search' element={<Searchpage/>}/>
+                    <Route path='/search/:searchType' element={<Searchpage/>}/>
                     <Route path='/notifications' element={<Notificationspage/>}/>
                     <Route path='/settings' element={<Settingspage/>}/>
                     <Route path='/settings/my-account' element={<AccountSettings/>}/>
@@ -139,8 +155,12 @@ function App() {
             {popupmenuOpen&&<PopupMenu setPopupMenuOpen={setPopupMenuOpen}/>}
 
             {popupmenuOpen&&<PopupBackground title="close modal" onClick={()=>setPopupMenuOpen(false)}/>}
+            
 
+            <BottomSpace/>
             </>}
+
+
         </div>
     );
 }
