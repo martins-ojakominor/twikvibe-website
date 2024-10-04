@@ -9,6 +9,11 @@ import axios from "axios";
 import { API_ROUTE } from "../utils/Api";
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
 import { BsThreeDotsVertical } from "react-icons/bs";
+import { FaCheck } from "react-icons/fa6";
+import RegularBadge from "../assets/icons/regular_verification_badge.svg";
+import SilverBadge from "../assets/icons/silver_verification_badge.svg";
+import BusinessBadge from "../assets/icons/business_verification_badge.svg";
+import PrideBadge from "../assets/icons/pride_verification_tag.svg";
 // import PostDetail from "./PostDetail";
 
 
@@ -226,6 +231,9 @@ const PostProfileUserNameContainer = styled.div`
 const PostProfileUserName = styled.h4`
     color:var(--twikVibe-light-theme-color);
     font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 
     &:hover + .profileDetailHover{
         visibility: visible;
@@ -233,6 +241,25 @@ const PostProfileUserName = styled.h4`
     }
 `;
 
+const VerficationImageContainer = styled.div`
+    position: relative;
+    width: 18px;
+    height: 18px;
+`;
+const VerficationImage = styled.img`
+    width: 100%;
+    height:100%;
+`;
+const Check = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+`;
 const ProfileDetailHover = styled.div`
     padding: 10px;
     background: blue;
@@ -551,7 +578,15 @@ const Posts = ({posts, setPosts}) => {
                             
                                 {/* Post UserName Section Beginning */}
                                 <PostProfileUserNameContainer>
-                                    <PostProfileUserName><Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${post.userName}`}>{post.userName}</Link></PostProfileUserName>
+                                    <PostProfileUserName>
+                                        <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${post.userName}`}>{post.userName}</Link>
+
+                                        {/* verification badge */}
+                                        <VerficationImageContainer>
+                                            <VerficationImage src={PrideBadge} alt="verification badge"/>
+                                            <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
+                                        </VerficationImageContainer>
+                                    </PostProfileUserName>
 
                                     {/* div appears when username is hovered */}
                                     <ProfileDetailHover className="profileDetailHover">
