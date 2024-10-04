@@ -122,6 +122,7 @@ const Homepage = () => {
                 })
             );
 
+            console.log(userData)
 
             setPosts(userData)
             setLoadingPosts(false)

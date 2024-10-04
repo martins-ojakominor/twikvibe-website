@@ -81,6 +81,7 @@ const SplashScreen = ({ setShowSplashScreen }) => {
             }else{
                 // if something goes wrong, just log them out and send them to login
                 localStorage.clear()
+                window.location.href = '/login';
 
                 const theme = 'dark';
                 document.querySelector("body").setAttribute('data-theme', theme);

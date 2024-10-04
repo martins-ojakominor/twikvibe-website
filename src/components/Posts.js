@@ -614,15 +614,22 @@ const Posts = ({posts, setPosts}) => {
                             <PostContent>{detectAndConvertLinks(post.content)}</PostContent>
 
                             {/* check if this post has images */}
-                            
-                            
-                            {images.length>0&&
+
+                                {post.files.length>0&&
                                 <PostImgGridContainer>
-                                    {images.slice(0, maxVisible).map((img, index) => {
+                                    {post.files.slice(0, maxVisible).map((file, index) => {
                                         const rotation = index > 0 ? (-20 + (index - 1) * 20) : 0; // 0, 60, 80, 100, 120 for index 1, 2, 3
                                         return (
+                                            // {/* check if the fil is an image or video */}
                                             <PostContentImgCon key={index} rotation={rotation}>
-                                                <PostContentImg src={img} alt={`Post image ${index + 1}`} />
+                                                {file && file.pinataUrl && file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png') ? (
+                                                    <PostContentImg src={file.pinataUrl} alt={`Post image ${index + 1}`} />
+                                                )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
+                                                    <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
+                                                        <source src={file.pinataUrl} type={file.pinataUrl} />
+                                                        Your browser does not support the video tag.
+                                                    </video>
+                                                ) : null}
                                             </PostContentImgCon>
                                         );
                                     })}
