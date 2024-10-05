@@ -19,6 +19,7 @@ import {CopyToClipboard} from 'react-copy-to-clipboard';
 import { GrStatusGood } from "react-icons/gr";
 import { IoClose } from "react-icons/io5";
 import { FaAngleRight } from "react-icons/fa6";
+import { IoArrowBackOutline } from "react-icons/io5"
 import Posts from "../components/Posts";
 
 
@@ -36,7 +37,7 @@ const Container = styled.div`
 const ProfileContainer = styled.div`
     width: 500px;
     margin: auto;
-    padding: 10px;
+    // padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -45,10 +46,30 @@ const ProfileContainer = styled.div`
         width: auto;
     }
 `;
+
+
+const InnerProfileContainer = styled.div`
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+`;
+
+
 const HeaderContainer = styled.div`
+    padding: 20px 10px;
+    background:var(--twikVibe-dark-theme-bg-color);
+    backdrop-filter:blur(10px);
+    z-index: 10;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    position: sticky;
+    top: 0;
+`;
+const IconCon = styled.div`
+    cursor: pointer;
 `;
 const ProfileImageSection = styled.div`
     display: flex;
@@ -509,6 +530,85 @@ const ProfilePage = () => {
     const [withdrawScale, setWithdrawScale] = useState(1);
     const [topUpScale, setTopUpScale] = useState(1);
 
+    const [posts, setPosts] = useState([])
+    const [loadingPosts, setLoadingPosts] = useState(true)
+
+
+    // this one fetches the data for the posts user data
+    const getMyUserProfile = useCallback(async({userId})=>{
+        try {
+            const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`,{
+                headers: {Authorization: accessToken}
+            });
+
+            const userName = response.data.returnWithoutPassword.userName;
+            const fullName = response.data.returnWithoutPassword.fullName;
+            const profilePicture = response.data.returnWithoutPassword.profilePicture;
+            const subscribers = response.data.returnWithoutPassword.subscribers;
+            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers};
+        } catch (error) {
+            
+        }
+    },[accessToken])
+
+    const getUserPosts = useCallback(async(userWhosePostWeWantToGetId)=>{
+        try {
+            const response = await axios.get(`${API_ROUTE}getUserPosts?userWhosePostWeWantToGetId=${userWhosePostWeWantToGetId}`,{
+                headers: {Authorization: accessToken}
+            })
+
+            const userData = await Promise.all(
+                response.data.postsWithPaymentStatus.map(async (post) => {
+                    const userProfile = await getMyUserProfile({ userId: post.userId });
+                    return {
+                        ...post,
+                        userName: userProfile.userName,
+                        fullName: userProfile.fullName, // Attach the fetched full name to the chat
+                        profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
+                        subscribers: userProfile.subscribers,
+                    };
+                })
+            );
+
+            console.log(userData)
+
+            setPosts(userData)
+            setLoadingPosts(false)
+            // console.log(response.data)
+        } catch (error) {
+            // check if access token has expired
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+
+                if(accessToken){
+                    const response = await axios.get(`${API_ROUTE}getUserPosts?userWhosePostWeWantToGetId=${userWhosePostWeWantToGetId}`,{
+                        headers: {Authorization: accessToken}
+                    })
+                    
+                    const userData = await Promise.all(
+                        response.data.postsWithPaymentStatus.map(async (post) => {
+                            const userProfile = await getMyUserProfile({ userId: post.userId });
+                            return {
+                                ...post,
+                                userName: userProfile.userName,
+                                fullName: userProfile.fullName, // Attach the fetched full name to the chat
+                                profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
+                                subscribers: userProfile.subscribers,
+                            };
+                        })
+                    );
+
+                    setPosts(userData)
+                    setLoadingPosts(false)
+                }
+            }else{
+                console.log(error)
+            }
+        }
+    },[accessToken, getMyUserProfile])
+
+    
+
     const handlesubscribeScaleClick = () => {
         // Increase the scale on click
         setSubscribeScale(prevScale => prevScale - 0.03);
@@ -558,6 +658,8 @@ const ProfilePage = () => {
         }
     },[navigate, username])
 
+
+    // this one gets the data of the user whose profile we are in
     const getUserProfile = useCallback(async()=>{
 
         try {
@@ -583,6 +685,9 @@ const ProfilePage = () => {
 
             // check if i blocked this user
             setIblockedThisUser(response.data.iBlockedThisUser)
+
+            // fetch the users posts after getting the user data
+            getUserPosts(response.data.returnWithoutPassword._id)
             setUser(response.data)
             setLoading(false);
         } catch (error) {
@@ -610,6 +715,9 @@ const ProfilePage = () => {
                     }
     
                     setUser(response.data)
+                    // fetch the users posts after getting the user data
+                    getUserPosts(response.data.returnWithoutPassword._id)
+
                     setLoading(false)
                 }
             }else if(error.status === 404){
@@ -832,138 +940,146 @@ const ProfilePage = () => {
             </IsSuspendedContainer>
             :<ProfileContainer>
                 <HeaderContainer>
-                    <IconButton onClick={goBack} icon={<FaArrowLeftLong />}/>
+                    <IconCon onClick={goBack}>
+                        <IoArrowBackOutline />
+                    </IconCon>
                 </HeaderContainer>
-                <ProfileImageSection>
-                    <ProfileImageContainer>
-                        <ProfileImage src={user.returnWithoutPassword.profilePicture} alt="profile"/>
-                    </ProfileImageContainer>
 
-                    <ProfileTopIconsContainer>
-                        {/* send message icon here  */}
-                        {!isMyProfile&&<IconButton onClick={()=>setShowsendmessagePopup(prev=>!prev)} icon={<IoPaperPlane />}/>}
-                        {/* send message popup here ================================================================ */}
-                        {showSendMMessagePopup&&
-                        <SendMessagePopup onSubmit={handleSendMessage}>
-                            <SendMessagePopupText>Say hi to <strong>{username}</strong></SendMessagePopupText>
-                            <SendMessagePopupInputContainer>
-                                <SendMessagePopupInput disabled={loadingSendMessage} rows={3} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)} />
-                            </SendMessagePopupInputContainer>
 
-                            <SendMessagePopupButton disabled={loadingSendMessage} type="submit" onClick={handleSendMessage}>{loadingSendMessage?<MessageLoadingSpinnerElement/>:'Send'}</SendMessagePopupButton>
-                        </SendMessagePopup>}
-                        {/* end of message popup  */}
+                {/* the section under the header */}
+                <InnerProfileContainer>
+                    <ProfileImageSection>
+                        <ProfileImageContainer>
+                            <ProfileImage src={user.returnWithoutPassword.profilePicture} alt="profile"/>
+                        </ProfileImageContainer>
 
-                        {isMyProfile&&<WalletBalance><HiMiniWallet /> ${user.returnWithoutPassword.walletBalance.toFixed(2)}</WalletBalance>}
+                        <ProfileTopIconsContainer>
+                            {/* send message icon here  */}
+                            {!isMyProfile&&<IconButton onClick={()=>setShowsendmessagePopup(prev=>!prev)} icon={<IoPaperPlane />}/>}
+                            {/* send message popup here ================================================================ */}
+                            {showSendMMessagePopup&&
+                            <SendMessagePopup onSubmit={handleSendMessage}>
+                                <SendMessagePopupText>Say hi to <strong>{username}</strong></SendMessagePopupText>
+                                <SendMessagePopupInputContainer>
+                                    <SendMessagePopupInput disabled={loadingSendMessage} rows={3} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)} />
+                                </SendMessagePopupInputContainer>
+
+                                <SendMessagePopupButton disabled={loadingSendMessage} type="submit" onClick={handleSendMessage}>{loadingSendMessage?<MessageLoadingSpinnerElement/>:'Send'}</SendMessagePopupButton>
+                            </SendMessagePopup>}
+                            {/* end of message popup  */}
+
+                            {isMyProfile&&<WalletBalance><HiMiniWallet /> ${user.returnWithoutPassword.walletBalance.toFixed(2)}</WalletBalance>}
+                            
+
+                            {/* profile menu popup icon here ===================== */}
+                            <IconButton onClick={()=>setShowProfilePopupContainer(prev=>!prev)} icon={<BsThreeDotsVertical />}/>
+
+                            {/* This is where the report, block and copy profile links button will be */}
+                            {showProfilePopupContainer&&
+                            <ProfilePopupContainer onClick={(e)=>e.stopPropagation()}>
+                                {!isMyProfile&&<ProfilePopupItem onClick={()=>{setOpenReportModal(prev=>!prev); setShowProfilePopupContainer(prev=>!prev)}}>Report <TiWarningOutline size={20}/></ProfilePopupItem>}
+
+                                {loadingBlock
+                                ?<>{!isMyProfile&&<ProfilePopupItem>{iBlockedThisUser?'Unblock':'Block'}</ProfilePopupItem>}</>
+                                :<>{!isMyProfile&&<ProfilePopupItem onClick={toggleBlockUser}>{iBlockedThisUser?'Unblock':'Block'} <MdBlockFlipped size={20}/></ProfilePopupItem>}</>}
+
+                                <CopyToClipboard text={`http://localhost:3000/@${cleanUsername}`} onCopy={()=>{
+                                    setCopyProfileLink(true);
+                                    // hide the copied icon after 2 seconds
+                                    setTimeout(() => {
+                                        setCopyProfileLink(false);
+                                        setShowProfilePopupContainer(false);
+                                    }, 1000);
+                                }}>
+                                    <ProfilePopupItem>Copy link {copyProfileLink?<GrStatusGood size={20}/>:<LuShare size={20}/>}</ProfilePopupItem>
+                                </CopyToClipboard>
+                            </ProfilePopupContainer>}
+
+                        </ProfileTopIconsContainer>
+
+                    </ProfileImageSection>
+
+                    <UserFullName>{user.returnWithoutPassword.fullName}</UserFullName>
+                    <Username>@{user.returnWithoutPassword.userName}</Username>
+                    {user.returnWithoutPassword.about&&<Bio>{user.returnWithoutPassword.about}</Bio>}
+
+                    {/* analytics sections followers,  */}
+                    <AnalyticsSection>
+                        <AnalyticsItem>
+                            <AnalyticsNumber>{formatNumber(user.subscribersLength)}</AnalyticsNumber>
+                            <AnalyticsText>subscribers</AnalyticsText>
+                        </AnalyticsItem>
+
+                        <AnalyticsDot/>
+
+                        <AnalyticsItem>
+                            <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
+                            <AnalyticsText>posts</AnalyticsText>
+                        </AnalyticsItem>
+                        {/* <AnalyticsItem>
+                            <AnalyticsNumber>{user.subscribedToLength}</AnalyticsNumber>
+                            <AnalyticsText>following</AnalyticsText>
+                        </AnalyticsItem> */}
+
+                        <AnalyticsDot/>
+
+                        <AnalyticsItem>
+                            <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
+                            <AnalyticsText>videos</AnalyticsText>
+                        </AnalyticsItem>
+
+                        <AnalyticsDot/>
+
+                        <AnalyticsItem>
+                            <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
+                            <AnalyticsText>images</AnalyticsText>
+                        </AnalyticsItem>
                         
 
-                        {/* profile menu popup icon here ===================== */}
-                        <IconButton onClick={()=>setShowProfilePopupContainer(prev=>!prev)} icon={<BsThreeDotsVertical />}/>
-
-                        {/* This is where the report, block and copy profile links button will be */}
-                        {showProfilePopupContainer&&
-                        <ProfilePopupContainer onClick={(e)=>e.stopPropagation()}>
-                            {!isMyProfile&&<ProfilePopupItem onClick={()=>{setOpenReportModal(prev=>!prev); setShowProfilePopupContainer(prev=>!prev)}}>Report <TiWarningOutline size={20}/></ProfilePopupItem>}
-
-                            {loadingBlock
-                            ?<>{!isMyProfile&&<ProfilePopupItem>{iBlockedThisUser?'Unblock':'Block'}</ProfilePopupItem>}</>
-                            :<>{!isMyProfile&&<ProfilePopupItem onClick={toggleBlockUser}>{iBlockedThisUser?'Unblock':'Block'} <MdBlockFlipped size={20}/></ProfilePopupItem>}</>}
-
-                            <CopyToClipboard text={`http://localhost:3000/@${cleanUsername}`} onCopy={()=>{
-                                setCopyProfileLink(true);
-                                // hide the copied icon after 2 seconds
-                                setTimeout(() => {
-                                    setCopyProfileLink(false);
-                                    setShowProfilePopupContainer(false);
-                                }, 1000);
-                            }}>
-                                <ProfilePopupItem>Copy link {copyProfileLink?<GrStatusGood size={20}/>:<LuShare size={20}/>}</ProfilePopupItem>
-                            </CopyToClipboard>
-                        </ProfilePopupContainer>}
-
-                    </ProfileTopIconsContainer>
-
-                </ProfileImageSection>
-
-                <UserFullName>{user.returnWithoutPassword.fullName}</UserFullName>
-                <Username>@{user.returnWithoutPassword.userName}</Username>
-                {user.returnWithoutPassword.about&&<Bio>{user.returnWithoutPassword.about}</Bio>}
-
-                {/* analytics sections followers,  */}
-                <AnalyticsSection>
-                    <AnalyticsItem>
-                        <AnalyticsNumber>{formatNumber(user.subscribersLength)}</AnalyticsNumber>
-                        <AnalyticsText>subscribers</AnalyticsText>
-                    </AnalyticsItem>
-
-                    <AnalyticsDot/>
-
-                    <AnalyticsItem>
-                        <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
-                        <AnalyticsText>posts</AnalyticsText>
-                    </AnalyticsItem>
-                    {/* <AnalyticsItem>
-                        <AnalyticsNumber>{user.subscribedToLength}</AnalyticsNumber>
-                        <AnalyticsText>following</AnalyticsText>
-                    </AnalyticsItem> */}
-
-                    <AnalyticsDot/>
-
-                    <AnalyticsItem>
-                        <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
-                        <AnalyticsText>videos</AnalyticsText>
-                    </AnalyticsItem>
-
-                    <AnalyticsDot/>
-
-                    <AnalyticsItem>
-                        <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
-                        <AnalyticsText>images</AnalyticsText>
-                    </AnalyticsItem>
+                    </AnalyticsSection>
                     
+                    {/* social and website links */}
+                    {user.returnWithoutPassword.socialLinks&&
+                    <SocialLinksContainer>
+                        {user.returnWithoutPassword.socialLinks.map((link, index)=>(
+                            <SocialLinkItem href={link} target="-blank" rel="noreferrer" key={index}>
+                                <IoLinkOutline color="var(--twikvibe-grey-color)" size={20}/>
+                                {shortenText(link, 40)}
+                            </SocialLinkItem>
+                        ))}
+                    </SocialLinksContainer>}
 
-                </AnalyticsSection>
+
+                    {/* show subscribe button if its not my profile */}
+                    {!isMyProfile&&
+                    <FlexedDiv>
+                        {loadingSubscribe
+                        ?<SubscribeButton style={{transform: `scale(${subscribeScale})`}}>{isSubscribed?'Unsubscribe':'Subscribe'}</SubscribeButton>
+                        :<SubscribeButton style={{transform: `scale(${subscribeScale})`}} onClick={()=>{handlesubscribeScaleClick();}}>{isSubscribed?'Unsubscribe':'Subscribe'}</SubscribeButton>}
+
+                        <TipButton style={{transform: `scale(${tipScale})`}} onClick={()=>{handletipScaleClick()}}>$Tip</TipButton>
+                    </FlexedDiv>}
+
+                    {/* show topup button if its my wallet */}
+                    {isMyProfile&&
+                    <FlexedDiv>
+                        <WithdrawButton style={{transform: `scale(${withdrawScale})`}} onClick={()=>{handlewithdrawScaleScaleClick()}}>Withdraw</WithdrawButton>
+                        <TopUpButton style={{transform: `scale(${topUpScale})`}} onClick={()=>{handletopUpScaleClick()}}>Top Up Wallet</TopUpButton>
+                    </FlexedDiv>}
+
+
+                    {/* posts section */}
+
+                    <PostMediaButtonsContainer>
+                        <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(1)}>Posts</PostMediaButton>
+                        <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(2)}>Media</PostMediaButton>
+                    </PostMediaButtonsContainer>
+
+                    <PostsContainer>
+                        <Posts posts={posts} setPosts={setPosts}/>
+                    </PostsContainer>
+                </InnerProfileContainer>
                 
-                {/* social and website links */}
-                {user.returnWithoutPassword.socialLinks&&
-                <SocialLinksContainer>
-                    {user.returnWithoutPassword.socialLinks.map((link, index)=>(
-                        <SocialLinkItem href={link} target="-blank" rel="noreferrer" key={index}>
-                            <IoLinkOutline color="var(--twikvibe-grey-color)" size={20}/>
-                            {shortenText(link, 40)}
-                        </SocialLinkItem>
-                    ))}
-                </SocialLinksContainer>}
-
-
-                {/* show subscribe button if its not my profile */}
-                {!isMyProfile&&
-                <FlexedDiv>
-                    {loadingSubscribe
-                    ?<SubscribeButton style={{transform: `scale(${subscribeScale})`}}>{isSubscribed?'Unsubscribe':'Subscribe'}</SubscribeButton>
-                    :<SubscribeButton style={{transform: `scale(${subscribeScale})`}} onClick={()=>{handlesubscribeScaleClick();}}>{isSubscribed?'Unsubscribe':'Subscribe'}</SubscribeButton>}
-
-                    <TipButton style={{transform: `scale(${tipScale})`}} onClick={()=>{handletipScaleClick()}}>$Tip</TipButton>
-                </FlexedDiv>}
-
-                {/* show topup button if its my wallet */}
-                {isMyProfile&&
-                <FlexedDiv>
-                    <WithdrawButton style={{transform: `scale(${withdrawScale})`}} onClick={()=>{handlewithdrawScaleScaleClick()}}>Withdraw</WithdrawButton>
-                    <TopUpButton style={{transform: `scale(${topUpScale})`}} onClick={()=>{handletopUpScaleClick()}}>Top Up Wallet</TopUpButton>
-                </FlexedDiv>}
-
-
-                {/* posts section */}
-
-                <PostMediaButtonsContainer>
-                    <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(1)}>Posts</PostMediaButton>
-                    <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(2)}>Media</PostMediaButton>
-                </PostMediaButtonsContainer>
-
-                <PostsContainer>
-                    {/* <Posts/> */}
-                </PostsContainer>
             </ProfileContainer>}
 
 

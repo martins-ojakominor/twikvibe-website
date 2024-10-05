@@ -1,5 +1,6 @@
 import styled from "styled-components";
-import { FaArrowLeftLong } from "react-icons/fa6";
+import { IoArrowBackOutline } from "react-icons/io5"
+
 import { useNavigate } from "react-router-dom";
 import RegularBadge from "../../assets/icons/regular_verification_badge.svg";
 import SilverBadge from "../../assets/icons/silver_verification_badge.svg";
@@ -69,8 +70,8 @@ const VerficationItem = styled.div`
 `;
 const VerficationImageContainer = styled.div`
     position: relative;
-    width: 30px;
-    height: 30px;
+    width: 20px;
+    height: 20px;
 `;
 const VerficationImage = styled.img`
     width: 100%;
@@ -86,6 +87,7 @@ const Check = styled.div`
     right:0;
     bottom:0;
 `;
+
 const VerficationTextContainer = styled.div`
     display: flex;
     flex-direction: column;
@@ -93,13 +95,24 @@ const VerficationTextContainer = styled.div`
 `;
 const VerficationTextTitle = styled.h1`
     color: var(--twikVibe-light-text-color);
-    font-size: 16px;
+    font-size: 15px;
+    display: flex;
+    // justify-content: space-between;
+    align-items: center;
+    gap: 10px;
 `;
 const VerficationTextDescription = styled.h4`
     color: var(--twikVibe-light-text-color);
     font-size: 14px;
     font-weight: 500;
 `;
+
+
+
+
+
+
+// modal designs here
 
 
 const VerificationModalBG = styled.div`
@@ -122,14 +135,17 @@ const VerificationModalContainer = styled.div`
     flex-direction: column;
     gap: 20px;
     border-radius: 10px;
-    max-height: 90vh;
-    min-height: 20vh;
-    overflow-y: auto;
-    width: 600px;
-    // position: relative;
+    width: 500px;
+    position: relative;
 `;
 
 const VerificationModalHeader = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+`;
+
+const VerificationModalHeaderTitle = styled.div`
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -143,8 +159,8 @@ const VerficationImageAndTitle = styled.div`
 
 const VerficationImageModalContainer = styled.div`
     position: relative;
-    width: 23px;
-    height: 23px;
+    width: 20px;
+    height: 20px;
 `;
 const VerficationImageModal = styled.img`
     width: 100%;
@@ -158,63 +174,83 @@ const VerificationModalTitle = styled.div`
 
 `;
 
+
+
+
 const DurationContainer = styled.div`
-    
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 `;
-const DurationDropdownContainer = styled.div`
-    position: absolute;
-    // padding: 5px;
-    border-radius: 10px;
-    box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
-    // border: solid .2px var(--twikvibe-grey-color);
-    background: var(--twikVibe-dark-grey-bg);
-    width: 100%;
-    // top: 50px;
-    left: 0px;
-    z-index: 12;
+
+
+const DurationSection = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     position: relative;
-    height: 200px;
+    max-height: 50vh;
+    min-height: 20vh;
     overflow-y: auto;
-    width: 200px
 `;
 const DurationItem = styled.div`
     padding: 10px;
     border-radius: 10px;
-    background: var(--twikVibe-dark-grey-bg);
+    background: var(--twikVibe-dark-theme-color);
     color: var(--twikVibe-light-text-color);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 14px;
+    border: solid 2px var(--twikVibe-dark-theme-color)
 
-    &:hover{
-        background: var(--twikVibe--darker-transparent-black-color);
-    }
+    // &:hover{
+    //     background: var(--twikVibe--darker-transparent-black-color);
+    // }
 `;
-const DurationText = styled.div``;
 
-const DropdownButton = styled.button`
+const DurationItemTextCon = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+`;
+
+const ActionButton = styled.div`
     padding: 15px;
+    background: var(--twikVibe-brand-color);
+    color: var(twikvibe-white-color);
     border-radius: 10px;
-    background: var(--twikVibe-dark-grey-bg);
-    color: var(--twikVibe-light-text-color);
-    cursor: pointer;
-    font-size: 15px;
-    border: solid 2px var(--twikVibe--darker-transparent-black-color);
-    // width: 100%;
     text-align: center;
+    cursor: pointer;
 
-    &:hover{
-        background: var(--twikVibe--darker-transparent-black-color);
-    }
-
-    @media screen and (max-width: 500px){
-        margin-top: 20px;
-    }
 `;
 
 
+// selected duration styles
+
+const SelectedDurationModal = styled.div`
+    background: var(--twikVibe-dark-grey-bg);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border-radius: 10px;
+    width: 300px;
+`;
+const BigBadge = styled.div`
+    width: 50px;
+    height: 50px;
+    position: relative;
+`;
+
+
+const HasSelectedDescription = styled.h4`
+    color: var(--twikVibe-light-text-color);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+`;
 
 const VerificationBadge = () => {
 
@@ -240,12 +276,75 @@ const VerificationBadge = () => {
             description: '$4 / month. '
         },
     ]
-    const durationInMonths = [1,2,3,4,5,6,7,8,9,10,11,12]
+
+    const durations = [
+        {
+            duration: '1 month',
+            description: 'Get subscribed for one month',
+            price: 5,
+            subscriptionType: 'Monthly plan',
+        },
+        {
+            duration: '2 months',
+            description: 'Get subscribed for two months',
+            price: 10,
+            subscriptionType: 'Monthly plan',
+        },
+        {
+            duration: '3 months',
+            description: 'Get subscribed for three months',
+            price: 15,
+            subscriptionType: 'Monthly plan',
+        },
+        {
+            duration: '5 months',
+            description: 'Get subscribed for five months',
+            price: 25,
+            subscriptionType: 'Monthly plan',
+        },
+        {
+            duration: '6 months',
+            description: 'Get subscribed for six months',
+            price: 26,
+            subscriptionType: 'Monthly plan',
+            discount: -4
+        },
+        {
+            duration: '8 months',
+            description: 'Get subscribed for eight months',
+            price: 35,
+            subscriptionType: 'Monthly plan',
+        },
+        {
+            duration: '10 months',
+            description: 'Get subscribed for ten months',
+            price: 40,
+            subscriptionType: 'Monthly plan',
+        },
+        {
+            duration: '1 year',
+            description: 'Get subscribed for one year',
+            price: 50,
+            subscriptionType: 'Annual plan',
+        },
+        
+       
+        
+    ]
+
+    const [selectedDuration, setSelectedDuration] = useState({
+        duration: '1 month',
+        price: 5,
+        description: 'Get subscribed for one month'
+    })
+
+    const [hasSlected, setHasSelected] = useState(false);
 
     const [verificationSeleted, setVerificationSelected] = useState(false);
     const [selectedVerificationBadge, setSelectedVerificationBadge] = useState({
         icon: null,
         title: null,
+        
     });
 
     const navigate = useNavigate();
@@ -257,7 +356,7 @@ const VerificationBadge = () => {
         <Container>
             <InnerContainer>
                 <HeaderContainer>
-                    <FaArrowLeftLong style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                    <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
                     Get Verified
                 </HeaderContainer>
 
@@ -277,7 +376,7 @@ const VerificationBadge = () => {
                         }} key={index}>
                             <VerficationImageContainer>
                                 <VerficationImage src={badge.image}/>
-                                <Check><FaCheck color="black" size={15}/></Check>
+                                <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={12}/></Check>
                             </VerficationImageContainer>
 
                             <VerficationTextContainer>
@@ -290,31 +389,129 @@ const VerificationBadge = () => {
                 
 
                 {verificationSeleted&&
-                    <VerificationModalBG title="close modal" onClick={()=>setVerificationSelected(prev=>!prev)}>
-                        <VerificationModalContainer title="" onClick={(e)=>e.stopPropagation()}>
+                    <VerificationModalBG title="close modal" onClick={()=>{
+                        setVerificationSelected(prev=>!prev);
+                        setHasSelected(false)
+                        }}>
+
+                        {/* check if a duration has been selected */}
+                        {hasSlected
+                        ?<SelectedDurationModal title="" onClick={(e)=>e.stopPropagation()}>
+                            <VerificationModalHeaderTitle>
+                                <IoArrowBackOutline style={{cursor: 'pointer', color: "var(--twikVibe-light-text-color)"}} onClick={()=>setHasSelected(false)}  size={17}/>
+                                <BigBadge>
+                                    <VerficationImage src={selectedVerificationBadge.icon}/>
+                                    <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={15}/></Check>
+                                </BigBadge>
+                                <div/>
+                            </VerificationModalHeaderTitle>
+                            
+
+                            <HasSelectedDescription>Are you sure you <br/> want to be verified?</HasSelectedDescription>
+
+                            <DurationItem style={{border: 'solid 2px var(--twikVibe-brand-color)'}}>
+                                <DurationItemTextCon>
+                                    <VerficationTextTitle>
+                                        {selectedDuration.duration}
+
+                                        {/* add discount text */}
+                                        {selectedDuration.duration==='6 months'&&
+                                            <div style={{color: '#00e750', background:'rgba(0, 70, 0)', padding: '5px', borderRadius: '10px', fontSize:'12px', fontWeight:'500'}}>
+                                                $4 discount
+                                            </div>}
+                                    </VerficationTextTitle>
+                                    <VerficationTextDescription>{selectedDuration.description}</VerficationTextDescription>
+                                </DurationItemTextCon>
+
+                                <VerficationTextTitle>${selectedDuration.price}</VerficationTextTitle>
+
+                            </DurationItem>
+
+
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+
+                                <HasSelectedDescription>By Verifying, you agree to <br/> our terms and conditions</HasSelectedDescription>
+
+                                <ActionButton>Sure, Proceed</ActionButton>
+                        </SelectedDurationModal>
+
+                        // not selected duration sections
+                        :<VerificationModalContainer title="" onClick={(e)=>e.stopPropagation()}>
                             <VerificationModalHeader>
 
-                                <VerficationImageAndTitle>
-                                    <VerficationImageModalContainer>
-                                        <VerficationImageModal src={selectedVerificationBadge.icon}/>
-                                        <Check><FaCheck color="black" size={12}/></Check>
-                                    </VerficationImageModalContainer>
-                                    <VerificationModalTitle>{selectedVerificationBadge.title}</VerificationModalTitle>
-                                </VerficationImageAndTitle>
+
+                                <VerificationModalHeaderTitle>
+                                    <VerficationTextTitle>Pricing And Plans</VerficationTextTitle>
+                                    <IconButton onClick={()=>setVerificationSelected(prev=>!prev)} icon={<IoClose color="var(--twikVibe-light-text-color)" size={17}/>}/>
+                                </VerificationModalHeaderTitle>
                                 
-                                <IconButton onClick={()=>setVerificationSelected(prev=>!prev)} icon={<IoClose color="var(--twikVibe-light-text-color)" size={17}/>}/>
+                                <VerficationTextDescription>
+                                    You get seen faster when you get a verification badge
+                                </VerficationTextDescription>
+                                
                             </VerificationModalHeader>
                             
                             <DurationContainer>
-                                <DropdownButton>1 Month</DropdownButton>
-                                <DurationDropdownContainer>
-                                    {durationInMonths.map((duration, index)=>(
-                                        <DurationItem key={index}>{duration} Month</DurationItem>
+                                {/* <DurationHeaderContainer> */}
+                                    <VerficationImageAndTitle>
+                                        <VerficationImageModalContainer>
+                                            <VerficationImageModal src={selectedVerificationBadge.icon}/>
+                                            <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={12}/></Check>
+                                        </VerficationImageModalContainer>
+                                        <VerificationModalTitle>{selectedVerificationBadge.title}</VerificationModalTitle>
+                                    </VerficationImageAndTitle>
+                                    {/* <DurationHeaderItem>Annually</DurationHeaderItem> */}
+                                {/* </DurationHeaderContainer> */}
+
+
+
+                                <DurationSection>
+                                    {durations.map((dura, index)=>(
+                                        <DurationItem style={{border: selectedDuration.duration === dura.duration &&'solid 2px var(--twikVibe-brand-color)'}} key={index} onClick={()=>{
+                                            setSelectedDuration((prev)=>({
+                                                ...prev,
+                                                duration: dura.duration,
+                                                price: dura.price,
+                                                description: dura.description
+                                            }))
+                                        }}>
+                                            <DurationItemTextCon>
+                                                <VerficationTextTitle>
+                                                    {dura.duration}
+
+                                                    {/* add discount text */}
+                                                    {dura.duration==='6 months'&&
+                                                        <div style={{color: '#00e750', background:'rgba(0, 70, 0)', padding: '5px', borderRadius: '10px', fontSize:'12px', fontWeight:'500'}}>
+                                                            $4 discount
+                                                        </div>}
+                                                </VerficationTextTitle>
+                                                <VerficationTextDescription>{dura.description}</VerficationTextDescription>
+                                            </DurationItemTextCon>
+
+                                            <VerficationTextTitle>${dura.price}</VerficationTextTitle>
+                                        </DurationItem>
                                     ))}
-                                </DurationDropdownContainer>
+                                </DurationSection>
+
+                                <ActionButton onClick={()=>setHasSelected(!hasSlected)}>Next</ActionButton>
                             </DurationContainer>
 
-                        </VerificationModalContainer>
+                            
+{/* 
+                            {monthsOrAnnual==='months'  ?   (
+                                <DurationSection>
+                                    month
+                                </DurationSection>
+                            )   :   (
+                                <DurationSection>
+                                    annual
+                                </DurationSection>
+                            )} */}
+
+                        </VerificationModalContainer>}
                     </VerificationModalBG>}
             </InnerContainer>
         </Container>

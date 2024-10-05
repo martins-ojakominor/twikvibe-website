@@ -416,6 +416,8 @@ const ProfilePopupItem = styled.div`
 `;
 
 
+const AdsContainer = styled.div``;
+
 const Posts = ({posts, setPosts}) => {
 
     // max visible images in a post 
@@ -424,7 +426,6 @@ const Posts = ({posts, setPosts}) => {
     const userId = localStorage.getItem('userId')
     const accessToken = localStorage.getItem('accessToken')
     // const [showPostDetail, setShowPostDetail] = useState(false);
-    const [selectedPostId, setSelectedPostId] = useState('');
 
 
     const togglePostReaction = async({postId, index})=>{
@@ -562,100 +563,111 @@ const Posts = ({posts, setPosts}) => {
         <>
             <PostParentContainer>
                 {posts.map((post, index)=>(
-                    <PostContainer key={index}>
 
-                        {/* Post profile container beginning */}
-                        <PostProfileContainer>
+                    <>
+                        {/* check if the post is an ad */}
+                        {post.isAdActive
+                        ?<AdsContainer key={index}>
+                            ad
+                        </AdsContainer>
 
-                            <PostProfileParentContainer>
+                        // post is not an ad, but a regular post
+                        :<PostContainer key={index}>
 
-                                {/* Post profile pics beginning */}
-                                <Link className="transparent_click" to={`/@${post.userName}`}>
-                                    <PostProfilePicsCon>
-                                        <PostProfilePics src={post.profilePicture}/>
-                                    </PostProfilePicsCon>
-                                </Link>
-                            
-                                {/* Post UserName Section Beginning */}
-                                <PostProfileUserNameContainer>
-                                    <PostProfileUserName>
-                                        <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${post.userName}`}>{post.userName}</Link>
+                            {/* Post profile container beginning */}
+                            <PostProfileContainer>
 
-                                        {/* verification badge */}
-                                        <VerficationImageContainer>
-                                            <VerficationImage src={PrideBadge} alt="verification badge"/>
-                                            <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
-                                        </VerficationImageContainer>
-                                    </PostProfileUserName>
+                                <PostProfileParentContainer>
 
-                                    {/* div appears when username is hovered */}
-                                    <ProfileDetailHover className="profileDetailHover">
-                                        {post.userName}
-
-                                        {/* Post profile subscription Begining */}
-                                        <PostProfileSubcribeBtn onClick={()=>toggleSubscribeToUser({userIamSubscribingToId: post.userId, index})}>{post.subscribers.includes(userId)?'Unsubscribe':'Subscribe'}</PostProfileSubcribeBtn>
-                                    </ProfileDetailHover>
-
-                                    <PostTimeStamp>{formatTime(post.timeStamp)}</PostTimeStamp>
-                                </PostProfileUserNameContainer>
+                                    {/* Post profile pics beginning */}
+                                    <Link className="transparent_click" to={`/@${post.userName}`}>
+                                        <PostProfilePicsCon>
+                                            <PostProfilePics src={post.profilePicture}/>
+                                        </PostProfilePicsCon>
+                                    </Link>
                                 
-                        
-                            </PostProfileParentContainer>
+                                    {/* Post UserName Section Beginning */}
+                                    <PostProfileUserNameContainer>
+                                        <PostProfileUserName>
+                                            <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${post.userName}`}>{post.userName}</Link>
 
-                            <MoreContainer>
-                                <BsThreeDotsVertical />
-                            </MoreContainer>
+                                            {/* verification badge */}
+                                            <VerficationImageContainer>
+                                                <VerficationImage src={PrideBadge} alt="verification badge"/>
+                                                <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
+                                            </VerficationImageContainer>
+                                        </PostProfileUserName>
 
-                        </PostProfileContainer>
-                        {/* Profile Profile Container ending  */}
+                                        {/* div appears when username is hovered */}
+                                        <ProfileDetailHover className="profileDetailHover">
+                                            {post.userName}
 
-                        {/* Post Content Begining */}
-                        <PostContentContainer>
-                            <PostContent>{detectAndConvertLinks(post.content)}</PostContent>
+                                            {/* Post profile subscription Begining */}
+                                            <PostProfileSubcribeBtn onClick={()=>toggleSubscribeToUser({userIamSubscribingToId: post.userId, index})}>{post.subscribers.includes(userId)?'Unsubscribe':'Subscribe'}</PostProfileSubcribeBtn>
+                                        </ProfileDetailHover>
 
-                            {/* check if this post has images */}
-
-                                {post.files.length>0&&
-                                <PostImgGridContainer>
-                                    {post.files.slice(0, maxVisible).map((file, index) => {
-                                        const rotation = index > 0 ? (-20 + (index - 1) * 20) : 0; // 0, 60, 80, 100, 120 for index 1, 2, 3
-                                        return (
-                                            // {/* check if the fil is an image or video */}
-                                            <PostContentImgCon key={index} rotation={rotation}>
-                                                {file && file.pinataUrl && file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png') ? (
-                                                    <PostContentImg src={file.pinataUrl} alt={`Post image ${index + 1}`} />
-                                                )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
-                                                    <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
-                                                        <source src={file.pinataUrl} type={file.pinataUrl} />
-                                                        Your browser does not support the video tag.
-                                                    </video>
-                                                ) : null}
-                                            </PostContentImgCon>
-                                        );
-                                    })}
-                                </PostImgGridContainer>}
+                                        <PostTimeStamp>{formatTime(post.timeStamp)}</PostTimeStamp>
+                                    </PostProfileUserNameContainer>
+                                    
                             
-                            
+                                </PostProfileParentContainer>
 
-                        </PostContentContainer>
+                                <MoreContainer>
+                                    <BsThreeDotsVertical />
+                                </MoreContainer>
 
-                        {/* Post Reaction Begining */}
-                
-                        <PostReactionContainer>
-                            
-                            {/* post likes */}
-                            {post.reactionsId.includes(userId)
-                            ?<ReactionItem><AiFillHeart size={25} style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>
-                            :<ReactionItem><AiOutlineHeart size={25}  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>}
-                            
-                            {/* comment button */}
-                            <ReactionItem><Link className="transparent_click" to={`/@${post.userName}/post/${post._id}`}><TbMessage2 size={25} color="var(--twikVibe-light-text-color)" style={{cursor: 'pointer'}}/></Link></ReactionItem>
+                            </PostProfileContainer>
+                            {/* Profile Profile Container ending  */}
 
-                            {/* tip user button */}
-                            <AiOutlineDollar size={25}  style={{cursor: 'pointer'}}/>
-                        </PostReactionContainer>
+                            {/* Post Content Begining */}
+                            <PostContentContainer>
+                                <PostContent>{detectAndConvertLinks(post.content)}</PostContent>
 
-                    </PostContainer>
+                                {/* check if this post has images */}
+
+                                    {post.files.length>0&&
+                                    <PostImgGridContainer>
+                                        {post.files.slice(0, maxVisible).map((file, index) => {
+                                            const rotation = index > 0 ? (-20 + (index - 1) * 20) : 0; // 0, 60, 80, 100, 120 for index 1, 2, 3
+                                            return (
+                                                // {/* check if the fil is an image or video */}
+                                                <PostContentImgCon key={index} rotation={rotation}>
+                                                    {file && file.pinataUrl && file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png') ? (
+                                                        <PostContentImg src={file.pinataUrl} alt={`Post image ${index + 1}`} />
+                                                    )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
+                                                        <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
+                                                            <source src={file.pinataUrl} type={file.pinataUrl} />
+                                                            Your browser does not support the video tag.
+                                                        </video>
+                                                    ) : null}
+                                                </PostContentImgCon>
+                                            );
+                                        })}
+                                    </PostImgGridContainer>}
+                                
+                                
+
+                            </PostContentContainer>
+
+                            {/* Post Reaction Begining */}
+                    
+                            <PostReactionContainer>
+                                
+                                {/* post likes */}
+                                {post.reactionsId.includes(userId)
+                                ?<ReactionItem><AiFillHeart size={25} style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>
+                                :<ReactionItem><AiOutlineHeart size={25}  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>}
+                                
+                                {/* comment button */}
+                                <ReactionItem><Link className="transparent_click" to={`/@${post.userName}/post/${post._id}`}><TbMessage2 size={25} color="var(--twikVibe-light-text-color)" style={{cursor: 'pointer'}}/></Link></ReactionItem>
+
+                                {/* tip user button */}
+                                <AiOutlineDollar size={25}  style={{cursor: 'pointer'}}/>
+                            </PostReactionContainer>
+
+                        </PostContainer>}
+                    </>
+                    
                 ))}
 
                 

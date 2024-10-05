@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import { API_ROUTE } from '../utils/Api';
 import { refreshAccessToken } from '../utils/RefreshAccessToken';
 import Posts from '../components/Posts';
@@ -76,6 +76,32 @@ const PostsContainer = styled.div`
     
 
 `;
+
+const rotate=keyframes`
+    from {
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg)
+    }
+`;
+
+const LoadingSpinnerElement=styled.div`
+    padding:5px;
+    background-color:transparent;
+    border-radius:100px;
+    width:4px;
+    height:4px;
+    border-style:solid;
+    border-left-color:var(--twikVibe-light-theme-bg-color);
+    border-top-color:var(--twikVibe-light-theme-bg-color);
+    border-width:3px;
+    border-right-color:rgba(214, 214, 212, 0.39);
+    border-bottom-color:rgba(214, 214, 212, 0.39);
+    transition:linear,500ms;
+    animation:${rotate} 1s linear infinite;
+    margin: auto;
+`;
 const Searchpage = () => {
 
     const [query, setQuery] = useState();
@@ -121,8 +147,10 @@ const Searchpage = () => {
 
     const searchAll = async(e)=>{
         e.preventDefault();
+        setLoading(true)
 
         if(!query){
+            setLoading(false)
             return;
         }
 
@@ -152,6 +180,7 @@ const Searchpage = () => {
             setPosts(userData)
 
             setUsers(response.data.users)
+            setLoading(false)
 
             console.log(response.data)
         } catch (error) {
@@ -164,10 +193,31 @@ const Searchpage = () => {
                         headers: {Authorization: accessToken}
                     });
         
-                    console.log(response.data)
+                    
+        
+                    // getting the data of the users in the posts
+                    const userData = await Promise.all(
+                        response.data.posts.map(async (post) => {
+                            const userProfile = await getUserProfile({ userId: post.userId });
+                            return {
+                                ...post,
+                                userName: userProfile.userName,
+                                fullName: userProfile.fullName, // Attach the fetched full name to the chat
+                                profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
+                                subscribers: userProfile.subscribers,
+                            };
+                        })
+                    );
+        
+                    setPosts(userData)
+        
+                    setUsers(response.data.users)
+                    setLoading(false)
                 }
             }else{
                 console.log(error)
+                setLoading(false)
+                
             }
         }
     }
@@ -242,14 +292,24 @@ const Searchpage = () => {
                 {/* display the search results based on the seleted search results */}
                 {selectedSearchChoice==='posts'?
                 <SearchChoiceContainer>
-                    <PostsContainer>
-                        <Posts posts={posts} setPosts={setPosts}/>
-                    </PostsContainer>
+                    {loading?   (
+                        <LoadingSpinnerElement/>
+                        
+                    )   :   (
+                        <PostsContainer>
+                            <Posts posts={posts} setPosts={setPosts}/>
+                        </PostsContainer>
+                    )}
                 </SearchChoiceContainer>
                 
                 :selectedSearchChoice==='users'?
                 <SearchChoiceContainer>
-                    <Users users={users}/>
+                    {loading?   (
+                        <LoadingSpinnerElement/>
+                    )   :   (
+                        <Users setUsers={setUsers} users={users}/>
+                    )}
+                    
                 </SearchChoiceContainer>
 
                 :selectedSearchChoice==='videos'?
