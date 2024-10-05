@@ -21,7 +21,7 @@ const Container = styled.div`
 const InnerContainer = styled.div`
     display: flex;
     justify-content: space-between;
-    // padding: 10px;
+    
 
     @media screen and (max-width: 1100px){
         display: block;
@@ -44,7 +44,7 @@ const LeftContainer = styled.div`
 const PostsContainer = styled.div`
     // height: 100vh; 
     // overflow-x: hidden;
-    // padding: 10px;
+    padding: 10px;
 
 
 `;
@@ -83,6 +83,7 @@ const Homepage = () => {
     
     const accessToken = localStorage.getItem('accessToken')
     const [posts, setPosts] = useState([])
+    const [loadingPosts, setLoadingPosts] = useState(true)
 
 
 
@@ -124,6 +125,7 @@ const Homepage = () => {
             console.log(userData)
 
             setPosts(userData)
+            setLoadingPosts(false)
             // console.log(response.data)
         } catch (error) {
             // check if access token has expired
@@ -148,8 +150,8 @@ const Homepage = () => {
                         })
                     );
 
-                    console.log(userData)
                     setPosts(userData)
+                    setLoadingPosts(false)
                 }
             }else{
                 console.log(error)
@@ -180,7 +182,7 @@ const Homepage = () => {
                     {/* parse dummy data to the post component  */}
                     {/* Martins no vex say i do this thing o  */}
                     <PostsContainer>
-                        <Posts posts={posts} setPosts={setPosts}/>
+                        {loadingPosts?'Loading...':<Posts posts={posts} setPosts={setPosts}/>}
                     </PostsContainer>
 
 

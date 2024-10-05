@@ -345,8 +345,8 @@ const LoadingSpinnerElement=styled.div`
     width:4px;
     height:4px;
     border-style:solid;
-    border-left-color:var(--twikVibe-dark-theme-bg-color);
-    border-top-color:var(--twikVibe-dark-theme-bg-color);
+    border-left-color:var(--twikvibe-white-color);
+    border-top-color:var(--twikvibe-white-color);
     border-width:3px;
     border-right-color:rgba(214, 214, 212, 0.39);
     border-bottom-color:rgba(214, 214, 212, 0.39);

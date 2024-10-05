@@ -29,60 +29,80 @@ const SplashScreen = ({ setShowSplashScreen }) => {
     const getUserData = useCallback(async () => {
         const userId = localStorage.getItem('userId');
 
-        if (accessToken) {
-            try {
-                const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`, {
-                    headers: { Authorization: accessToken }
-                });
+        try {
+            const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`, {
+                headers: { Authorization: accessToken }
+            });
 
-                const darkModeTheme = response.data.returnWithoutPassword.darkModeTheme;
-                const emailActivated = response.data.returnWithoutPassword.emailActivated;
+            const darkModeTheme = response.data.returnWithoutPassword.darkModeTheme;
+            const emailActivated = response.data.returnWithoutPassword.emailActivated;
 
-                // Set theme for the body
-                const theme = darkModeTheme ? 'dark' : 'light';
-                document.querySelector("body").setAttribute('data-theme', theme);
-                localStorage.setItem('selectedTheme', theme);
+            // Set theme for the body
+            const theme = darkModeTheme ? 'dark' : 'light';
+            document.querySelector("body").setAttribute('data-theme', theme);
+            localStorage.setItem('selectedTheme', theme);
 
 
-                // check if the email is eactivated
-                if(emailActivated){
-                    setShowSplashScreen(false);
-                }else{
-                    // navigate to email activation
-                    setShowSplashScreen(false);
-                    navigate('/activate-email')
-                }
+            // check if the email is eactivated
+            if(emailActivated){
+                setShowSplashScreen(false);
+            }else{
+                // navigate to email activation
+                setShowSplashScreen(false);
+                navigate('/activate-email')
+            }
 
-                
-            } catch (error) {
-                if (error.status === 403) {
-                    const { accessToken } = await refreshAccessToken();
+            
+        } catch (error) {
+            if (error.status === 403) {
+                const { accessToken } = await refreshAccessToken();
 
-                    if (accessToken) {
-                        const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`, {
-                            headers: { Authorization: accessToken }
-                        });
+                if (accessToken) {
+                    const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`, {
+                        headers: { Authorization: accessToken }
+                    });
 
-                        const darkModeTheme = response.data.returnWithoutPassword.darkModeTheme;
-                        const theme = darkModeTheme ? 'dark' : 'light';
-                        document.querySelector("body").setAttribute('data-theme', theme);
-                        localStorage.setItem('selectedTheme', theme);
+                    const darkModeTheme = response.data.returnWithoutPassword.darkModeTheme;
+                    const theme = darkModeTheme ? 'dark' : 'light';
+                    document.querySelector("body").setAttribute('data-theme', theme);
+                    localStorage.setItem('selectedTheme', theme);
 
-                        // check if the email is eactivated
-                        const emailActivated = response.data.returnWithoutPassword.emailActivated;
+                    // check if the email is eactivated
+                    const emailActivated = response.data.returnWithoutPassword.emailActivated;
 
-                        if(emailActivated){
-                            setShowSplashScreen(false);
-                        }else{
-                            // navigate to email activation
-                            setShowSplashScreen(false);
-                            navigate('/activate-email')
-                        }
+                    if(emailActivated){
+                        setShowSplashScreen(false);
+                    }else{
+                        // navigate to email activation
+                        setShowSplashScreen(false);
+                        navigate('/activate-email')
                     }
                 }
-                // setShowSplashScreen(false);
+            }else{
+                // if something goes wrong, just log them out and send them to login
+                localStorage.clear()
+                window.location.href = '/login';
+
+                const theme = 'dark';
+                document.querySelector("body").setAttribute('data-theme', theme);
+                localStorage.setItem('selectedTheme', theme);
+                
+                setTimeout(() => {
+                    setShowSplashScreen(false);
+                }, 2000);
+
             }
-        } else {
+        }
+     
+    }, [accessToken, setShowSplashScreen, navigate]);
+
+    useEffect(() => {
+        // getUserData();
+        // localStorage.clear()
+
+        if(accessToken){
+            getUserData();
+        }else{
             // Set theme for the body
             const theme = 'dark';
             document.querySelector("body").setAttribute('data-theme', theme);
@@ -92,19 +112,8 @@ const SplashScreen = ({ setShowSplashScreen }) => {
                 setShowSplashScreen(false);
             }, 2000);
         }
-    }, [accessToken, setShowSplashScreen, navigate]);
 
-    useEffect(() => {
-        getUserData();
-        // localStorage.clear()
-        // const theme = 'light';
-        // document.querySelector("body").setAttribute('data-theme', theme);
-        // localStorage.setItem('selectedTheme', theme);
-        
-        // setTimeout(() => {
-        //     setShowSplashScreen(false);
-        // }, 2000);
-    }, [accessToken, getUserData]); 
+    }, [accessToken, getUserData, setShowSplashScreen]); 
 
     const theme = localStorage.getItem('selectedTheme') || 'light'; // Default to light
 
