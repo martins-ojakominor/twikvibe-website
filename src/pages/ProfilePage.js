@@ -21,6 +21,7 @@ import { IoClose } from "react-icons/io5";
 import { FaAngleRight } from "react-icons/fa6";
 import { IoArrowBackOutline } from "react-icons/io5"
 import Posts from "../components/Posts";
+import TipUser from "../components/TipUser";
 
 
 function shortenText(text, maxLength) {
@@ -531,6 +532,10 @@ const ProfilePage = () => {
     const [topUpScale, setTopUpScale] = useState(1);
 
     const [posts, setPosts] = useState([])
+    const [showTipUser, setShowTipUser] = useState({
+        userName: null,
+        profilePicture: null
+    })
     const [loadingPosts, setLoadingPosts] = useState(true)
 
 
@@ -627,6 +632,12 @@ const ProfilePage = () => {
         setTimeout(() => {
         setTipScale(1);
         }, 200);
+
+        setShowTipUser((prev)=>({
+            ...prev,
+            userName: user.returnWithoutPassword.userName,
+            profilePicture: user.returnWithoutPassword.profilePicture
+        }))
     };
     const handlewithdrawScaleScaleClick = () => {
         // Increase the scale on click
@@ -1110,6 +1121,9 @@ const ProfilePage = () => {
 
             {/* the background that closes any open modal */}
             {showProfilePopupContainer||showSendMMessagePopup&&<PopupBackground onClick={()=>{setShowProfilePopupContainer(false); setShowsendmessagePopup(prev=>!prev);}}/>}
+            
+            {/* tip user modal */}
+            {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
         </Container>
     )
 }
