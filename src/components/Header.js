@@ -7,7 +7,8 @@ import { FiSearch } from "react-icons/fi";
 import { IoMdPerson } from "react-icons/io";
 import { RiMessage3Line } from "react-icons/ri";
 import { BsStars } from "react-icons/bs";
-
+import { FaPlus } from "react-icons/fa6";
+import { BsThreeDotsVertical } from "react-icons/bs";
 
 const Container = styled.div`
     position: sticky;
@@ -55,15 +56,15 @@ const NavigationContainer = styled.div`
 `;
 
 const MenuContainer = styled.div`
-    height: 50px;
-    width: 50px;
+    height: 45px;
+    width: 45px;
     border-radius: 100%;
-    color: var(--twikvibe-grey-color);
     margin-bottom: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    background: var(--twikVibe-brand-color);
 
     &:hover {
         color: var(--twikVibe-light-text-color);
@@ -151,7 +152,7 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
                     
                     <NavButton icon={<RiHomeSmile2Fill size={25}/>} link='/'/>
                     <NavButton icon={<FiSearch size={25}/>} link='/search'/>
-                    <NavButton icon={<BsStars size={25}/>} link='/create'/>
+                    <NavButton icon={<FaPlus size={25}/>} link='/create'/>
 
                     {/* pass the unreadchatcount to th enavbutton to show it  */}
                     <NavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} setShowChat={setShowChat}/>
@@ -160,7 +161,7 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
                 </NavigationContainer>
 
                 <MenuContainer style={{ transform: `scale(${menuScale})`, color: menuColor&&menuColor }} onClick={handleMenuClick}>
-                    menu
+                    <BsStars color="var(--twikvibe-white-color)" size={25}/>
                 </MenuContainer>
 
             </DesktopContainer>

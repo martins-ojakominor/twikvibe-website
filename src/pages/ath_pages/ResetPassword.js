@@ -30,7 +30,7 @@ const MiddleSection = styled.form`
     }
 `;
 const Inputabel = styled.label`
-    color: var(--lumina-text-color);
+    color: var(--twikVibe-light-text-color);
     font-size: 12px;
     font-weight: 600;
     display: flex;
@@ -81,7 +81,7 @@ const ActionButton = styled.button`
 
 
 const Label = styled.div`
-    color: var(--lumina-text-color);
+    color: var(--twikVibe-light-text-color);
     font-size: 13px;
 `;
 // email found section, time to enter OTP
@@ -509,7 +509,7 @@ const ResetPassword = () => {
 
     return (
         <>
-         <Helmet>
+        <Helmet>
             <title>Reset Password</title>
         </Helmet>
 

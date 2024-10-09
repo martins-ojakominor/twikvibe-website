@@ -44,7 +44,7 @@ const LeftContainer = styled.div`
 
 const PostsContainer = styled.div`
     // height: 100vh; 
-    // overflow-x: hidden;
+    // overflow-y: auto;
     padding: 10px;
 
 
