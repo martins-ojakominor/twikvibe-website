@@ -1,6 +1,14 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
+import { FaCheck } from "react-icons/fa6";
+import RegularBadge from "../assets/icons/regular_verification_badge.svg";
+import SilverBadge from "../assets/icons/silver_verification_badge.svg";
+import BusinessBadge from "../assets/icons/business_verification_badge.svg";
+import PrideBadge from "../assets/icons/pride_verification_tag.svg";
+import {useCallback, useState} from "react"
+import axios from "axios";
+import { API_ROUTE } from "../utils/Api";
+import { refreshAccessToken } from "../utils/RefreshAccessToken";
 
 
 function shortenText(text, maxLength) {
@@ -26,8 +34,8 @@ const UserImageAndTextCon = styled.div`
     gap: 10px;
 `;
 const UserImageCon = styled.div`
-    width: 40px;
-    height: 40px;
+    width: 35px;
+    height: 35px;
     border-radius:100%;
     background: var(--twikvibe-grey-color);
     border: solid 2px var(--twikVibe-light-theme-bg-color)
@@ -55,21 +63,43 @@ const UserTextCon = styled.div`
 `;
 const UserName = styled.div`
     color: var(--twikVibe-light-text-color);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     display:flex;
     gap:5px;
     align-items; center;
 `;
-const UserFullname = styled.div``;
+const UserFullname = styled.div`
+    color:var(--twikvibe-grey-color);
+    font-size: 14px;
+`;
 const UserAbout = styled.div`
     color:var(--twikvibe-grey-color);
     font-size: 14px;
 `;
 
+const VerficationImageContainer = styled.div`
+    position: relative;
+    width: 18px;
+    height: 18px;
+`;
+const VerficationImage = styled.img`
+    width: 100%;
+    height:100%;
+`;
+const Check = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+`;
 const FollowButton = styled.div`
     color: var(--twikVibe-dark-text-color);
-    padding: 10px 20px;
+    padding: 10px ;
     border-radius: 10px;
     background-color: var(--twikVibe-light-theme-bg-color);
     cursor: pointer;
@@ -77,26 +107,98 @@ const FollowButton = styled.div`
 `;
 
 
-const Users = ({users}) => {
-    const [buttonScale, setButtonScale] = useState(1);
+const Users = ({users, setUsers}) => {
+    const [buttonScales, setButtonScales] = useState([]); // Array to hold the scale for each button
     const [clickedIndex, setClickedIndex] = useState(null);
 
-    const handleScaleClick = (e) => {
+    const userId = localStorage.getItem('userId')
+    const accessToken = localStorage.getItem('accessToken')
+
+
+    const toggleSubscribeToUser = async({e, userIamSubscribingToId, index})=>{
+
         e.preventDefault();
         e.stopPropagation();
-        // Increase the scale on click
-        setButtonScale(prevScale => prevScale - 0.04);
-        
+
+        // Increase the scale only for the clicked button
+        setButtonScales(prevScales => {
+            const newScales = [...prevScales];
+            newScales[index] = 0.9; // Set a slightly larger scale for the clicked button
+            return newScales;
+        });
+
         // Reset scale after a short delay
         setTimeout(() => {
-            setButtonScale(1);
+            setButtonScales(prevScales => {
+                const newScales = [...prevScales];
+                newScales[index] = 1; // Reset the scale to normal
+                return newScales;
+            });
         }, 200);
-    };
+
+        // toggle the subscribe button
+        setUsers((prevUsers) =>
+            prevUsers.map((user, i) =>
+              i === index
+                ? {
+                    ...user,
+                    subscribers: user.subscribers.includes(userId)
+                      ? user.subscribers.filter((id) => id !== userId) // Unlike
+                      : [...user.subscribers, userId], // Like
+                  }
+                : user
+            )
+        );
+
+
+        try {
+
+            const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
+                {},
+                {
+                    headers: {Authorization: accessToken}
+                });
+
+            // set the subscribe button to the opposite of what it was initially
+
+        } catch (error) {
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+                
+
+                if(accessToken){
+                    const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
+                        {},
+                        {
+                            headers: {Authorization: accessToken}
+                        });
+                    
+                }
+            }else{
+
+                // toggle back if it fails
+                setUsers((prevUsers) =>
+                    prevUsers.map((user, i) =>
+                      i === index
+                        ? {
+                            ...user,
+                            subscribers: user.subscribers.includes(userId)
+                              ? user.subscribers.filter((id) => id !== userId) // Unlike
+                              : [...user.subscribers, userId], // Like
+                          }
+                        : user
+                    )
+                );
+        
+                console.log(error)
+            }
+        }
+    }
 
     return (
         <Container>
             {users.map((user, index)=>(
-                <Link key={index} className="transparent_click" to={``}>
+                <Link key={index} className="transparent_click" to={`/@${user.userName}`}>
                     <UserItem>
                         <UserImageAndTextCon>
                             <UserImageCon>
@@ -104,13 +206,26 @@ const Users = ({users}) => {
                             </UserImageCon>
 
                             <UserTextCon>
-                                <UserName>{shortenText(user.userName, 40)}</UserName>
-                                <UserAbout>{shortenText(user.about, 30)}</UserAbout>
+                                <UserName>
+                                    @{shortenText(user.userName, 20)}
+
+                                    {/* verification badge */}
+                                    <VerficationImageContainer>
+                                        <VerficationImage src={PrideBadge} alt="verification badge"/>
+                                        <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
+                                    </VerficationImageContainer>
+                                </UserName>
+                                <UserAbout>{shortenText(user.fullName, 30)}</UserAbout>
                             </UserTextCon>
                             
                         </UserImageAndTextCon>
 
-                        <FollowButton onClick={handleScaleClick} style={{transform: `scale(${buttonScale})`}}>Subscribe</FollowButton>
+                        <FollowButton onClick={(e)=>{
+                            setClickedIndex(index);
+
+                            toggleSubscribeToUser({e: e, userIamSubscribingToId: user._id, index: index});
+
+                        }} style={{transform: `scale(${buttonScales[index] || 1})`}}>{user.subscribers.includes(userId)?'Unsubscribe':'Subscribe'}</FollowButton>
                     </UserItem>
                 </Link>
             ))}

@@ -14,6 +14,7 @@ import RegularBadge from "../assets/icons/regular_verification_badge.svg";
 import SilverBadge from "../assets/icons/silver_verification_badge.svg";
 import BusinessBadge from "../assets/icons/business_verification_badge.svg";
 import PrideBadge from "../assets/icons/pride_verification_tag.svg";
+import TipUser from "./TipUser";
 // import PostDetail from "./PostDetail";
 
 
@@ -180,6 +181,7 @@ const PostParentContainer = styled.div`
     // flex:1;
     gap: 20px;
     // margin-top:-14px;
+    margin-bottom: 100px;
 `;
 
 
@@ -346,7 +348,7 @@ const PostImgGridContainer = styled.div`
     
 `;
 const PostContentImgCon = styled.div`
-    background: whitesmoke;
+    // background: whitesmoke;
     width: 100%;
     height: 100%;
     border-radius: 10px;
@@ -416,16 +418,21 @@ const ProfilePopupItem = styled.div`
 `;
 
 
+const AdsContainer = styled.div``;
+
 const Posts = ({posts, setPosts}) => {
 
     // max visible images in a post 
     const maxVisible = 4;
 
+    const userName = localStorage.getItem('userName')
     const userId = localStorage.getItem('userId')
     const accessToken = localStorage.getItem('accessToken')
-    // const [showPostDetail, setShowPostDetail] = useState(false);
-    const [selectedPostId, setSelectedPostId] = useState('');
 
+    const [showTipUser, setShowTipUser] = useState({
+        userName: null,
+        profilePicture: null
+    })
 
     const togglePostReaction = async({postId, index})=>{
 
@@ -543,26 +550,28 @@ const Posts = ({posts, setPosts}) => {
             }
         }
     }
-    const images = [
-        'https://i.pinimg.com/564x/e1/7d/af/e17daf952bf9ad839c2517ea33ed7229.jpg',
-        'https://i.pinimg.com/564x/de/72/9e/de729edd2474bb0a8b84e36f9bf009bc.jpg',
-        'https://i.pinimg.com/474x/ea/db/c1/eadbc162e31c7f0e0d68fd5a1dbc1c60.jpg',
-        'https://i.pinimg.com/474x/aa/90/b4/aa90b4a78d43c8c4e088f3bfac777ec3.jpg'
-    ]
-    
 
-    // remove scroll when post detail is opened
-    // if(showPostDetail){
-    //     document.body.style.overflow = 'hidden';
-    // }else{
-    //     document.body.style.overflow = 'auto';
-    // }
+    if(showTipUser.userName){
+        document.body.style.overflow = 'hidden';
+    }else{
+        document.body.style.overflow = 'auto';
+    }
+
 
     return (
-        <>
-            <PostParentContainer>
-                {posts.map((post, index)=>(
-                    <PostContainer key={index}>
+        
+        <PostParentContainer>
+            {posts.map((post, index)=>(
+
+                <>
+                    {/* check if the post is an ad */}
+                    {post.isAdActive
+                    ?<AdsContainer key={index}>
+                        ad
+                    </AdsContainer>
+
+                    // post is not an ad, but a regular post
+                    :<PostContainer key={index}>
 
                         {/* Post profile container beginning */}
                         <PostProfileContainer>
@@ -645,24 +654,36 @@ const Posts = ({posts, setPosts}) => {
                             
                             {/* post likes */}
                             {post.reactionsId.includes(userId)
-                            ?<ReactionItem><AiFillHeart size={25} style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>
-                            :<ReactionItem><AiOutlineHeart size={25}  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>}
+                            ?<ReactionItem><AiFillHeart size={20} style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>
+                            :<ReactionItem><AiOutlineHeart size={20}  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>}
                             
                             {/* comment button */}
-                            <ReactionItem><Link className="transparent_click" to={`/@${post.userName}/post/${post._id}`}><TbMessage2 size={25} color="var(--twikVibe-light-text-color)" style={{cursor: 'pointer'}}/></Link></ReactionItem>
+                            <ReactionItem><Link className="transparent_click" to={`/@${post.userName}/post/${post._id}`}><TbMessage2 size={20} color="var(--twikVibe-light-text-color)" style={{cursor: 'pointer'}}/></Link></ReactionItem>
+                            
+
 
                             {/* tip user button */}
-                            <AiOutlineDollar size={25}  style={{cursor: 'pointer'}}/>
+
+                            {/* hide the tip button if it is mine */}
+                            {post.userName!==userName&&<ReactionItem>
+                                <AiOutlineDollar onClick={()=>{
+                                setShowTipUser((prev)=>({
+                                    ...prev,
+                                    userName: post.userName,
+                                    profilePicture: post.profilePicture
+                                }))
+                            }} size={20}  style={{cursor: 'pointer'}}/>
+                            </ReactionItem>}
                         </PostReactionContainer>
 
-                    </PostContainer>
-                ))}
-
+                    </PostContainer>}
+                </>
                 
-            </PostParentContainer>
+            ))}
 
-            {/* {showPostDetail&&<PostDetail postId={selectedPostId} setShowPostDetail={setShowPostDetail}/>} */}
-        </>
+            {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
+        </PostParentContainer>
+        
         
     )
 }

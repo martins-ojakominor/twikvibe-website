@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { API_ROUTE } from '../utils/Api';
 import { refreshAccessToken } from '../utils/RefreshAccessToken';
+import Users from '../components/Users';
 // import DarkMode from '../utils/Darkmode';
 
 
@@ -43,7 +44,7 @@ const LeftContainer = styled.div`
 
 const PostsContainer = styled.div`
     // height: 100vh; 
-    // overflow-x: hidden;
+    // overflow-y: auto;
     padding: 10px;
 
 
@@ -67,7 +68,7 @@ const MenuItem = styled.div`
     cursor: pointer;
 `;
 const RightContainer = styled.div`
-    width: 250px;
+    // width: 250px;
     position: sticky;
     top: 0;
     height: 100vh; 
@@ -78,12 +79,22 @@ const RightContainer = styled.div`
     }
 `;
 
+const UsersContainer = styled.div`
+    // height: 100vh; 
+    // overflow-x: hidden;
+    width: 380px;
+
+
+`;
+
 const Homepage = () => {
 
     
     const accessToken = localStorage.getItem('accessToken')
-    const [posts, setPosts] = useState([])
-    const [loadingPosts, setLoadingPosts] = useState(true)
+    const [posts, setPosts] = useState([]);
+    const [popularUsers, setPopularUsers] = useState([]);
+    const [loadingPosts, setLoadingPosts] = useState(true);
+    const [loadingPopularUsers, setLoadingPopularUsers] = useState(true);
 
 
 
@@ -105,7 +116,7 @@ const Homepage = () => {
 
     const getPosts = useCallback(async()=>{
         try {
-            const response = await axios.get(`${API_ROUTE}getAllPosts`,{
+            const response = await axios.get(`${API_ROUTE}getRecommendedPosts`,{
                 headers: {Authorization: accessToken}
             })
 
@@ -122,7 +133,7 @@ const Homepage = () => {
                 })
             );
 
-            console.log(userData)
+            console.log(response.data)
 
             setPosts(userData)
             setLoadingPosts(false)
@@ -159,11 +170,37 @@ const Homepage = () => {
         }
     },[accessToken, getUserProfile])
 
-    
+    const getPopularUsersWithoutVerificationBadge = useCallback(async()=>{
+        try {
+            const response = await axios.get(`${API_ROUTE}getPopularUsersWithoutVerificationBadge`,{
+                headers: {Authorization: accessToken}
+            });
+
+            setPopularUsers(response.data);
+            console.log(response.data)
+            setLoadingPopularUsers(false);
+        } catch (error) {
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+
+                if(accessToken){
+                    const response = await axios.get(`${API_ROUTE}getPopularUsersWithoutVerificationBadge`,{
+                        headers: {Authorization: accessToken}
+                    });
+        
+                    setPopularUsers(response.data);
+                    setLoadingPopularUsers(false);
+                }
+            }else{
+                console.log(error)
+            }
+        }
+    },[accessToken])
 
     useEffect(()=>{
         getPosts();
-    },[getPosts])
+        getPopularUsersWithoutVerificationBadge();
+    },[getPosts, getPopularUsersWithoutVerificationBadge])
 
 
 
@@ -189,7 +226,12 @@ const Homepage = () => {
                 </LeftContainer>
 
                 <RightContainer>
-                    suggesstions
+                    <UsersContainer>
+                        <MenuItem>Suggestions</MenuItem>
+                    
+                        {loadingPopularUsers?'loading':<Users users={popularUsers} setUsers={setPopularUsers}/>}
+                    </UsersContainer>
+                    
                 </RightContainer>
             </InnerContainer>
         

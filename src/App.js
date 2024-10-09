@@ -29,6 +29,7 @@ import WalletPage from "./pages/WalletPage"
 import axios from "axios";
 import { API_ROUTE } from "./utils/Api";
 import  io  from "socket.io-client";
+import { ResetTransactionPin } from './pages/ResetTransactionPin';
 
 
 
@@ -36,7 +37,7 @@ const socket = io('http://localhost:5000');
 
 const BottomSpace = styled.div`
     @media screen and (max-width: 600px) {
-        height: 200px;
+        height: 100px;
     }
 `;
 
@@ -133,6 +134,7 @@ function App() {
                     <Route path='/settings/display' element={<DisplaySettings/>}/>
                     <Route path='/settings/get-verification-badge' element={<VerificationBadge/>}/>
                     <Route path='/wallet' element={<WalletPage/>}/>
+                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin/>}/>
                     
                     {/* <Route path='/inbox' element={<Inboxpage setShowHeader={setShowHeader}/>}/> */}
                 {/* </Route> */}
