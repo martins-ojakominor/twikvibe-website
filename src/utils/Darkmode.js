@@ -28,7 +28,7 @@ const Container = styled.label`
 
 const SettingsTitle = styled.h1`
     color: var(--twikVibe-light-text-color);
-    font-size: 16px;
+    font-size: 15px;
     display: flex;
     flex-direction: column;
     gap: 5px;

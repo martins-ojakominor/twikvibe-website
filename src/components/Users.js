@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { FaCheck } from "react-icons/fa6";
 import RegularBadge from "../assets/icons/regular_verification_badge.svg";
 import SilverBadge from "../assets/icons/silver_verification_badge.svg";
-import BusinessBadge from "../assets/icons/business_verification_badge.svg";
+import OrganisationBadge from "../assets/icons/business_verification_badge.svg";
 import PrideBadge from "../assets/icons/pride_verification_tag.svg";
 import {useCallback, useState} from "react"
 import axios from "axios";
@@ -210,22 +210,30 @@ const Users = ({users, setUsers}) => {
                                     @{shortenText(user.userName, 20)}
 
                                     {/* verification badge */}
+
+                                    {/* get the exact verification badge type the user has if they have a verification badge */}
+                                    {user.hasVerificationBadge&&
                                     <VerficationImageContainer>
-                                        <VerficationImage src={PrideBadge} alt="verification badge"/>
+                                        <VerficationImage src={user.verificationBadgeType==='regular'?RegularBadge : user.verificationBadgeType==='silver'?SilverBadge : user.verificationBadgeType==='organisation'? OrganisationBadge : user.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
                                         <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
-                                    </VerficationImageContainer>
+                                    </VerficationImageContainer>}
+
+
                                 </UserName>
                                 <UserAbout>{shortenText(user.fullName, 30)}</UserAbout>
                             </UserTextCon>
                             
                         </UserImageAndTextCon>
 
-                        <FollowButton onClick={(e)=>{
+                        {/* show subscribe button if id is not mine */}
+                        {userId!==user._id&&<FollowButton onClick={(e)=>{
                             setClickedIndex(index);
 
                             toggleSubscribeToUser({e: e, userIamSubscribingToId: user._id, index: index});
 
-                        }} style={{transform: `scale(${buttonScales[index] || 1})`}}>{user.subscribers.includes(userId)?'Unsubscribe':'Subscribe'}</FollowButton>
+                        }} style={{transform: `scale(${buttonScales[index] || 1})`}}>
+                            {user.subscribers.includes(userId)?'Unsubscribe':'Subscribe'}
+                        </FollowButton>}
                     </UserItem>
                 </Link>
             ))}

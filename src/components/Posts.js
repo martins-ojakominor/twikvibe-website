@@ -12,7 +12,7 @@ import { BsThreeDotsVertical } from "react-icons/bs";
 import { FaCheck } from "react-icons/fa6";
 import RegularBadge from "../assets/icons/regular_verification_badge.svg";
 import SilverBadge from "../assets/icons/silver_verification_badge.svg";
-import BusinessBadge from "../assets/icons/business_verification_badge.svg";
+import OrganisationBadge from "../assets/icons/business_verification_badge.svg";
 import PrideBadge from "../assets/icons/pride_verification_tag.svg";
 import TipUser from "./TipUser";
 // import PostDetail from "./PostDetail";
@@ -591,10 +591,16 @@ const Posts = ({posts, setPosts}) => {
                                         <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${post.userName}`}>{post.userName}</Link>
 
                                         {/* verification badge */}
+
+                                        {/* check if this user has purchased a verification badge first */}
+                                        {post.hasVerificationBadge&&
                                         <VerficationImageContainer>
-                                            <VerficationImage src={PrideBadge} alt="verification badge"/>
+
+                                            {/* get the exact verification badge type the user has if they have a verification badge */}
+                                            <VerficationImage src={post.verificationBadgeType==='regular'?RegularBadge : post.verificationBadgeType==='silver'?SilverBadge : post.verificationBadgeType==='organisation'? OrganisationBadge : post.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
                                             <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
-                                        </VerficationImageContainer>
+                                        </VerficationImageContainer>}
+                                        
                                     </PostProfileUserName>
 
                                     {/* div appears when username is hovered */}

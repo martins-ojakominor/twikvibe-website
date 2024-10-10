@@ -108,7 +108,9 @@ const Homepage = () => {
             const fullName = response.data.returnWithoutPassword.fullName;
             const profilePicture = response.data.returnWithoutPassword.profilePicture;
             const subscribers = response.data.returnWithoutPassword.subscribers;
-            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers};
+            const hasVerificationBadge = response.data.returnWithoutPassword.hasVerificationBadge;
+            const verificationBadgeType = response.data.returnWithoutPassword.verificationBadgeType;
+            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers, hasVerificationBadge: hasVerificationBadge, verificationBadgeType: verificationBadgeType};
         } catch (error) {
             
         }
@@ -129,11 +131,12 @@ const Homepage = () => {
                         fullName: userProfile.fullName, // Attach the fetched full name to the chat
                         profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
                         subscribers: userProfile.subscribers,
+                        hasVerificationBadge: userProfile.hasVerificationBadge,
+                        verificationBadgeType: userProfile.verificationBadgeType,
                     };
                 })
             );
 
-            console.log(response.data)
 
             setPosts(userData)
             setLoadingPosts(false)
@@ -157,6 +160,8 @@ const Homepage = () => {
                                 fullName: userProfile.fullName, // Attach the fetched full name to the chat
                                 profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
                                 subscribers: userProfile.subscribers,
+                                hasVerificationBadge: userProfile.hasVerificationBadge,
+                                verificationBadgeType: userProfile.verificationBadgeType,
                             };
                         })
                     );

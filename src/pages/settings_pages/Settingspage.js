@@ -34,7 +34,7 @@ const HeaderContainer = styled.h1`
     display: flex;
     align-items: center;
     color: var(--twikVibe-light-text-color);
-    font-size: 18px;
+    font-size: 16px;
     gap: 20px;
     padding:  10px;
     position: sticky;
@@ -72,7 +72,7 @@ const SettingsTextContainer = styled.div`
     flex-direction: column;
     gap: 2px;
 `;
-const SettingsTitle = styled.h1`
+const SettingsTitle = styled.div`
     color: var(--twikVibe-light-text-color);
     font-size: 15px;
 `;
