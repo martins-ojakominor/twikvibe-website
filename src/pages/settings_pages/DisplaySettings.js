@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { FaArrowLeftLong } from "react-icons/fa6";
+import { IoArrowBackOutline } from "react-icons/io5"
 import { useNavigate } from "react-router-dom";
 import DarkMode from "../../utils/Darkmode";
 
@@ -25,7 +25,7 @@ const HeaderContainer = styled.h1`
     display: flex;
     align-items: center;
     color: var(--twikVibe-light-text-color);
-    font-size: 18px;
+    font-size: 16px;
     gap: 20px;
     position: sticky;
     top: 0px; 
@@ -73,7 +73,7 @@ const SettingsTextContainer = styled.div`
 `;
 const SettingsTitle = styled.h1`
     color: var(--twikVibe-light-text-color);
-    font-size: 16px;
+    font-size: 15px;
 `;
 
 const SettingsDescription = styled.div`
@@ -94,7 +94,7 @@ const DisplaySettings = () => {
         <Container>
             <InnerContainer>
                 <HeaderContainer>
-                    <FaArrowLeftLong style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                    <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
                     Display and Language
                 </HeaderContainer>
 

@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { refreshAccessToken } from "../../utils/RefreshAccessToken";
 import { RiPencilFill } from "react-icons/ri";
 import { Link, useNavigate } from "react-router-dom";
-import { FaArrowLeftLong } from "react-icons/fa6";
 import { IoArrowBackOutline } from "react-icons/io5"
 
 
@@ -19,7 +18,7 @@ const HeaderContainer = styled.h1`
     display: flex;
     align-items: center;
     color: var(--twikVibe-light-text-color);
-    font-size: 18px;
+    font-size: 16px;
     gap: 20px;
     position: sticky;
     top: 0px; 
@@ -109,7 +108,7 @@ const Input = styled.input`
     border: none;
     padding: 5px;
     color: var(--twikVibe-light-text-color);
-    font-weight: 600;
+    font-weight: ;
     
 `;
 
@@ -136,7 +135,6 @@ const TextArea = styled.textarea`
     resize: none !important;
     draggable: false !important; 
     max-height: 150px;
-    font-weight: 600;
 `;
 
 const SaveButton = styled.button`
@@ -695,7 +693,7 @@ const AccountSettings = () => {
 
                     </HeaderContainer>
 
-                    <h3 style={{fontSize:'15px'}}>Confirm your password to see your information</h3>
+                    <div style={{fontSize:'14px', color:'var(--twikVibe-light-text-color)'}}>Confirm your password to see your information</div>
                     <InputContainer>
                         <Input disabled={confirmingPassword} onChange={(e)=>setPassword(e.target.value)} value={password} placeholder="Password" />
                         <Link className="transparent_click" to='/reset-password'><ForgotPassword>Forgot?</ForgotPassword></Link>
