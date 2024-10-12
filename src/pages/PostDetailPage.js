@@ -436,11 +436,9 @@ const LoadingSpinnerElement=styled.div`
     margin: auto;
 `;
 
-const PostDetailPage = () => {
+const PostDetailPage = ({setShowHeader}) => {
   // the checking of id will be done from the backend before sednign to the frontend
   // martins abeg no still vex 
-
-
     const { userName, postId } = useParams();
     // this will be sent to backend witouth the @
     const cleanUsername = userName.replace('@', '');
@@ -467,6 +465,11 @@ const PostDetailPage = () => {
     const [startX, setStartX] = useState(0); // Initial X position when drag starts
     const [scrollLeft, setScrollLeft] = useState(0);
 
+
+        // remove side bar 
+        useEffect(()=>{
+            setShowHeader(true)
+        },[setShowHeader])    
 
     const togglePostReaction = async({postId})=>{
 

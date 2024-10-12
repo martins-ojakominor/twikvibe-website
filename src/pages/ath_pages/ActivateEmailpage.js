@@ -126,7 +126,7 @@ const ErrorContainer = styled.div`
 
 
 
-const ActivateEmailpage = () => {
+const ActivateEmailpage = ({setShowHeader}) => {
     const inputLength = 6;
     const [otpInput, setOTPInput] = useState(new Array(inputLength).fill(''));
     const [email, setEmail] = useState('')
@@ -140,6 +140,11 @@ const ActivateEmailpage = () => {
     const [canResend, setCanResend] = useState(false);
     
     const navigate = useNavigate();
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(false)
+    },[setShowHeader])
+    
     const accessToken = localStorage.getItem('accessToken');
     const userId = localStorage.getItem('userId');
 

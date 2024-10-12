@@ -102,7 +102,8 @@ const LoadingSpinnerElement=styled.div`
     animation:${rotate} 1s linear infinite;
     margin: auto;
 `;
-const Searchpage = () => {
+
+const Searchpage = ({setShowHeader}) => {
 
     const [query, setQuery] = useState();
 
@@ -122,6 +123,12 @@ const Searchpage = () => {
 
     const searchQuery = new URLSearchParams(location.search);
     const searchedQuery = searchQuery.get('query');
+
+        // remove side bar 
+        useEffect(()=>{
+            setShowHeader(true)
+        },[setShowHeader])
+        
 
     const handleInputChange = (data) =>{
         const value = data.target.value;

@@ -118,7 +118,7 @@ const DangerZoneDeleteButton = styled.div`
     cursor: pointer;
 `;
 
-const Settingspage = () => {
+const Settingspage = ({setShowHeader}) => {
 
     const settings = [
         {
@@ -157,6 +157,11 @@ const Settingspage = () => {
     const [selectedSetting, setSelectedSetting] = useState('my-account');
 
     const navigate = useNavigate();
+
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(true)
+    },[setShowHeader])
 
     useEffect(()=>{
         const handleResize = ()=> setDeviceWidth(window.innerWidth)

@@ -53,7 +53,7 @@ const PopupBackground = styled.div`
 `;
 
 function App() {
-    const [showSplashScreen, setShowSplashScreen] = useState(true);
+    const [showSplashScreen, setShowSplashScreen] = useState(false);
 
     // this will be used to hide header from certain pages like login and signup and other pages its not needed
     const [showHeader, setShowHeader] = useState(true);
@@ -84,6 +84,11 @@ function App() {
             console.error('Error fetching unread count', error);
         }
     }, [userId]);
+
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(false)
+    },[setShowHeader])
 
     // Listen for real-time updates via socket
     useEffect(() => {
@@ -122,19 +127,19 @@ function App() {
                 <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
-                    <Route path='/' element={<Homepage />}/>
-                    <Route path='/:userName/post/:postId' element={<PostDetailPage/>}/>
-                    <Route path='/:username' element={<ProfilePage/>}/>
-                    <Route path='/create' element={<CreatePostPage/>}/>
-                    <Route path='/search' element={<Searchpage/>}/>
-                    <Route path='/search/:searchType' element={<Searchpage/>}/>
-                    <Route path='/notifications' element={<Notificationspage/>}/>
-                    <Route path='/settings' element={<Settingspage/>}/>
-                    <Route path='/settings/my-account' element={<AccountSettings/>}/>
-                    <Route path='/settings/display' element={<DisplaySettings/>}/>
-                    <Route path='/settings/get-verification-badge' element={<VerificationBadge/>}/>
-                    <Route path='/wallet' element={<WalletPage/>}/>
-                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin/>}/>
+                    <Route path='/' element={<Homepage setShowHeader={setShowHeader} />}/>
+                    <Route path='/:userName/post/:postId' element={<PostDetailPage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/:username' element={<ProfilePage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/create' element={<CreatePostPage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/search' element={<Searchpage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/search/:searchType' element={<Searchpage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/notifications' element={<Notificationspage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/settings' element={<Settingspage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/settings/my-account' element={<AccountSettings setShowHeader={setShowHeader}/>}/>
+                    <Route path='/settings/display' element={<DisplaySettings setShowHeader={setShowHeader}/>}/>
+                    <Route path='/settings/get-verification-badge' element={<VerificationBadge setShowHeader={setShowHeader}/>}/>
+                    <Route path='/wallet' element={<WalletPage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin setShowHeader={setShowHeader}/>}/>
                     
                     {/* <Route path='/inbox' element={<Inboxpage setShowHeader={setShowHeader}/>}/> */}
                 {/* </Route> */}
@@ -143,8 +148,8 @@ function App() {
                 {/* <Route element={<UnAuthenticatedRoutes/>}> */}
                     <Route path='/login' element={<Loginpage setShowHeader={setShowHeader}/>}/>
                     <Route path='/signup' element={<Signuppage setShowHeader={setShowHeader}/>}/>
-                    <Route path='/reset-password' element={<ResetPassword/>}/>
-                    <Route path='/activate-email' element={<ActivateEmailpage/>}/>
+                    <Route path='/reset-password' element={<ResetPassword setShowHeader={setShowHeader}/>}/>
+                    <Route path='/activate-email' element={<ActivateEmailpage setShowHeader={setShowHeader} />}/>
                 {/* </Route> */}
 
                 <Route path='*' element={<Notfoundpage/>}/>

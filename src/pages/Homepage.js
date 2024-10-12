@@ -83,20 +83,19 @@ const UsersContainer = styled.div`
     // height: 100vh; 
     // overflow-x: hidden;
     width: 380px;
-
-
 `;
 
-const Homepage = () => {
-
-    
+const Homepage = ({setShowHeader}) => {    
     const accessToken = localStorage.getItem('accessToken')
     const [posts, setPosts] = useState([]);
     const [popularUsers, setPopularUsers] = useState([]);
     const [loadingPosts, setLoadingPosts] = useState(true);
     const [loadingPopularUsers, setLoadingPopularUsers] = useState(true);
 
-
+    // reveal side bar 
+    useEffect(()=>{
+        setShowHeader(true);
+    },[setShowHeader])
 
     const getUserProfile = useCallback(async({userId})=>{
         try {

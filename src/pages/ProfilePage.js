@@ -466,7 +466,7 @@ function formatNumber(num) {
     }
 }
 
-const ProfilePage = () => {
+const ProfilePage = ({setShowHeader}) => {
     const reports = [
         {
             report: 'The owner is under 18'
@@ -536,6 +536,12 @@ const ProfilePage = () => {
         userName: null,
         profilePicture: null
     });
+
+        // remove side bar 
+        useEffect(()=>{
+            setShowHeader(true)
+        },[setShowHeader])
+        
 
     const [loadingPosts, setLoadingPosts] = useState(true)
 
