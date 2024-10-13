@@ -85,6 +85,7 @@ const UsersContainer = styled.div`
     width: 380px;
 `;
 
+
 const Homepage = ({setShowHeader}) => {    
     const accessToken = localStorage.getItem('accessToken')
     const [posts, setPosts] = useState([]);

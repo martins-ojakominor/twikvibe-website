@@ -53,7 +53,7 @@ const PopupBackground = styled.div`
 `;
 
 function App() {
-    const [showSplashScreen, setShowSplashScreen] = useState(false);
+    const [showSplashScreen, setShowSplashScreen] = useState(true);
 
     // this will be used to hide header from certain pages like login and signup and other pages its not needed
     const [showHeader, setShowHeader] = useState(true);
