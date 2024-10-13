@@ -219,6 +219,11 @@ const TransactionPinText = styled.div`
 `;
 const TipUser = ({userName, profilePicture, setShowTipUser}) => {
 
+    const [transactionTxtBtn,setTransactionTxtBtn]=useState({
+        mode:"pointer",
+        txt:"Send tip"
+    });
+
     const [amount, setAmount] = useState('');
     const [user, setUser] = useState({})
     const [error, setError] = useState('');
@@ -345,9 +350,22 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
             },{
                 headers: {Authorization:accessToken}
             })
-
-            setSendingTip(false)
-            closeModal()
+            if(response){
+                await setSendingTip(false);
+                await setTransactionTxtBtn({
+                    txt:"Successful",
+                    mode:"not-allowed"
+                })
+                
+                setTimeout(async()=>{
+                    await closeModal()
+                    await setTransactionTxtBtn({
+                        txt:"Send tip",
+                        mode:"pointer"
+                    })
+                },5000);
+                await clearTimeout();
+            }
         } catch (error) {
             // check if the error is caused by expired token
             if(error.status===403){
@@ -361,9 +379,10 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
                     },{
                         headers: {Authorization:accessToken}
                     })
-        
-                    setSendingTip(false)
-                    closeModal()
+                    if(response){
+                    await setSendingTip(false)
+                    await closeModal()   
+                    }
                 }
             }else{
                 console.log(error.response.data.error)
@@ -372,6 +391,7 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
             }
         }
     }
+
 
     const handlePinInputChange = (e, index)=>{
         const value = e.value;
@@ -481,8 +501,7 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
                     {/* check if tht tip is sending a show a loading spinner */}
                     {sendingTip
                     ?<ActionButton><LoadingSpinnerElement style={{borderLeftColor: 'var(--twikvibe-white-color)', borderTopColor: 'var(--twikvibe-white-color)'}}/></ActionButton>
-                    :<ActionButton onClick={tipUser}>Send tip</ActionButton>}
-
+                    :<ActionButton onClick={tipUser} style={{cursor:`${transactionTxtBtn.mode}`}}>{transactionTxtBtn.txt}</ActionButton>}
                 </>
 
                 // pin is not up to 4

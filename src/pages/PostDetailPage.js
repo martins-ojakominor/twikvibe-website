@@ -2,8 +2,7 @@ import styled, { keyframes } from "styled-components";
 import { IoArrowBackOutline } from "react-icons/io5"
 import { SlOptionsVertical } from "react-icons/sl";
 import Comment from "../components/Comment"
-import {Link, useNavigate, useParams} from "react-router-dom"
-
+import {Link, useNavigate,useParams} from "react-router-dom"
 import { BsFillSendFill } from "react-icons/bs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
@@ -862,8 +861,10 @@ const PostDetailPage = ({setShowHeader}) => {
         }
     }
 
-    const goBack=()=>{
-        navigate(-1);
+    // function to go back to initial route or page 
+    const goBack=(e)=>{
+        e.preventDefault();
+        navigate(-1,{replace:true})
     }
 
     return (
