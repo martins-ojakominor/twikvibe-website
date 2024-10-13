@@ -7,7 +7,8 @@ import axios from 'axios';
 import { API_ROUTE } from '../utils/Api';
 import { refreshAccessToken } from '../utils/RefreshAccessToken';
 import Users from '../components/Users';
-// import DarkMode from '../utils/Darkmode';
+import { useLocation } from 'react-router-dom';
+
 
 
 const Container = styled.div`
@@ -89,12 +90,35 @@ const UsersContainer = styled.div`
 
 const Homepage = () => {
 
-    
+    const location = useLocation();
     const accessToken = localStorage.getItem('accessToken')
-    const [posts, setPosts] = useState([]);
+    const [posts, setPosts] = useState(() => {
+        const savedPosts = localStorage.getItem('posts');
+        return savedPosts ? JSON.parse(savedPosts) : [];
+    });
     const [popularUsers, setPopularUsers] = useState([]);
     const [loadingPosts, setLoadingPosts] = useState(true);
     const [loadingPopularUsers, setLoadingPopularUsers] = useState(true);
+
+    const [refresh, setRefresh] = useState(false);
+
+    useEffect(() => {
+        console.log('poping')
+        const handlePopState = (event) => {
+          // Access the state object if available
+          const state = event.state;
+    
+          // Do something based on the popstate event
+          console.log('Popstate event:', state);
+        };
+    
+        window.addEventListener('popstate', handlePopState);
+    
+        // Cleanup on unmount
+        return () => {
+          window.removeEventListener('popstate', handlePopState);
+        };
+      }, []); 
 
 
 
@@ -139,6 +163,7 @@ const Homepage = () => {
 
 
             setPosts(userData)
+            // store array in local storage
             setLoadingPosts(false)
             // console.log(response.data)
         } catch (error) {
@@ -202,10 +227,10 @@ const Homepage = () => {
         }
     },[accessToken])
 
-    useEffect(()=>{
-        getPosts();
-        getPopularUsersWithoutVerificationBadge();
-    },[getPosts, getPopularUsersWithoutVerificationBadge])
+    // useEffect(()=>{
+    //     getPosts();
+    //     getPopularUsersWithoutVerificationBadge();
+    // },[getPosts, getPopularUsersWithoutVerificationBadge])
 
 
 
@@ -224,7 +249,10 @@ const Homepage = () => {
                     {/* parse dummy data to the post component  */}
                     {/* Martins no vex say i do this thing o  */}
                     <PostsContainer>
-                        {loadingPosts?'Loading...':<Posts posts={posts} setPosts={setPosts}/>}
+                        {loadingPosts?'Loading...':(
+                            // keep alive stops the posts component from refreshing
+                                <Posts posts={posts} setPosts={setPosts}/>
+                            )}
                     </PostsContainer>
 
 

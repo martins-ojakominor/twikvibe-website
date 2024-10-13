@@ -386,7 +386,8 @@ const Signuppage = ({ setShowHeader }) => {
             localStorage.setItem('userName', user.userName)
 
             // navigate to home page
-            navigate('/activate-email')
+            // navigate('/activate-email')
+            window.pus
             setLoading(false)
         } catch (error) {
             // check for error

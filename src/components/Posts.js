@@ -1,10 +1,10 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { AiOutlineDollar } from "react-icons/ai";
 import { AiOutlineHeart } from "react-icons/ai";
 import { TbMessage2 } from "react-icons/tb";
 import { Link } from "react-router-dom";
 import { AiFillHeart } from "react-icons/ai"; // filed icon 
-import {useCallback, useState} from "react"
+import { useState} from "react"
 import axios from "axios";
 import { API_ROUTE } from "../utils/Api";
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
@@ -15,6 +15,13 @@ import SilverBadge from "../assets/icons/silver_verification_badge.svg";
 import OrganisationBadge from "../assets/icons/business_verification_badge.svg";
 import PrideBadge from "../assets/icons/pride_verification_tag.svg";
 import TipUser from "./TipUser";
+import { FiFlag } from "react-icons/fi";
+import { FiTrash2 } from "react-icons/fi";
+import { FiLink2 } from "react-icons/fi";
+import {CopyToClipboard} from 'react-copy-to-clipboard';
+
+
+
 // import PostDetail from "./PostDetail";
 
 
@@ -155,9 +162,11 @@ const formatTime = (date) => {
     if (minutesAgo < 60) return `${minutesAgo}m ago`;
     if (hoursAgo < 24) return `${hoursAgo}h ago`;
     if (daysAgo <= 7) return `${daysAgo}d ago`;
+
+    const formattedDate = `${parsedDate.getDate().toString().padStart(2, '0')}/${(parsedDate.getMonth() + 1).toString().padStart(2, '0')}/${parsedDate.getFullYear()}`;
   
     // For more than 7 days, return formatted date MM/DD/YY
-    return new Intl.DateTimeFormat("en-US").format(parsedDate);
+    return formattedDate;
 };
 
 const formatLikes = (num) => {
@@ -193,6 +202,7 @@ const PostContainer = styled.div `
     gap:10px;
     background-color: var(--twikVibe-dark-grey-bg);
     border-radius: 10px;
+    position: relative;
 `;
 
 
@@ -394,27 +404,53 @@ const PostPopupContainer = styled.div`
     border-radius: 10px;
     box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
     // border: solid .2px var(--twikvibe-grey-color);
-    background: var(--twikVibe-dark-grey-bg);
+    background: var(--twikVibe-dark-theme-color);
     width: 180px;
     top: 50px;
-    right: 0px;
-    z-index: 12;
+    right: 10px;
+    z-index: 9;
 `;
 
-const ProfilePopupItem = styled.div`
+const PostPopupItem = styled.div`
     padding: 15px;
     border-radius: 10px;
-    background: var(--twikVibe-dark-grey-bg);
+    background: var(--twikVibe-dark-theme-color);
     color: var(--twikVibe-light-text-color);
     cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     font-size: 15px;
+    gap: 10px;
 
     &:hover{
         background: var(--twikVibe--darker-transparent-black-color);
     }
+`;
+
+const rotate=keyframes`
+    from {
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg)
+    }
+`;
+
+const LoadingSpinnerElement=styled.div`
+    padding:5px;
+    background-color:transparent;
+    border-radius:100px;
+    width:2px;
+    height:2px;
+    border-style:solid;
+    border-left-color:var(--twikVibe-light-text-color);
+    border-top-color:var(--twikVibe-light-text-color);
+    border-width:3px;
+    border-right-color:rgba(214, 214, 212, 0.39);
+    border-bottom-color:rgba(214, 214, 212, 0.39);
+    transition:linear,500ms;
+    animation:${rotate} 1s linear infinite;
+    margin-left: 50px;
 `;
 
 
@@ -428,6 +464,12 @@ const Posts = ({posts, setPosts}) => {
     const userName = localStorage.getItem('userName')
     const userId = localStorage.getItem('userId')
     const accessToken = localStorage.getItem('accessToken')
+
+    const [deleting, setDeleting] = useState(false);
+
+    const [showPostPopupIndex, setShowPostPopupIndex] = useState(null)
+
+    const [showPostPopup, setShowPostPopup] = useState(false);
 
     const [showTipUser, setShowTipUser] = useState({
         userName: null,
@@ -556,22 +598,66 @@ const Posts = ({posts, setPosts}) => {
     }else{
         document.body.style.overflow = 'auto';
     }
+    
+
+    const deletePost = async(postId, index)=>{
+        setDeleting(true);
+        try {
+            const response = await axios.delete(`${API_ROUTE}deletePost?postId=${postId}`,{
+                headers: {Authorization: accessToken}
+            })
+
+            setDeleting(false);
+
+            // delete the posts from the array without refreshing
+            setPosts((prevPosts) => prevPosts.filter((_, i) => i !== index));
+
+            // hide the popup 
+            setShowPostPopup(prev=>!prev);
+
+
+        } catch (error) {
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+                
+
+                if(accessToken){
+                    const response = await axios.delete(`${API_ROUTE}deletePost?postId=${postId}`,{
+                        headers: {Authorization: accessToken}
+                    })
+
+                    setDeleting(false);
+                    // delete the posts from the array without refreshing
+                    setPosts((prevPosts) => prevPosts.filter((_, i) => i !== index));
+
+                    // hide the popup 
+                    setShowPostPopup(prev=>!prev);
+                }
+
+            }else{
+
+              
+                setDeleting(false);
+                console.log(error)
+            }
+        }
+    }
 
 
     return (
         
-        <PostParentContainer>
+        <PostParentContainer onClick={()=>setShowPostPopup(false)}>
             {posts.map((post, index)=>(
 
                 <>
                     {/* check if the post is an ad */}
                     {post.isAdActive
-                    ?<AdsContainer key={index}>
-                        ad
-                    </AdsContainer>
+                    // ads container for when we start displaying ads, just uncomment the below container
+                    // ?<AdsContainer key={index}></AdsContainer>
+                    ?null
 
                     // post is not an ad, but a regular post
-                    :<PostContainer key={index}>
+                    :<PostContainer >
 
                         {/* Post profile container beginning */}
                         <PostProfileContainer>
@@ -600,12 +686,26 @@ const Posts = ({posts, setPosts}) => {
                                             <VerficationImage src={post.verificationBadgeType==='regular'?RegularBadge : post.verificationBadgeType==='silver'?SilverBadge : post.verificationBadgeType==='organisation'? OrganisationBadge : post.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
                                             <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
                                         </VerficationImageContainer>}
-                                        
+
                                     </PostProfileUserName>
 
                                     {/* div appears when username is hovered */}
                                     <ProfileDetailHover className="profileDetailHover">
-                                        {post.userName}
+                                        <PostProfileUserName>
+                                            <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${post.userName}`}>{post.userName}</Link>
+
+                                            {/* verification badge */}
+
+                                            {/* check if this user has purchased a verification badge first */}
+                                            {post.hasVerificationBadge&&
+                                            <VerficationImageContainer>
+
+                                                {/* get the exact verification badge type the user has if they have a verification badge */}
+                                                <VerficationImage src={post.verificationBadgeType==='regular'?RegularBadge : post.verificationBadgeType==='silver'?SilverBadge : post.verificationBadgeType==='organisation'? OrganisationBadge : post.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
+                                                <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
+                                            </VerficationImageContainer>}
+
+                                        </PostProfileUserName>
 
                                         {/* Post profile subscription Begining */}
                                         <PostProfileSubcribeBtn onClick={()=>toggleSubscribeToUser({userIamSubscribingToId: post.userId, index})}>{post.subscribers.includes(userId)?'Unsubscribe':'Subscribe'}</PostProfileSubcribeBtn>
@@ -616,10 +716,29 @@ const Posts = ({posts, setPosts}) => {
                                 
                         
                             </PostProfileParentContainer>
+                            
 
-                            <MoreContainer>
+                            {/* the three dots menu on the post item container ============================================================================================================ */}
+                            <MoreContainer onClick={(e)=>{
+                                e.stopPropagation();
+                                setShowPostPopupIndex(index)
+                                setShowPostPopup(prev=>!prev);
+                            }}>
                                 <BsThreeDotsVertical />
                             </MoreContainer>
+                            
+                            {/* the posts popup for deleting */}
+                            {showPostPopup&&showPostPopupIndex===index&&
+                            <PostPopupContainer onClick={(e)=>e.stopPropagation()}>
+                                {userName!==post.userName&&<PostPopupItem><FiFlag style={{color: 'var(--twikvibe-grey-color)'}}/> Report</PostPopupItem>}
+                                {userName===post.userName&&<PostPopupItem onClick={()=>deletePost(post._id, index)}><FiTrash2 style={{color: 'var(--twikvibe-grey-color)'}}/> Delete {deleting&&<LoadingSpinnerElement/>}</PostPopupItem>}
+
+                                <CopyToClipboard text={`http://localhost:3000/@${post.userName}/post/${post._id}`} onCopy={()=>{
+                                    setShowPostPopup(prev=>!prev);
+                                }}>
+                                    <PostPopupItem><FiLink2 style={{color: 'var(--twikvibe-grey-color)'}}/> Copy link </PostPopupItem>
+                                </CopyToClipboard>
+                            </PostPopupContainer>}
 
                         </PostProfileContainer>
                         {/* Profile Profile Container ending  */}
