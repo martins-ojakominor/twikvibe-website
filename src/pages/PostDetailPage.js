@@ -972,7 +972,7 @@ const PostDetailPage = ({setShowHeader}) => {
                         <PostContent>{detectAndConvertLinks(post.content)}</PostContent>
 
                         {/* check if the post is paid and the user has not paid yet */}
-                        {post.isPostPaid&&!hasPaid   ?   (
+                        {post.isPostPaid&&!hasPaid&&post.userId!==userId   ?   (
                             <HasNotPaidContainer>
                                 <PayButton onClick={()=>{
                                     setShowPayToSeePost(post)

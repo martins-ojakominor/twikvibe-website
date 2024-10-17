@@ -807,7 +807,7 @@ const Posts = ({posts, setPosts}) => {
                                 
                                 {/* check if post is a paid one */}
 
-                                {post.isPostPaid&&!post.hasPaid ?   (
+                                {post.isPostPaid&&!post.hasPaid&&post.userName!==userName ?   (
                                     <HasNotPaidContainer>
                                         <PayButton onClick={()=>{
                                             setShowPayToSeePost(post)
