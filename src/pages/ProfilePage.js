@@ -9,7 +9,6 @@ import { IoPaperPlane } from "react-icons/io5";
 import { IoLinkOutline } from "react-icons/io5";
 import IconButton from "../components/IconButton";
 import { HiMiniWallet } from "react-icons/hi2";
-import { FaArrowLeftLong } from "react-icons/fa6";
 import { MdBlockFlipped } from "react-icons/md";
 import { LuShare } from "react-icons/lu";
 import { TiWarningOutline } from "react-icons/ti";
@@ -466,7 +465,7 @@ function formatNumber(num) {
     }
 }
 
-const ProfilePage = () => {
+const ProfilePage = ({setShowHeader}) => {
     const reports = [
         {
             report: 'The owner is under 18'
@@ -518,9 +517,11 @@ const ProfilePage = () => {
     const [currentPostButton, setCurrentPostButton] = useState(1)
     const [profileNotFound, setProfileNotFound] = useState(false);
     const navigate = useNavigate();
-    const { username } = useParams();
+    const { userName } = useParams();
     const accessToken = localStorage.getItem('accessToken')
     const userId = localStorage.getItem('userId')
+
+    const [loadingPosts, setLoadingPosts] = useState(true)
 
     // message state
     const [messageContent, setMessageContent] = useState('');
@@ -537,7 +538,16 @@ const ProfilePage = () => {
         profilePicture: null
     });
 
-    const [loadingPosts, setLoadingPosts] = useState(true)
+
+    
+
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(true)
+    },[setShowHeader])
+        
+
+    
 
 
     // this one fetches the data for the posts user data
@@ -559,29 +569,76 @@ const ProfilePage = () => {
         }
     },[accessToken])
 
+    const getPostComments = useCallback(async(postId) => {
+        try {
+            const response = await axios.get(`${API_ROUTE}getComments?postId=${postId}`, {
+                headers: { Authorization: accessToken },
+            });
+            return response.data; // Assuming response.data is an array of comments
+        } catch (error) {
+            console.error("Error fetching comments:", error);
+            return [];
+        }
+    }, [accessToken]);
+
     const getUserPosts = useCallback(async(userWhosePostWeWantToGetId)=>{
         try {
             const response = await axios.get(`${API_ROUTE}getUserPosts?userWhosePostWeWantToGetId=${userWhosePostWeWantToGetId}`,{
                 headers: {Authorization: accessToken}
             })
 
-            const userData = await Promise.all(
-                response.data.postsWithPaymentStatus.map(async (post) => {
-                    const userProfile = await getMyUserProfile({ userId: post.userId });
-                    return {
-                        ...post,
-                        userName: userProfile.userName,
-                        fullName: userProfile.fullName, // Attach the fetched full name to the chat
-                        profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
-                        subscribers: userProfile.subscribers,
-                        hasVerificationBadge: userProfile.hasVerificationBadge,
-                        verificationBadgeType: userProfile.verificationBadgeType,
-                    };
-                })
-            );
+            
+            if (response.data.postsWithPaymentStatus.length) {
+                console.log('fetching posts')
+                const userData = await Promise.all(
+                    response.data.postsWithPaymentStatus.map(async (post) => {
+                        const userProfile = await getMyUserProfile({ userId: post.userId });
+                        
+                        // Get comments for this post
+                        const comments = await getPostComments(post._id);
+                        
+                        // Fetch user profiles for each comment's userId
+                        const commentData = await Promise.all(
+                            comments.map(async (comment) => {
+                                const commentUserProfile = await getMyUserProfile({ userId: comment.userId });
+                                return {
+                                    ...comment,
+                                    profilePicture: commentUserProfile.profilePicture,
+                                    subscribers: commentUserProfile.subscribers,
+                                };
+                            })
+                        );
+    
+                        // Filter comments where the logged-in user is subscribed to the commenter
+                        const subscribedComments = commentData.filter(comment =>
+                            comment.subscribers.includes(userId)
+                        );
+    
+                        // Get profile pictures of first 3 subscribed commenters
+                        const firstThreeProfilePics = subscribedComments
+                            .slice(0, 3)
+                            .map(comment => comment.profilePicture);
+    
+                        // Add comments count and the profile pictures to the post data
+                        return {
+                            ...post,
+                            userName: userProfile.userName,
+                            fullName: userProfile.fullName,
+                            profilePicture: userProfile.profilePicture,
+                            subscribers: userProfile.subscribers,
+                            hasVerificationBadge: userProfile.hasVerificationBadge,
+                            verificationBadgeType: userProfile.verificationBadgeType,
+                            commentsCount: comments.length,
+                            firstThreeCommenters: firstThreeProfilePics,
+                        };
+                    })
+                );
 
-
-            setPosts(userData)
+                console.log(userData)
+    
+                setPosts(userData);
+    
+            }
             setLoadingPosts(false)
             // console.log(response.data)
         } catch (error) {
@@ -594,22 +651,57 @@ const ProfilePage = () => {
                         headers: {Authorization: accessToken}
                     })
                     
-                    const userData = await Promise.all(
-                        response.data.postsWithPaymentStatus.map(async (post) => {
-                            const userProfile = await getMyUserProfile({ userId: post.userId });
-                            return {
-                                ...post,
-                                userName: userProfile.userName,
-                                fullName: userProfile.fullName, // Attach the fetched full name to the chat
-                                profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
-                                subscribers: userProfile.subscribers,
-                                hasVerificationBadge: userProfile.hasVerificationBadge,
-                                verificationBadgeType: userProfile.verificationBadgeType,
-                            };
-                        })
-                    );
-
-                    setPosts(userData)
+                    if (response.data.postsWithPaymentStatus.length) {
+                        console.log('fetching posts')
+                        const userData = await Promise.all(
+                            response.data.postsWithPaymentStatus.map(async (post) => {
+                                const userProfile = await getMyUserProfile({ userId: post.userId });
+                                
+                                // Get comments for this post
+                                const comments = await getPostComments(post._id);
+                                
+                                // Fetch user profiles for each comment's userId
+                                const commentData = await Promise.all(
+                                    comments.map(async (comment) => {
+                                        const commentUserProfile = await getMyUserProfile({ userId: comment.userId });
+                                        return {
+                                            ...comment,
+                                            profilePicture: commentUserProfile.profilePicture,
+                                            subscribers: commentUserProfile.subscribers,
+                                        };
+                                    })
+                                );
+            
+                                // Filter comments where the logged-in user is subscribed to the commenter
+                                const subscribedComments = commentData.filter(comment =>
+                                    comment.subscribers.includes(userId)
+                                );
+            
+                                // Get profile pictures of first 3 subscribed commenters
+                                const firstThreeProfilePics = subscribedComments
+                                    .slice(0, 3)
+                                    .map(comment => comment.profilePicture);
+            
+                                // Add comments count and the profile pictures to the post data
+                                return {
+                                    ...post,
+                                    userName: userProfile.userName,
+                                    fullName: userProfile.fullName,
+                                    profilePicture: userProfile.profilePicture,
+                                    subscribers: userProfile.subscribers,
+                                    hasVerificationBadge: userProfile.hasVerificationBadge,
+                                    verificationBadgeType: userProfile.verificationBadgeType,
+                                    commentsCount: comments.length,
+                                    firstThreeCommenters: firstThreeProfilePics,
+                                };
+                            })
+                        );
+        
+                        console.log(userData)
+            
+                        setPosts(userData);
+            
+                    }
                     setLoadingPosts(false)
                 }
             }else{
@@ -666,14 +758,14 @@ const ProfilePage = () => {
     
 
     // this will be sent to backend witouth the @
-    const cleanUsername = username.replace('@', '');
+    const cleanUsername = userName.replace('@', '');
 
     // check if there is no @sign before username and put it there
     useEffect(()=>{
-        if(!username.includes('@')){
-            navigate(`/@${username}`);
+        if(!userName.includes('@')){
+            navigate(`/@${userName}`);
         }
-    },[navigate, username])
+    },[navigate, userName])
 
 
     // this one gets the data of the user whose profile we are in
@@ -684,7 +776,6 @@ const ProfilePage = () => {
                 headers: {Authorization: accessToken}
             })
 
-            console.log(response.data)
 
             // check if the profile is mine
             if(response.data.returnWithoutPassword._id===userId){
@@ -703,10 +794,12 @@ const ProfilePage = () => {
             // check if i blocked this user
             setIblockedThisUser(response.data.iBlockedThisUser)
 
-            // fetch the users posts after getting the user data
-            getUserPosts(response.data.returnWithoutPassword._id)
             setUser(response.data)
             setLoading(false);
+
+            // fetch the users posts after getting the user data
+            await getUserPosts(response.data.returnWithoutPassword._id)
+            
         } catch (error) {
             // check if accesstoken has expired and refresh
             if(error.status === 403){
@@ -730,23 +823,26 @@ const ProfilePage = () => {
                     }else{
                         setIsSubscribed(false);
                     }
+
+                    // check if i blocked this user
+                    setIblockedThisUser(response.data.iBlockedThisUser)
     
                     setUser(response.data)
-                    // fetch the users posts after getting the user data
-                    getUserPosts(response.data.returnWithoutPassword._id)
-
                     setLoading(false)
+                    // fetch the users posts after getting the user data
+                    await getUserPosts(response.data.returnWithoutPassword._id)
+
+                    
                 }
             }else if(error.status === 404){
                 // navigate to not found if no user exists with this username
-                console.log(error)
                 setProfileNotFound(true);
                 setLoading(false);
             }else{
                 console.log(error)
             }
         }
-    },[accessToken, cleanUsername, userId])
+    },[accessToken, cleanUsername, userId, getUserPosts])
 
     useEffect(()=>{
         getUserProfile();
@@ -947,7 +1043,7 @@ const ProfilePage = () => {
             // check if the current user is blocked from seeing this profile
             :user.isBlocked?
             <IsBlockedContainer>
-                you are blocked from viewing {username}'s profile'
+                you are blocked from viewing {userName}'s profile'
             </IsBlockedContainer>
 
             // check if the user is suspended
@@ -976,7 +1072,7 @@ const ProfilePage = () => {
                             {/* send message popup here ================================================================ */}
                             {showSendMMessagePopup&&
                             <SendMessagePopup onSubmit={handleSendMessage}>
-                                <SendMessagePopupText>Say hi to <strong>{username}</strong></SendMessagePopupText>
+                                <SendMessagePopupText>Say hi to <strong>{userName}</strong></SendMessagePopupText>
                                 <SendMessagePopupInputContainer>
                                     <SendMessagePopupInput disabled={loadingSendMessage} rows={3} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)} />
                                 </SendMessagePopupInputContainer>
@@ -985,7 +1081,7 @@ const ProfilePage = () => {
                             </SendMessagePopup>}
                             {/* end of message popup  */}
 
-                            {isMyProfile&&<WalletBalance><HiMiniWallet /> ${user.returnWithoutPassword.walletBalance.toFixed(2)}</WalletBalance>}
+                            {isMyProfile&&<WalletBalance><HiMiniWallet /> {Number(user.returnWithoutPassword.walletBalance).toLocaleString("en-US", {style:"currency", currency:"USD"})}</WalletBalance>}
                             
 
                             {/* profile menu popup icon here ===================== */}
@@ -1091,9 +1187,14 @@ const ProfilePage = () => {
                         <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(1)}>Posts</PostMediaButton>
                         <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(2)}>Media</PostMediaButton>
                     </PostMediaButtonsContainer>
+                    
+
+
 
                     <PostsContainer>
-                        <Posts posts={posts} setPosts={setPosts}/>
+                        {loadingPosts
+                        ?'loading'
+                        :<Posts posts={posts} setPosts={setPosts}/>}
                     </PostsContainer>
                 </InnerProfileContainer>
                 
@@ -1126,7 +1227,7 @@ const ProfilePage = () => {
             </ReportContainerBackground>}
 
             {/* the background that closes any open modal */}
-            {showProfilePopupContainer||showSendMMessagePopup&&<PopupBackground onClick={()=>{setShowProfilePopupContainer(false); setShowsendmessagePopup(prev=>!prev);}}/>}
+            {showProfilePopupContainer||showSendMMessagePopup?<PopupBackground onClick={()=>{setShowProfilePopupContainer(false); setShowsendmessagePopup(prev=>!prev);}}/>:null}
             
             {/* tip user modal */}
             {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}

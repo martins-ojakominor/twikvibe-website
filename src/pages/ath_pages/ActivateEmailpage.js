@@ -8,6 +8,7 @@ import { refreshAccessToken } from "../../utils/RefreshAccessToken";
 
 const Container = styled.div`
     padding: 20px;
+    flex: 1;
 `;
 const InnerContainer = styled.div`
     width: 350px;
@@ -126,7 +127,7 @@ const ErrorContainer = styled.div`
 
 
 
-const ActivateEmailpage = () => {
+const ActivateEmailpage = ({setShowHeader}) => {
     const inputLength = 6;
     const [otpInput, setOTPInput] = useState(new Array(inputLength).fill(''));
     const [email, setEmail] = useState('')
@@ -140,6 +141,11 @@ const ActivateEmailpage = () => {
     const [canResend, setCanResend] = useState(false);
     
     const navigate = useNavigate();
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(false)
+    },[setShowHeader])
+    
     const accessToken = localStorage.getItem('accessToken');
     const userId = localStorage.getItem('userId');
 
@@ -334,7 +340,7 @@ const ActivateEmailpage = () => {
             });
 
             if (response.status === 200) {
-                navigate('/');
+                window.location.href = '/';
             }
             setVerifyingCode(false)
         } catch (error) {

@@ -58,19 +58,52 @@ function App() {
     // this will be used to hide header from certain pages like login and signup and other pages its not needed
     const [showHeader, setShowHeader] = useState(true);
 
+    const accessToken = localStorage.getItem('accessToken')
+
     // this will be used as the back button for the site and 
     const [showBackButton, setShowBackButton] = useState(false);
 
     const [showChat, setShowChat] = useState(false);
+    const [showNotifications, setShowNotifications] = useState(false);
 
     const [popupmenuOpen, setPopupMenuOpen] = useState(false);
 
+    const [totalUnreadNotifications, setTotalUnreadNotifications] = useState(null);
 
     const userId = localStorage.getItem('userId')
 
     const [unreadChatCount, setUnreadChatCount] = useState(0);
 
-    // Fetch unread messages count from the server
+    // store posts for when you go to another page to avoid refresh
+    const [storedHomepagePosts, setStoredHomepagePosts] = useState(null)
+
+    // store popular users for when you go to another page to avoid refresh
+    const [storedHomepagePopularUsers, setHomepageStoredPopularUsers] = useState(null)
+
+    // stored the scroll position
+    const [storedHomepageScrollPosition, setStoredHomepageScrollPosition] = useState(null)
+
+
+    // the back button pressed state will allow the homepage feed to know if the user is comming back from another page
+    const [backButtonPressed, setBackButtonPressed] = useState(false);
+
+    // the useeffect tells us when the back button was pressed and stores it in the state
+
+    
+
+    const fetchUnreaderNotificationCount = useCallback(async()=>{
+        try {
+            const response = await axios.get(`${API_ROUTE}getNotifications`,{
+                headers: {Authorization: accessToken}
+            })
+
+
+            setTotalUnreadNotifications(response.data.totalUnread)
+        } catch (error) {
+            
+        }
+    },[accessToken])
+
     const fetchUnreadCount = useCallback(async () => {
         try {
             const response = await axios.get(`${API_ROUTE}getChatList/${userId}`);
@@ -84,33 +117,55 @@ function App() {
             console.error('Error fetching unread count', error);
         }
     }, [userId]);
+    useEffect(() => {
+        const handlePopState = () => {
+            console.log('Back button pressed!');
+            setBackButtonPressed(true)
+        };
+        window.addEventListener('popstate', handlePopState);
+    
+        return () => {
+          window.removeEventListener('popstate', handlePopState);
+        };
+    }, []);
 
     // Listen for real-time updates via socket
     useEffect(() => {
+        socket.emit('join', userId);
+
         // Fetch the unread count on component mount
         fetchUnreadCount();
+        fetchUnreaderNotificationCount();
 
         // Listen for the 'chatListUpdate' event to fetch the unread count in real-time
         socket.on('chatListUpdate', fetchUnreadCount);
+        socket.on('notificationListUpdate', fetchUnreaderNotificationCount);
+
+
+        socket.on('newNotification', (newNotification) => {
+            fetchUnreaderNotificationCount(); // Refresh chat list to update unread counts
+        });
+
+        socket.on('newMessage', (newMessage) => {
+            fetchUnreadCount(); // Refresh chat list to update unread counts
+            
+        });
 
         return () => {
             // Cleanup the socket listener on component unmount
             socket.off('chatListUpdate');
-        };
-    }, [userId, fetchUnreadCount, socket]);
+            socket.off('notificationListUpdate');
 
-    
-    useEffect(() => {
-        socket.emit('join', userId);
+            socket.off('newNotification');
 
-        socket.on('newMessage', (newMessage) => {
-            fetchUnreadCount(); // Refresh chat list to update unread counts
-        });
-
-        return () => {
             socket.off('newMessage');
         };
-    }, [ userId, fetchUnreadCount]);
+    }, [userId, fetchUnreadCount, fetchUnreaderNotificationCount]);
+
+    
+    
+
+    
 
     return (
         <div className='app'>
@@ -118,23 +173,23 @@ function App() {
             {showSplashScreen
             ?<SplashScreen setShowSplashScreen={setShowSplashScreen}/> 
             :<>
-                {showHeader&&<Header unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} setShowChat={setShowChat} showBackButton={showBackButton}/>}
+                {showHeader&&<Header setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} setShowChat={setShowChat} showBackButton={showBackButton}/>}
                 <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
-                    <Route path='/' element={<Homepage />}/>
-                    <Route path='/:userName/post/:postId' element={<PostDetailPage/>}/>
-                    <Route path='/:username' element={<ProfilePage/>}/>
-                    <Route path='/create' element={<CreatePostPage/>}/>
-                    <Route path='/search' element={<Searchpage/>}/>
-                    <Route path='/search/:searchType' element={<Searchpage/>}/>
-                    <Route path='/notifications' element={<Notificationspage/>}/>
-                    <Route path='/settings' element={<Settingspage/>}/>
-                    <Route path='/settings/my-account' element={<AccountSettings/>}/>
-                    <Route path='/settings/display' element={<DisplaySettings/>}/>
-                    <Route path='/settings/get-verification-badge' element={<VerificationBadge/>}/>
-                    <Route path='/wallet' element={<WalletPage/>}/>
-                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin/>}/>
+                    <Route path='/' element={<Homepage storedHomepageScrollPosition={storedHomepageScrollPosition} setStoredHomepageScrollPosition={setStoredHomepageScrollPosition} setHomepageStoredPopularUsers={setHomepageStoredPopularUsers} storedHomepagePopularUsers={storedHomepagePopularUsers} storedHomepagePosts={storedHomepagePosts} setStoredHomepagePosts={setStoredHomepagePosts} setShowHeader={setShowHeader} />}/>
+                    <Route path='/:userName/post/:postId' element={<PostDetailPage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/:userName' element={<ProfilePage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/create' element={<CreatePostPage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/search' element={<Searchpage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/search/:searchType' element={<Searchpage setShowHeader={setShowHeader}/>}/>
+                    {/* <Route path='/notifications' element={<Notificationspage setShowHeader={setShowHeader}/>}/> */}
+                    <Route path='/settings' element={<Settingspage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/settings/my-account' element={<AccountSettings setShowHeader={setShowHeader}/>}/>
+                    <Route path='/settings/display' element={<DisplaySettings setShowHeader={setShowHeader}/>}/>
+                    <Route path='/settings/get-verification-badge' element={<VerificationBadge setShowHeader={setShowHeader}/>}/>
+                    <Route path='/wallet' element={<WalletPage setShowHeader={setShowHeader}/>}/>
+                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin setShowHeader={setShowHeader}/>}/>
                     
                     {/* <Route path='/inbox' element={<Inboxpage setShowHeader={setShowHeader}/>}/> */}
                 {/* </Route> */}
@@ -143,8 +198,8 @@ function App() {
                 {/* <Route element={<UnAuthenticatedRoutes/>}> */}
                     <Route path='/login' element={<Loginpage setShowHeader={setShowHeader}/>}/>
                     <Route path='/signup' element={<Signuppage setShowHeader={setShowHeader}/>}/>
-                    <Route path='/reset-password' element={<ResetPassword/>}/>
-                    <Route path='/activate-email' element={<ActivateEmailpage/>}/>
+                    <Route path='/reset-password' element={<ResetPassword setShowHeader={setShowHeader}/>}/>
+                    <Route path='/activate-email' element={<ActivateEmailpage setShowHeader={setShowHeader} />}/>
                 {/* </Route> */}
 
                 <Route path='*' element={<Notfoundpage/>}/>
@@ -154,9 +209,12 @@ function App() {
 
             {showChat&&<ChatInbox showChat={showChat} setShowChat={setShowChat}/>}
 
+            {/* {showChat&&<Notificationspage showChat={showChat} setShowChat={setShowChat}/>} */}
+            {showNotifications&&<Notificationspage totalUnreadNotifications={totalUnreadNotifications} setTotalUnreadNotifications={setTotalUnreadNotifications} setShowNotifications={setShowNotifications}/>}
             {popupmenuOpen&&<PopupMenu setPopupMenuOpen={setPopupMenuOpen}/>}
 
-            {popupmenuOpen&&<PopupBackground title="close modal" onClick={()=>setPopupMenuOpen(false)}/>}
+            {popupmenuOpen&&<PopupBackground title="close modal" onClick={()=>{setPopupMenuOpen(false);}}/>}
+            {showNotifications&&<PopupBackground title="close modal" onClick={()=>{setShowNotifications(false)}}/>}
             
 
             <BottomSpace/>

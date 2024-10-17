@@ -32,10 +32,10 @@ const FloatingNumberCount = styled.div`
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 14px;
+    font-size: 12px;
 `;
 
-const NavButton = ({icon, link, unreadChatCount, setShowChat, grey}) => {
+const NavButton = ({icon, link, unreadChatCount, setShowChat, grey, totalUnreadNotifications, setShowNotifications}) => {
     const [scale, setScale] = useState(1);
 
     const handleClick = () => {
@@ -72,6 +72,20 @@ const NavButton = ({icon, link, unreadChatCount, setShowChat, grey}) => {
                     }} className='transparent_click'>
                     {icon}
                     {unreadChatCount>0&&<FloatingNumberCount>{unreadChatCount}</FloatingNumberCount>}
+                </NavigationIcon>
+
+                // check if the number of unred messages is greater or equal to zero to show it
+                :totalUnreadNotifications>=0
+                ?<NavigationIcon onClick={()=>{
+                    handleClick();
+                    setShowNotifications(prev=>!prev)
+                }}
+                    style={{
+                        transform: `scale(${scale})`,
+                        color: grey
+                    }} className='transparent_click'>
+                    {icon}
+                    {totalUnreadNotifications>0&&<FloatingNumberCount>{totalUnreadNotifications}</FloatingNumberCount>}
                 </NavigationIcon>
                 :null}
         </>

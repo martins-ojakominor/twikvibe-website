@@ -34,6 +34,9 @@ const TipContainer = styled.div`
     width: 350px;
     position: relative;
     align-items: center;
+
+    max-height: 90vh;
+    overflow-y: auto;
 `;
 const TipHeader = styled.div`
     display: flex;
@@ -219,6 +222,11 @@ const TransactionPinText = styled.div`
 `;
 const TipUser = ({userName, profilePicture, setShowTipUser}) => {
 
+    const [transactionTxtBtn,setTransactionTxtBtn]=useState({
+        mode:"pointer",
+        txt:"Send tip"
+    });
+
     const [amount, setAmount] = useState('');
     const [user, setUser] = useState({})
     const [error, setError] = useState('');
@@ -231,7 +239,7 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
     const [transactionPin, setTransactionPin] = useState(new Array(inputLength).fill(''));
 
     // state to check if the number of entered pin is up to 4 
-    const [pinComplete, setPinComplete] = useState(false);
+    const [pinUpTo4Digits, setPinUpTo4Digits] = useState(false);
 
     // the completed pin
     const [completedPin, setCompletedPin] = useState(null);
@@ -335,7 +343,6 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
         setError('')
         setBalanceError('')
 
-        console.log(completedPin)
 
         try {
             const response = await axios.post(`${API_ROUTE}tipUser`,{
@@ -345,9 +352,22 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
             },{
                 headers: {Authorization:accessToken}
             })
-
-            setSendingTip(false)
-            closeModal()
+            if(response){
+                setSendingTip(false);
+                setTransactionTxtBtn({
+                    txt:"Successful",
+                    mode:"not-allowed"
+                })
+                
+                setTimeout(async()=>{
+                    closeModal()
+                    setTransactionTxtBtn({
+                        txt:"Send tip",
+                        mode:"pointer"
+                    })
+                },5000);
+                clearTimeout();
+            }
         } catch (error) {
             // check if the error is caused by expired token
             if(error.status===403){
@@ -361,9 +381,10 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
                     },{
                         headers: {Authorization:accessToken}
                     })
-        
-                    setSendingTip(false)
-                    closeModal()
+                    if(response){
+                        setSendingTip(false)
+                        closeModal()   
+                    }
                 }
             }else{
                 console.log(error.response.data.error)
@@ -372,6 +393,7 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
             }
         }
     }
+
 
     const handlePinInputChange = (e, index)=>{
         const value = e.value;
@@ -395,9 +417,9 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
         setCompletedPin(pin.join(''))
         
         if (allFilled) {
-            setPinComplete(true); 
+            setPinUpTo4Digits(true); 
         }else{
-            setPinComplete(false)
+            setPinUpTo4Digits(false)
         }
     }
 
@@ -464,7 +486,7 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
                         {/* {verifyingCode&&<LoadingSpinnerElement/>} */}
                     </CodeInputContainer> 
                     {/* reset transaction pin button */}
-                    <ResetPin><Link to='/reset-transaction-pin' style={{color:'var(--twikVibe-brand-color)'}} className="transparent_click">Forgot pin?</Link></ResetPin> 
+                    <ResetPin><Link to='/reset-transaction-pin' style={{color:'var(--twikVibe-brand-color)'}} className="transparent_click">Reset pin?</Link></ResetPin> 
                 </TransactionPinText>
                 
                 
@@ -475,14 +497,13 @@ const TipUser = ({userName, profilePicture, setShowTipUser}) => {
                 <DeductedText>The Amount is Automatically <br/> deducted from your balance.</DeductedText>
                 
                 {/* che if the enetered pin is up to 4 */}
-                {pinComplete
+                {pinUpTo4Digits
 
                 ?<>
                     {/* check if tht tip is sending a show a loading spinner */}
                     {sendingTip
                     ?<ActionButton><LoadingSpinnerElement style={{borderLeftColor: 'var(--twikvibe-white-color)', borderTopColor: 'var(--twikvibe-white-color)'}}/></ActionButton>
-                    :<ActionButton onClick={tipUser}>Send tip</ActionButton>}
-
+                    :<ActionButton onClick={tipUser} style={{cursor:`${transactionTxtBtn.mode}`}}>{transactionTxtBtn.txt}</ActionButton>}
                 </>
 
                 // pin is not up to 4

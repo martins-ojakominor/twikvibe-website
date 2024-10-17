@@ -1,27 +1,11 @@
-
-*{
-    padding: 0;
-    margin: 0;
-    transition: all .2s ease-in-out;
-    outline:none !important;
-}
-
-@font-face {
-    font-family:"twikVibe-font-bold";
-    src: url("./assets/fonts/LiberationSans-Bold.ttf");
-}
-
-@font-face {
-    font-family:"twikVibe-font-regular";
-    src: url("./assets/fonts/LiberationSans-Regular.ttf");
-}
-
 :root{
     --twikVibe-dark-theme-bg-color: #1C1B1B;
     --twikVibe-light-theme-bg-color: #fff;
     --twikVibe-brand-color: #2B9FFF; 
+    --twikVibe-brand-hover-color: #1A82D6;
     --twikVibe-darker-brand-color: #8dc2ee; 
     --twikVibe-dark-btn-color: #252424;
+    --twikVibe-transparent-color: rgba(43, 159, 255, 0.3);
     --twikVibe-light-btn-color: ivory;
     --twikVibe-light-theme-color: #fff;
     --twikVibe-dark-theme-color: #252424;
@@ -70,6 +54,27 @@
     --twikVibe--light-transparent-black-color: rgba(0,0,0,0.2);
     --twikVibe--darker-transparent-black-color: rgba(0,0,0,0.1);
 }
+
+
+*{
+    padding: 0;
+    margin: 0;
+    transition: all .2s ease-in-out;
+    outline:none !important;
+
+}
+
+@font-face {
+    font-family:"twikVibe-font-bold";
+    src: url("./assets/fonts/LiberationSans-Bold.ttf");
+}
+
+@font-face {
+    font-family:"twikVibe-font-regular";
+    src: url("./assets/fonts/LiberationSans-Regular.ttf");
+}
+
+
 
 
 

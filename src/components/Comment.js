@@ -3,6 +3,12 @@ import { SlOptionsVertical } from "react-icons/sl";
 import { AiOutlineDollar } from "react-icons/ai";
 import { AiOutlineHeart } from "react-icons/ai";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { API_ROUTE } from "../utils/Api";
+import axios from "axios";
+import { AiFillHeart } from "react-icons/ai"; // filed icon 
+import { refreshAccessToken } from "../utils/RefreshAccessToken";
+import TipUser from "./TipUser";
 
 
 
@@ -151,6 +157,7 @@ const CommentProfileContainer = styled.div`
 const CommentReactionContainer =styled.div`
     display:flex;
     gap:20px;
+    align-items: center;
 `; 
 
 const CommentContentContainer = styled.div`
@@ -177,7 +184,92 @@ const CommentParentProfileContainer =styled.div`
     align-items:center;
 `;
 
-const Comment = ({commentsData}) => {
+
+const ReactionItem = styled.div`
+    display:flex;
+    gap: 10px;
+    cursor:pointer;
+    align-items: center;
+    color: var(--twikVibe-light-text-color);
+    padding:5px;
+    font-size: 14px;
+    justify-content: center;
+`;
+
+const Comment = ({commentsData, setComments, postId}) => {
+
+
+    const userName = localStorage.getItem('userName')
+    const userId = localStorage.getItem('userId')
+    const accessToken = localStorage.getItem('accessToken')
+
+    const [deleting, setDeleting] = useState(false);
+
+    const [showPostPopupIndex, setShowPostPopupIndex] = useState(null)
+
+    const [showPostPopup, setShowPostPopup] = useState(false);
+
+    const [showTipUser, setShowTipUser] = useState({
+        userName: null,
+        profilePicture: null
+    })
+
+
+    const toggleCommentReaction = async({commentId, index})=>{
+
+        // toggle the reaction
+        setComments((prevComments) =>
+            prevComments.map((comment, i) =>
+              i === index
+                ? {
+                    ...comment,
+                    reactionsId: comment.reactionsId.includes(userId)
+                      ? comment.reactionsId.filter((id) => id !== userId) // Unlike
+                      : [...comment.reactionsId, userId], // Like
+                  }
+                : comment
+            )
+        );
+
+        try {
+            const response = await axios.post(`${API_ROUTE}toggleCommentReaction?commentId=${commentId}&&postId=${postId}`,
+            {},
+            {
+                headers: {Authorization: accessToken}
+            })
+
+            
+        } catch (error) {
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+
+                if(accessToken){
+                    const response = await axios.post(`${API_ROUTE}toggleCommentReaction?commentId=${commentId}&&postId=${postId}`,
+                        {},
+                        {
+                            headers: {Authorization: accessToken}
+                        })
+
+                }
+            }else{
+
+                // toggle the reaction
+                setComments((prevComments) =>
+                    prevComments.map((comment, i) =>
+                    i === index
+                        ? {
+                            ...comment,
+                            reactionsId: comment.reactionsId.includes(userId)
+                            ? comment.reactionsId.filter((id) => id !== userId) // Unlike
+                            : [...comment.reactionsId, userId], // Like
+                        }
+                        : comment
+                    )
+                );
+                console.log(error)
+            }
+        }
+    }
 
     return (
         <Container>
@@ -188,11 +280,16 @@ const Comment = ({commentsData}) => {
                         {/* comment profile container  */}
                         <CommentParentProfileContainer>
                         <CommentProfileContainer>
-                            <CommentProfilePicsCon>
-                                <PostProfilePics src={comment.profilePicture}/>
-                            </CommentProfilePicsCon>
+
+                            <Link className="transparent_click" to={`/@${comment.userName}`}>
+                                <CommentProfilePicsCon>
+                                    <PostProfilePics src={comment.profilePicture}/>
+                                </CommentProfilePicsCon>
+                            </Link>
                             <CommentProfileBioContainer>
-                                <CommentUserName>{comment.userName}</CommentUserName>
+                                <Link className="transparent_click" to={`/@${comment.userName}`}>
+                                    <CommentUserName>{comment.userName}</CommentUserName>
+                                </Link>
                                 <CommentTimestamp>{formatTime(comment.timeStamp)}</CommentTimestamp>
                             </CommentProfileBioContainer>
                         </CommentProfileContainer> 
@@ -205,14 +302,29 @@ const Comment = ({commentsData}) => {
 
                         {/* comment reaction container  */}
                         <CommentReactionContainer>
-                            <AiOutlineHeart size={20} style={{cursor:"pointer"}}/>
-                            <AiOutlineDollar size={20} style={{cursor:"pointer"}}/>
+                            {comment.reactionsId.includes(userId)
+                            ?<ReactionItem><AiFillHeart size={20} style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>toggleCommentReaction({commentId: comment._id, index})} /> {formatLikes(comment.reactionsId.length)}</ReactionItem>
+                            :<ReactionItem><AiOutlineHeart size={20}  style={{cursor: 'pointer', }} onClick={()=>toggleCommentReaction({commentId: comment._id, index})} /> {formatLikes(comment.reactionsId.length)}</ReactionItem>}
+                            
+                            {comment.userName!==userName&&<ReactionItem>
+                                <AiOutlineDollar onClick={()=>{
+                                    setShowTipUser((prev)=>({
+                                        ...prev,
+                                        userName: comment.userName,
+                                        profilePicture: comment.profilePicture
+                                    }))
+                                }} size={20} style={{cursor:"pointer"}}/>
+                            </ReactionItem>}
+
+                            
                         </CommentReactionContainer> 
                         
                     </CommentParentContainer>
 
                 ))
             }
+
+            {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
         </Container>
     )
 }

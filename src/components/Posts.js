@@ -19,6 +19,7 @@ import { FiFlag } from "react-icons/fi";
 import { FiTrash2 } from "react-icons/fi";
 import { FiLink2 } from "react-icons/fi";
 import {CopyToClipboard} from 'react-copy-to-clipboard';
+import PayToSeePost from "./PayToSeePost";
 
 
 
@@ -123,7 +124,7 @@ function detectAndConvertLinks(text) {
                 }
 
                 parts.push(
-                    <a key={index} href={href} target="_blank" rel="noopener noreferrer">
+                    <a style={{color:'var(--twikVibe-brand-color)'}} className="transparent_click" key={index} href={href} target="_blank" rel="noopener noreferrer">
                         {match}
                     </a>
                 );
@@ -139,7 +140,7 @@ function detectAndConvertLinks(text) {
         }
 
         // Wrap the processed text in a paragraph <p> element
-        return <p key={pIndex}>{parts}</p>;
+        return <p style={{color: 'var(--twikVibe-light-text-color)'}} key={pIndex}>{parts}</p>;
     });
 }
 
@@ -199,7 +200,7 @@ const PostContainer = styled.div `
     // padding-left:20px;
     display:flex;
     flex-direction:column;
-    gap:10px;
+    gap:20px;
     background-color: var(--twikVibe-dark-grey-bg);
     border-radius: 10px;
     position: relative;
@@ -300,7 +301,7 @@ const ProfileDetailHover = styled.div`
 
 const PostTimeStamp = styled.div`
     font-size:13px;
-    color:var(--twikVibe-light-theme-color);
+    color:var(--twikvibe-grey-color);
 `;
 
 const MoreContainer = styled.div`
@@ -324,7 +325,7 @@ const PostProfileSubcribeBtn=styled.button`
 const PostContentContainer = styled.div`
     display:flex;
     flex-direction:column;
-    padding:5px;
+    // padding:5px;
     color:var(--twikVibe-light-theme-color);
     gap:1em;
     position: relative;
@@ -333,6 +334,8 @@ const PostContentContainer = styled.div`
 const PostContent= styled.div`
     line-height:1.5em;
     font-size: 16px;
+    color:var(--twikVibe-light-theme-color);
+    word-break: break-word;
 `;
 
 const PostImgGridContainer = styled.div`
@@ -340,7 +343,7 @@ const PostImgGridContainer = styled.div`
     width: 250px;  
     height: 250px;
     margin: auto;
-    margin-top: 20px;
+    margin-top: 40px;
     margin-bottom: 30px;
 
 
@@ -374,8 +377,26 @@ const PostContentImg = styled.img`
     object-fit: cover;
 `;
 
+const CommenterImageSection = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 10px;
+`;
 
+const CommentersImagesCon = styled.div`
+    display: flex;
+    align-items: center;
 
+`;
+
+const CommentersImageCon = styled.div`
+    width: 17px;
+    height: 17px;
+    border-radius: 100%;
+    overflow: hidden;
+    margin-left: -2px;
+    border: solid 1px var(--twikVibe-light-theme-color);
+`;
 
 
 const PostReactionContainer = styled.div`
@@ -453,6 +474,29 @@ const LoadingSpinnerElement=styled.div`
     margin-left: 50px;
 `;
 
+const HasNotPaidContainer = styled.div`
+    background: var(--twikVibe--darker-transparent-black-color);
+    // background: rgba(43, 159, 255, 0.9);
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9;
+    border-radius: 10px;
+`;
+
+const PayButton = styled.div`
+    background: var(--twikVibe-brand-color);
+    color: var(--twikvibe-white-color);
+    font-size: 15px;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 20px;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
+`;
 
 const AdsContainer = styled.div``;
 
@@ -468,6 +512,8 @@ const Posts = ({posts, setPosts}) => {
     const [deleting, setDeleting] = useState(false);
 
     const [showPostPopupIndex, setShowPostPopupIndex] = useState(null)
+
+    const [showPayToSeePost, setShowPayToSeePost] = useState({})
 
     const [showPostPopup, setShowPostPopup] = useState(false);
 
@@ -643,13 +689,17 @@ const Posts = ({posts, setPosts}) => {
         }
     }
 
+    // check if the posts array is empty
+    if (!posts || !Array.isArray(posts)) {
+        return <div>No posts available</div>;
+    }
 
     return (
         
         <PostParentContainer onClick={()=>setShowPostPopup(false)}>
             {posts.map((post, index)=>(
 
-                <>
+                <span key={index}>
                     {/* check if the post is an ad */}
                     {post.isAdActive
                     // ads container for when we start displaying ads, just uncomment the below container
@@ -657,7 +707,9 @@ const Posts = ({posts, setPosts}) => {
                     ?null
 
                     // post is not an ad, but a regular post
-                    :<PostContainer >
+                    :<PostContainer>
+
+
 
                         {/* Post profile container beginning */}
                         <PostProfileContainer>
@@ -730,7 +782,9 @@ const Posts = ({posts, setPosts}) => {
                             {/* the posts popup for deleting */}
                             {showPostPopup&&showPostPopupIndex===index&&
                             <PostPopupContainer onClick={(e)=>e.stopPropagation()}>
+                                {/* show report button if the post is not mine */}
                                 {userName!==post.userName&&<PostPopupItem><FiFlag style={{color: 'var(--twikvibe-grey-color)'}}/> Report</PostPopupItem>}
+                                {/* show delete button if the post is mine */}
                                 {userName===post.userName&&<PostPopupItem onClick={()=>deletePost(post._id, index)}><FiTrash2 style={{color: 'var(--twikvibe-grey-color)'}}/> Delete {deleting&&<LoadingSpinnerElement/>}</PostPopupItem>}
 
                                 <CopyToClipboard text={`http://localhost:3000/@${post.userName}/post/${post._id}`} onCopy={()=>{
@@ -746,31 +800,46 @@ const Posts = ({posts, setPosts}) => {
                         {/* Post Content Begining */}
                         <PostContentContainer>
                             <PostContent>{detectAndConvertLinks(post.content)}</PostContent>
-
-                            {/* check if this post has images */}
-
-                                {post.files.length>0&&
-                                <PostImgGridContainer>
-                                    {post.files.slice(0, maxVisible).map((file, index) => {
-                                        const rotation = index > 0 ? (-20 + (index - 1) * 20) : 0; // 0, 60, 80, 100, 120 for index 1, 2, 3
-                                        return (
-                                            // {/* check if the fil is an image or video */}
-                                            <PostContentImgCon key={index} rotation={rotation}>
-                                                {file && file.pinataUrl && file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png') ? (
-                                                    <PostContentImg src={file.pinataUrl} alt={`Post image ${index + 1}`} />
-                                                )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
-                                                    <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
-                                                        <source src={file.pinataUrl} type={file.pinataUrl} />
-                                                        Your browser does not support the video tag.
-                                                    </video>
-                                                ) : null}
-                                            </PostContentImgCon>
-                                        );
-                                    })}
-                                </PostImgGridContainer>}
                             
                             
+                            {/* the post with images and  */}
+                            <PostContentContainer>
+                                
+                                {/* check if post is a paid one */}
 
+                                {post.isPostPaid&&!post.hasPaid ?   (
+                                    <HasNotPaidContainer>
+                                        <PayButton onClick={()=>{
+                                            setShowPayToSeePost(post)
+                                        }}>Pay {Number(post.postPrice).toLocaleString("en-US", {style:"currency", currency:"USD"})} to view this content.</PayButton>
+                                    </HasNotPaidContainer>
+                                )   :   (
+                                    <>
+                                        {/* check if this post has images */}
+                                        {post.files.length>0&&
+                                        <PostImgGridContainer>
+                                            {post.files.slice(0, maxVisible).map((file, index) => {
+                                                const rotation = index > 0 ? (-20 + (index - 1) * 20) : 0; // 0, 60, 80, 100, 120 for index 1, 2, 3
+                                                return (
+                                                    // {/* check if the fil is an image or video */}
+                                                    <PostContentImgCon key={index} rotation={rotation}>
+                                                        {file && file.pinataUrl && (file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png')) ? (
+                                                            <PostContentImg src={file.pinataUrl} alt={`Post image ${index + 1}`} />
+                                                        )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
+                                                            <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
+                                                                <source src={file.pinataUrl} type={file.pinataUrl} />
+                                                                Your browser does not support the video tag.
+                                                            </video>
+                                                        ) : null}
+                                                    </PostContentImgCon>
+                                                );
+                                            })}
+                                        </PostImgGridContainer>}
+                                    </>
+                                )}
+                            </PostContentContainer>
+                            
+                                
                         </PostContentContainer>
 
                         {/* Post Reaction Begining */}
@@ -783,13 +852,13 @@ const Posts = ({posts, setPosts}) => {
                             :<ReactionItem><AiOutlineHeart size={20}  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>}
                             
                             {/* comment button */}
-                            <ReactionItem><Link className="transparent_click" to={`/@${post.userName}/post/${post._id}`}><TbMessage2 size={20} color="var(--twikVibe-light-text-color)" style={{cursor: 'pointer'}}/></Link></ReactionItem>
+                            <ReactionItem><Link className="transparent_click" to={`/@${post.userName}/post/${post._id}`}><TbMessage2 size={20} color="var(--twikVibe-light-text-color)" style={{cursor: 'pointer'}}/> </Link> {formatLikes(post.commentsCount)}</ReactionItem>
                             
 
 
                             {/* tip user button */}
 
-                            {/* hide the tip button if it is mine */}
+                            {/* hide the tip button if it is my post */}
                             {post.userName!==userName&&<ReactionItem>
                                 <AiOutlineDollar onClick={()=>{
                                 setShowTipUser((prev)=>({
@@ -800,13 +869,27 @@ const Posts = ({posts, setPosts}) => {
                             }} size={20}  style={{cursor: 'pointer'}}/>
                             </ReactionItem>}
                         </PostReactionContainer>
+                        
+                        {post.firstThreeCommenters.length
+                        ?<CommenterImageSection>
+                            <CommentersImagesCon>
+                                {post.firstThreeCommenters.map((img, index)=>(
+                                    <CommentersImageCon key={index}>
+                                        <PostContentImg src={img} alt={`commenter image ${index + 1}`} />
+                                    </CommentersImageCon>
+                                ))}
+                            </CommentersImagesCon>
 
+                            <div style={{color:'var(--twikvibe-grey-color)', fontSize:'12px'}}>commented on this post</div>
+                        </CommenterImageSection>
+                        :null}
                     </PostContainer>}
-                </>
+                </span>
                 
             ))}
 
             {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
+            {showPayToSeePost._id&&<PayToSeePost postOwnerUsername={showPayToSeePost.userName} post={showPayToSeePost} setShowPayToSeePost={setShowPayToSeePost} />}
         </PostParentContainer>
         
         

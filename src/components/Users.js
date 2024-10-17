@@ -195,6 +195,11 @@ const Users = ({users, setUsers}) => {
         }
     }
 
+    // check if the users array is empty or not
+    if (!users || !Array.isArray(users)) {
+        return <div>No users available</div>;
+    }
+
     return (
         <Container>
             {users.map((user, index)=>(

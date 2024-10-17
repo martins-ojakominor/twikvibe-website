@@ -7,8 +7,8 @@ import { FiSearch } from "react-icons/fi";
 import { IoMdPerson } from "react-icons/io";
 import { RiMessage3Line } from "react-icons/ri";
 import { BsStars } from "react-icons/bs";
+import { IoMdNotifications } from "react-icons/io";
 import { FaPlus } from "react-icons/fa6";
-import { BsThreeDotsVertical } from "react-icons/bs";
 
 const Container = styled.div`
     position: sticky;
@@ -27,7 +27,7 @@ const DesktopContainer = styled.div`
     overflow: hidden;
     justify-content: space-between;
     // width: 50px;
-    gap: 20px;
+    gap: 10px;
     overflow-y: auto;
 
     @media screen and (max-width: 600px){
@@ -51,7 +51,7 @@ const NavigationContainer = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 20px;
+    gap: 10px;
     flex-direction: column;
 `;
 
@@ -93,7 +93,7 @@ const MobileLogoCon = styled.div`
 
 
 
-const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, setPopupMenuOpen }) => {
+const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, setPopupMenuOpen, totalUnreadNotifications, setShowNotifications }) => {
 
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
@@ -156,6 +156,7 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
 
                     {/* pass the unreadchatcount to th enavbutton to show it  */}
                     <NavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} setShowChat={setShowChat}/>
+                    <NavButton icon={<IoMdNotifications size={25}/>} grey={'var(--twikvibe-grey-color)'} totalUnreadNotifications={totalUnreadNotifications} setShowNotifications={setShowNotifications}/>
                     <NavButton icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
 
                 </NavigationContainer>

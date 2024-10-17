@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { IoArrowBackOutline } from "react-icons/io5"
 import { useNavigate } from "react-router-dom";
 import DarkMode from "../../utils/Darkmode";
+import { useEffect } from "react";
 
 const Container = styled.div`
     flex: 1;
@@ -82,10 +83,17 @@ const SettingsDescription = styled.div`
     font-weight: 600;
 `;
 
-const DisplaySettings = () => {
+const DisplaySettings = ({setShowHeader}) => {
 
     const navigate = useNavigate();
     
+        // remove side bar 
+        useEffect(()=>{
+            setShowHeader(true)
+        },[setShowHeader])
+    
+    
+
     const goBack=()=>{
         navigate(-1);
     }

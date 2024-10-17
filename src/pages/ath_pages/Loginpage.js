@@ -195,13 +195,13 @@ function isValidEmail(email) {
 
 
 
-const Loginpage = () => {
+const Loginpage = ({setShowHeader }) => {
 
     // login type
     const [isGoogleLogin, setIsGoogleLogin] = useState(false);
     const [isUserNameLogin, setIsUserNameLogin] = useState(false);
     const [isEmailLogin, setIsEmailLogin] = useState(false);
-
+    
 
     // login values
     const [loginData, setLoginData] = useState('');
@@ -214,13 +214,12 @@ const Loginpage = () => {
     // loading state
     const [loading, setLoading] = useState(false);
 
-
-
     const navigate = useNavigate();
 
-    // useEffect(()=>{
-    //     setShowHeader(false);
-    // },[setShowHeader])
+    // remove side bar 
+useEffect(()=>{
+    setShowHeader(false)
+},[setShowHeader])
 
     const onLoginDataChange = (data) => {
         const value = data.target.value;
@@ -305,9 +304,11 @@ const Loginpage = () => {
 
 
             if(emailActivated){
-                navigate('/');
+                // navigate('/');
+                window.location.href = '/';
             }else{
-                navigate(`/activate-email`);
+                // navigate(`/activate-email`);
+                window.location.href = '/activate-email';
             }
 
             setLoading(false)
@@ -319,9 +320,7 @@ const Loginpage = () => {
     }
 
     return (
-        <Container>
-
-        
+        <Container>    
             <InnerContainer>
                 <WelcomeText>Hey, welcome back.</WelcomeText>
 

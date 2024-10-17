@@ -23,14 +23,14 @@ const SettingsContainer = styled.div`
     flex-direction: column;
     gap: 15px;
     margin: auto;
-    
+    aling-items:center;    
     
     @media screen and (max-width: 600px){
         width: auto;
     }
 `;
 
-const HeaderContainer = styled.h1`
+const HeaderContainer = styled.h4`
     display: flex;
     align-items: center;
     color: var(--twikVibe-light-text-color);
@@ -118,7 +118,7 @@ const DangerZoneDeleteButton = styled.div`
     cursor: pointer;
 `;
 
-const Settingspage = () => {
+const Settingspage = ({setShowHeader}) => {
 
     const settings = [
         {
@@ -132,21 +132,21 @@ const Settingspage = () => {
         //     link: 'settings/monetization'
         // },
         {
-            icon: <MdOutlineRemoveRedEye style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            icon: <MdOutlineRemoveRedEye style={{color:'var(--twikVibe-light-text-color)'}} size={25}/>,
             title: "Display & Languages",
             link: "/settings/display"
         },
         {
-            icon: <IoIosCheckmarkCircle style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            icon: <IoIosCheckmarkCircle style={{color:'var(--twikVibe-light-text-color)'}} size={25}/>,
             title: "Verification Badge",
             link: "/settings/get-verification-badge"
         },
         {
-            icon: <FaShield style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            icon: <FaShield style={{color:'var(--twikVibe-light-text-color)'}} size={25}/>,
             title: "Security & Privacy",
         },
         {
-            icon: <MdOutlineHelp style={{color:'var(--twikVibe-light-text-color)'}} size={20}/>,
+            icon: <MdOutlineHelp style={{color:'var(--twikVibe-light-text-color)'}} size={25}/>,
             title: "Help Center",
         },
         
@@ -157,6 +157,11 @@ const Settingspage = () => {
     const [selectedSetting, setSelectedSetting] = useState('my-account');
 
     const navigate = useNavigate();
+
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(true)
+    },[setShowHeader])
 
     useEffect(()=>{
         const handleResize = ()=> setDeviceWidth(window.innerWidth)
@@ -190,7 +195,7 @@ const Settingspage = () => {
 
                 <SettingsItemsContainer>
                     {settings.map((setting, index)=>(
-                        <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" key={index} to={setting.link}>
+                        <Link style={{color:'var(--twikVibe-light-text-color)',display:'flex',alignItems:"center"}} className="transparent_click" key={index} to={setting.link}>
                             <SettingsItem >
                                 <SettingsIconContainer >{setting.icon}</SettingsIconContainer>
                                 <SettingsTextContainer>

@@ -1,6 +1,6 @@
 import styled, { keyframes } from "styled-components";
 import { IoArrowBackOutline } from "react-icons/io5"
-
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import RegularBadge from "../../assets/icons/regular_verification_badge.svg";
 import SilverBadge from "../../assets/icons/silver_verification_badge.svg";
@@ -287,7 +287,7 @@ const LoadingSpinnerElement=styled.div`
     animation:${rotate} 1s linear infinite;
 `;
 
-const VerificationBadge = () => {
+const VerificationBadge = ({setShowHeader}) => {
 
     // every verification price is calculated per month as a starting price
     const verificationBadges = [
@@ -401,6 +401,13 @@ const VerificationBadge = () => {
 
     const navigate = useNavigate();
     
+        // remove side bar 
+        useEffect(()=>{
+            setShowHeader(true)
+        },[setShowHeader])
+    
+    
+
     const goBack=()=>{
         navigate(-1);
     }

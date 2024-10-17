@@ -387,7 +387,7 @@ const Signuppage = ({ setShowHeader }) => {
 
             // navigate to home page
             // navigate('/activate-email')
-            window.pus
+            window.location.href = '/activate-email';
             setLoading(false)
         } catch (error) {
             // check for error
@@ -542,7 +542,7 @@ const Signuppage = ({ setShowHeader }) => {
                                 <Input disabled={loading} value={lastName} onChange={(e)=>setLastName(e.target.value)} placeholder="Last name"/>
                             </InputContainer>
 
-                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading &&'not-allowed'}} disabled={loading||userNameError||dataCheckLoading} onClick={checkEmailExists}>Continue</SignupButton>
+                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading?'not-allowed':'pointer'}} disabled={loading||userNameError||dataCheckLoading} onClick={checkEmailExists}>Continue</SignupButton>
                         </FormContainer>
                     </>
                     :!firstSection&&secondSection&&!thirdSection
@@ -565,7 +565,7 @@ const Signuppage = ({ setShowHeader }) => {
 
                             {passwordError&&<ErrorContainer>{passwordError}</ErrorContainer>}
 
-                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)', cursor: loading||dataCheckLoading &&'not-allowed'}} disabled={loading} onClick={checkPassword}>Continue</SignupButton>
+                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)', cursor: loading||dataCheckLoading ?'not-allowed':'pointer'}} disabled={loading} onClick={checkPassword}>Continue</SignupButton>
 
                             <BackButton onClick={()=>{
                                 setFirstSection(true);
@@ -590,7 +590,7 @@ const Signuppage = ({ setShowHeader }) => {
 
                             {userNameError&&<div style={{color:'red', fontSize: '13px', fontWeight:'500'}}>{userNameError}</div>}
 
-                            <SignupButton style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading &&'not-allowed'}} disabled={loading||userNameError||dataCheckLoading} type="submit" onClick={signUp}>{loading?<div><LoadingSpinnerElement style={{borderLeftColor:'var(--twikvibe-white-color)',borderTopColor:'var(--twikvibe-white-color)' }}/></div>: 'Sign Up'}</SignupButton>
+                            <SignupButton style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading ?'not-allowed':'pointer'}} disabled={loading||userNameError||dataCheckLoading} type="submit" onClick={signUp}>{loading?<div><LoadingSpinnerElement style={{borderLeftColor:'var(--twikvibe-white-color)',borderTopColor:'var(--twikvibe-white-color)' }}/></div>: 'Sign Up'}</SignupButton>
 
                             <BackButton onClick={()=>{
                                 setFirstSection(false);

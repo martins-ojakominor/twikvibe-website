@@ -2,8 +2,7 @@ import styled, { keyframes } from "styled-components";
 import { IoArrowBackOutline } from "react-icons/io5"
 import { SlOptionsVertical } from "react-icons/sl";
 import Comment from "../components/Comment"
-import {Link, useNavigate, useParams} from "react-router-dom"
-
+import {Link, useNavigate,useParams} from "react-router-dom"
 import { BsFillSendFill } from "react-icons/bs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
@@ -12,6 +11,8 @@ import { refreshAccessToken } from "../utils/RefreshAccessToken";
 import { AiOutlineDollar } from "react-icons/ai";
 import { AiOutlineHeart } from "react-icons/ai";
 import { AiFillHeart } from "react-icons/ai"; // filed icon 
+import TipUser from "../components/TipUser";
+import PayToSeePost from "../components/PayToSeePost";
 
 
 function detectAndConvertLinks(text) {
@@ -55,7 +56,7 @@ function detectAndConvertLinks(text) {
                 }
 
                 parts.push(
-                    <a key={index} href={href} target="_blank" rel="noopener noreferrer">
+                    <a style={{color:'var(--twikVibe-brand-color)'}} className="transparent_click" key={index} href={href} target="_blank" rel="noopener noreferrer">
                         {match}
                     </a>
                 );
@@ -275,6 +276,7 @@ const PostContentContainer = styled.div`
 const PostContent= styled.div`
     line-height:1.5em;
     font-size: 16px;
+    word-break: break-word;
 `;
 
 const PostImagesContainer = styled.div`
@@ -392,11 +394,10 @@ const CommentInputBox =styled.input`
     // height:60px;
     width: 100%;
     border-radius:5px;
-    border:solid, transparent;
+    border: none;
     font-size:14px;
     background: none;
     color: var(--twikVibe-light-text-color);
-    outline: none !important;
 `;
 
 const CommentInputContainer = styled.div`
@@ -436,11 +437,33 @@ const LoadingSpinnerElement=styled.div`
     margin: auto;
 `;
 
-const PostDetailPage = () => {
+const HasNotPaidContainer = styled.div`
+    background: var(--twikVibe--darker-transparent-black-color);
+    // background: rgba(43, 159, 255, 0.9);
+    height: 250px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9;
+    border-radius: 10px;
+`;
+
+const PayButton = styled.div`
+    background: var(--twikVibe-brand-color);
+    color: var(--twikvibe-white-color);
+    font-size: 15px;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 20px;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
+`;
+
+const PostDetailPage = ({setShowHeader}) => {
   // the checking of id will be done from the backend before sednign to the frontend
   // martins abeg no still vex 
-
-
     const { userName, postId } = useParams();
     // this will be sent to backend witouth the @
     const cleanUsername = userName.replace('@', '');
@@ -455,9 +478,18 @@ const PostDetailPage = () => {
     const [loading, setLoading] = useState(true)
     const [comments, setComments] = useState([])
 
+    const [hasPaid, setHasPaid] = useState(false);
+
     const [isLiked, setIsLiked] = useState(false);
     const [likesLength, setLikesLength] = useState(0);
     const [loadingComments, setLoadingComments] = useState(true)
+
+    const [showTipUser, setShowTipUser] = useState({
+        userName: null,
+        profilePicture: null
+    })
+
+    const [showPayToSeePost, setShowPayToSeePost] = useState({})
 
     const [commentContent, setCommentContent] = useState('');
     const [loadingSendComment, setLoadingSendComment] = useState(false)
@@ -467,6 +499,11 @@ const PostDetailPage = () => {
     const [startX, setStartX] = useState(0); // Initial X position when drag starts
     const [scrollLeft, setScrollLeft] = useState(0);
 
+
+        // remove side bar 
+        useEffect(()=>{
+            setShowHeader(true)
+        },[setShowHeader])    
 
     const togglePostReaction = async({postId})=>{
 
@@ -578,12 +615,7 @@ const PostDetailPage = () => {
         }
     }
     
-    const images = [
-        'https://i.pinimg.com/564x/e1/7d/af/e17daf952bf9ad839c2517ea33ed7229.jpg',
-        'https://i.pinimg.com/564x/de/72/9e/de729edd2474bb0a8b84e36f9bf009bc.jpg',
-        'https://i.pinimg.com/474x/ea/db/c1/eadbc162e31c7f0e0d68fd5a1dbc1c60.jpg',
-        'https://i.pinimg.com/474x/aa/90/b4/aa90b4a78d43c8c4e088f3bfac777ec3.jpg'
-    ]
+    
 
 
     useEffect(()=>{
@@ -600,9 +632,11 @@ const PostDetailPage = () => {
                 headers: {Authorization: accessToken}
             })
 
+            console.log('fetching profile');
+
 
             setUser(response.data.returnWithoutPassword)
-            setLoading(false);
+            
         } catch (error) {
             // check if accesstoken has expired and refresh
             if(error.status === 403){
@@ -615,7 +649,6 @@ const PostDetailPage = () => {
 
     
                     setUser(response.data.returnWithoutPassword)
-                    setLoading(false)
                 }
             }else if(error.status === 404){
                 // navigate to not found if no user exists with this username
@@ -623,7 +656,6 @@ const PostDetailPage = () => {
 
                 // set the post to not found if the user is not found
                 setPostNotFound(true);
-                setLoading(false);
             }else{
                 console.log(error)
             }
@@ -712,6 +744,7 @@ const PostDetailPage = () => {
                 headers: {Authorization: accessToken}
             });
 
+            
 
             // get the owner of this post
             await getUserProfile(response.data.post.userId)
@@ -728,6 +761,12 @@ const PostDetailPage = () => {
             
 
             setPost(response.data.post)
+
+            setHasPaid(response.data.hasPaid)
+
+            console.log(response.data.post)
+
+            setLoading(false);
 
             // fetch the comments
             getComments();
@@ -755,6 +794,10 @@ const PostDetailPage = () => {
                     }
 
                     setPost(response.data.post)
+
+                    setHasPaid(response.data.hasPaid)
+
+                    setLoading(false);
 
                     // fetch the comments
                     getComments();
@@ -859,8 +902,10 @@ const PostDetailPage = () => {
         }
     }
 
-    const goBack=()=>{
-        navigate(-1);
+    // function to go back to initial route or page 
+    const goBack=(e)=>{
+        e.preventDefault();
+        navigate(-1,{replace:true})
     }
 
     return (
@@ -926,33 +971,45 @@ const PostDetailPage = () => {
                         
                         <PostContent>{detectAndConvertLinks(post.content)}</PostContent>
 
-                        {post.files.length>0&&
-                            <PostImagesContainer
-                                ref={scrollContainerRef}
-                                onMouseDown={handleMouseDown}
-                                onMouseLeave={handleMouseLeave}
-                                onMouseUp={handleMouseUp}
-                                onMouseMove={handleMouseMove}
-                                isdragging={isDragging}
-                            >
+                        {/* check if the post is paid and the user has not paid yet */}
+                        {post.isPostPaid&&!hasPaid   ?   (
+                            <HasNotPaidContainer>
+                                <PayButton onClick={()=>{
+                                    setShowPayToSeePost(post)
+                                }}>Pay {Number(post.postPrice).toLocaleString("en-US", {style:"currency", currency:"USD"})} to view this content.</PayButton>
+                            </HasNotPaidContainer>
+                        )  :   (
+                            <>
+                                {post.files.length>0&&
+                                    <PostImagesContainer
+                                        ref={scrollContainerRef}
+                                        onMouseDown={handleMouseDown}
+                                        onMouseLeave={handleMouseLeave}
+                                        onMouseUp={handleMouseUp}
+                                        onMouseMove={handleMouseMove}
+                                        isdragging={isDragging}
+                                    >
 
-                                {/* list of images in post */}
-                                {post.files.map((file, index)=>(
-                                    <PostContentImgCon key={index}>
-                                        {/* check if the fil is an image or video */}
+                                        {/* list of images in post */}
+                                        {post.files.map((file, index)=>(
+                                            <PostContentImgCon key={index}>
+                                                {/* check if the fil is an image or video */}
 
-                                        {file && file.pinataUrl && file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png') ? (
-                                            <PostContentImg src={file.pinataUrl} alt={`post ${index}`}/>
-                                        )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
-                                            <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
-                                                <source src={file.pinataUrl} type={file.pinataUrl} />
-                                                Your browser does not support the video tag.
-                                            </video>
-                                        ) : null}
-                                        <PostContentImgOverlay/>
-                                    </PostContentImgCon>
-                                ))}
-                            </PostImagesContainer>}
+                                                {file && file.pinataUrl && (file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png')) ? (
+                                                    <PostContentImg src={file.pinataUrl} alt={`post ${index}`}/>
+                                                )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
+                                                    <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
+                                                        <source src={file.pinataUrl} type={file.pinataUrl} />
+                                                        Your browser does not support the video tag.
+                                                    </video>
+                                                ) : null}
+                                                <PostContentImgOverlay/>
+                                            </PostContentImgCon>
+                                        ))}
+                                    </PostImagesContainer>}
+                            </>
+                        )}
+                        
                     </PostContentContainer>
 
 
@@ -960,11 +1017,17 @@ const PostDetailPage = () => {
                             
                         {/* post likes */}
                         {isLiked
-                        ?<ReactionItem><AiFillHeart size={25} style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>togglePostReaction({postId: post._id})} /> {formatLikes(likesLength)}</ReactionItem>
-                        :<ReactionItem><AiOutlineHeart size={25}  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id})} /> {formatLikes(likesLength)}</ReactionItem>}
+                        ?<ReactionItem><AiFillHeart size={20} style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>togglePostReaction({postId: post._id})} /> {formatLikes(likesLength)}</ReactionItem>
+                        :<ReactionItem><AiOutlineHeart size={20}  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id})} /> {formatLikes(likesLength)}</ReactionItem>}
                         
                         {/* tip user button */}
-                        <AiOutlineDollar size={25}  style={{cursor: 'pointer'}}/>
+                        {user._id!==userId&&<AiOutlineDollar  onClick={()=>{
+                            setShowTipUser((prev)=>({
+                                ...prev,
+                                userName: user.userName,
+                                profilePicture: user.profilePicture
+                            }))
+                        }}  size={20}  style={{cursor: 'pointer'}}/>}
                     </PostReactionContainer>
                 </MainPostContainer>
 
@@ -975,30 +1038,51 @@ const PostDetailPage = () => {
 
                 {/*comment parent header section or container   */}
                 <PostCommentParentContainer>
-                    <CommentParentTxt>Comments ({comments.length})</CommentParentTxt>
+                    {post.everyoneCanComment &&<CommentParentTxt>Comments ({comments.length})</CommentParentTxt>}
                     
                     {/* comment Component  */}
-                    <Comment commentsData={comments}/>
+                    <Comment commentsData={comments} setComments={setComments} postId={postId}/>
 
 
                     {/* comment section container  */}
-                    <CommentInputParentContainer>
+                    {/* check if comments are turned off */}
+                    {post.everyoneCanComment    ?   (
+                        <CommentInputParentContainer>
                         <CommentInputContainer>
                             <CommentInputBox  value={commentContent} onChange={(e)=>setCommentContent(e.target.value)} placeholder="What do you have to say ?" />
 
                             {loadingSendComment
                             ?<LoadingSpinnerElement/>
-                            :<BsFillSendFill onClick={createComment} color="var(--twikVibe-light-text-color)" size={25} style={{cursor:"pointer"}}/>}
+                            :<BsFillSendFill onClick={createComment} color="var(--twikVibe-light-text-color)" size={20} style={{cursor:"pointer"}}/>}
 
                         </CommentInputContainer>
-                    </CommentInputParentContainer>
+                        </CommentInputParentContainer>
+
+                        // check if only paid veivwers can comment
+                        )   :post.onlyPaidViewersCanComment  && hasPaid   ?   (
+
+                            <CommentInputParentContainer>
+                                <CommentInputContainer>
+                                    <CommentInputBox  value={commentContent} onChange={(e)=>setCommentContent(e.target.value)} placeholder="What do you have to say ?" />
+
+                                    {loadingSendComment
+                                    ?<LoadingSpinnerElement/>
+                                    :<BsFillSendFill onClick={createComment} color="var(--twikVibe-light-text-color)" size={20} style={{cursor:"pointer"}}/>}
+
+                                </CommentInputContainer>
+                            </CommentInputParentContainer>
+                        )   :   (
+                            <div style={{color:'var(--twikvibe-grey-color)', fontSize:'14px', textAlign: 'center', fontWeight:'600'}}>Comments are turned off for this post.</div>
+                        )}
                     
                 </PostCommentParentContainer>
 
 
             </PostDetailContainer>}
 
-
+            {/* tip user modal */}
+            {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
+            {showPayToSeePost._id&&<PayToSeePost postOwnerUsername={userName} post={showPayToSeePost} setShowPayToSeePost={setShowPayToSeePost} />}
 
         </Container>
     )

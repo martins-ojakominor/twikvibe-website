@@ -357,7 +357,7 @@ const LoadingSpinnerElement=styled.div`
 
 
 
-const Createpostpage = () => {
+const Createpostpage = ({setShowHeader}) => {
 
     const [loading, setLoading] = useState(false);
     const [isPostPaidCheck, setIsPostPaidCheck] = useState(false);
@@ -373,7 +373,7 @@ const Createpostpage = () => {
 
 
     const [postContent, setPostContent] = useState('');
-    const [paymentAmountInput, setPaymentAmountInput] = useState(0);
+    const [paymentAmountInput, setPaymentAmountInput] = useState('');
     const [files, setFiles] = useState([]);
     const [filesPreview, setFilesPreview] = useState([]);
     const paidAmountRef = useRef(null)
@@ -386,6 +386,10 @@ const Createpostpage = () => {
     const navigate = useNavigate()
     const textareaRef = useRef(null);
 
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(true)
+    },[setShowHeader])
 
     const goBack=()=>{
         navigate(-1);
@@ -512,7 +516,8 @@ const Createpostpage = () => {
 
             setLoading(false)
 
-            navigate('/')
+            // navigate('/')
+            window.location.href = '/';
     
             console.log('Post created:', response.data); // Handle success response
         } catch (error) {
@@ -531,7 +536,8 @@ const Createpostpage = () => {
                         }
                     );
                     setLoading(false)
-                    navigate('/')
+                    // navigate('/')
+                    window.location.href = '/';
             
                     console.log('Post created:', response.data); 
                 }

@@ -224,7 +224,7 @@ function isUsernameValid(username) {
     return regex.test(username);
 }
 
-const ResetPassword = () => {
+const ResetPassword = ({setShowHeader}) => {
 
     const inputLength = 6;
     
@@ -252,9 +252,13 @@ const ResetPassword = () => {
     const [resendOTPLoading, setResendOTPLoading] = useState(false)
 
     
-
-
+    
     const navigate = useNavigate();
+
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(false)
+    },[setShowHeader])
 
     const onResetPasswordDataChange = (data) => {
         const value = data.target.value;

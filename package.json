@@ -11,7 +11,6 @@
     "js-file-download": "^0.4.12",
     "jwt-decode": "^4.0.0",
     "react": "^18.3.1",
-    "react-activation": "^0.12.4",
     "react-copy-to-clipboard": "^5.1.0",
     "react-dom": "^18.3.1",
     "react-helmet": "^6.1.0",

@@ -236,7 +236,7 @@ function isUsernameValid(username) {
     return regex.test(username);
 }
 
-const AccountSettings = () => {
+const AccountSettings = ({setShowHeader}) => {
 
 
     // const [user, setUser] = useState({});
@@ -276,6 +276,11 @@ const AccountSettings = () => {
 
     const navigate = useNavigate();
     
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(true)
+    },[setShowHeader])
+
     const goBack=()=>{
         navigate(-1);
     }
