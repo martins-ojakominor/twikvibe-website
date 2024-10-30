@@ -52,7 +52,7 @@ const CodeInput = styled.input`
         -moz-appearance: textfield; /* Firefox */
     }
     
-    border-radius: 5px;
+    border-radius: 10px;
     outline: none;
     border: solid 2px var(--twikVibe-dark-grey-bg);
     background: var(--twikVibe-dark-grey-bg);
@@ -83,6 +83,10 @@ const ResendButton = styled.div`
     padding: 10px;
     border-radius: 20px;
     cursor: pointer;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 
 
@@ -114,12 +118,10 @@ const LoadingSpinnerElement=styled.div`
 `;
 
 const ErrorContainer = styled.div`
-    // color:var(--twikvibe-white-color);
     color: var(--twikVibe-red-danger-zone-bg-color);
-    padding: 10px;
     border-radius: 5px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -131,7 +133,8 @@ const ActivateEmailpage = ({setShowHeader}) => {
     const inputLength = 6;
     const [otpInput, setOTPInput] = useState(new Array(inputLength).fill(''));
     const [email, setEmail] = useState('')
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(true);
+    const [regeneratingOtp, setRegeneratingOtp] = useState(false);
     const [verifyingCode, setVerifyingCode] = useState(false)
     const [message, setMessage] = useState('')
     const [error, setError] = useState('')
@@ -304,7 +307,7 @@ const ActivateEmailpage = ({setShowHeader}) => {
 
 
     const regenerateNewOTP = async () => {
-        setLoading(true);
+        setRegeneratingOtp(true);
         setError('');
         // Call your API to resend the OTP here...
         try {
@@ -315,11 +318,11 @@ const ActivateEmailpage = ({setShowHeader}) => {
             if (response.status === 200) {
                 setMessage(`An OTP has been sent to ${email}`);
                 startTimer();
-                setLoading(false);
+                setRegeneratingOtp(false);
             }
         } catch (error) {
             setError(error.response.data.error)
-            setLoading(false);
+            setRegeneratingOtp(false);
         }
     };
 
@@ -390,7 +393,10 @@ const ActivateEmailpage = ({setShowHeader}) => {
 
                 <ResendContainer>
                 {canResend ? (
-                            <ResendButton  onClick={regenerateNewOTP}>Resend Code?</ResendButton>
+                            // check if the opt is regenerating
+                            regeneratingOtp
+                                ?<ResendButton>Regenerating...</ResendButton>
+                                :<ResendButton  onClick={regenerateNewOTP}>Resend Code?</ResendButton>
                         ) : (
                             <ResendButton style={{cursor: 'not-allowed'}}>{formatTime(timeLeft)} left</ResendButton>
                         )}

@@ -6,8 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { API_ROUTE } from "../utils/Api";
 import { IoImages } from "react-icons/io5";
-import gifIcon from "../assets/icons/gif_icon.png"
-import { BsFiletypeGif } from "react-icons/bs";
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
 import ToggleSwitch from "../components/ToggleSwitch";
 import { IoClose } from "react-icons/io5";
@@ -44,12 +42,16 @@ const PostButton = styled.div`
     background: var(--twikVibe-brand-color);
     color: var(--twikvibe-white-color);
     padding: 15px;
-    border-radius: 10px;
+    border-radius: 50px;
     text-align: center;
     cursor: pointer;
     font-size: 15px;
     font-weight: 600;
     margin-bottom: 80px;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 const TextAreaContainer = styled.div`
     display: flex;
@@ -137,44 +139,6 @@ const ImageOverlay = styled.div`
 
 `;
 
-const DisappearingPostContainer = styled.div`
-    color: var(--twikVibe-light-text-color);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-`;
-const DisappearingPostListContainer = styled.div`
-    position: absolute;
-    padding: 5px;
-    border-radius: 10px;
-    box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
-    // border: solid .2px var(--twikvibe-grey-color);
-    background: var(--twikVibe-dark-grey-bg);
-    width: 180px;
-    top: 50px;
-    right: 0px;
-    z-index: 12;
-`;
-const DisappearingPostItem = styled.div`
-    padding: 15px;
-    border-radius: 10px;
-    color: var(--twikVibe-light-text-color);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 15px;
-
-    &:hover{
-        background: var(--twikVibe--darker-transparent-black-color);
-    }
-`;
-const DisappearingPostButton = styled.div`
-    background-color: var(--twikVibe-dark-grey-bg);
-    color: var(--twikVibe-light-text-color);
-    font-size: 15px;
-`;
 const FreeOrPaidContainer = styled.div`
     background: var(--twikVibe-dark-grey-bg);
     color: var(--twikVibe-light-text-color);
@@ -379,7 +343,6 @@ const Createpostpage = ({setShowHeader}) => {
     const paidAmountRef = useRef(null)
 
     const accessToken = localStorage.getItem('accessToken')
-    const userName = localStorage.getItem('userName')
     
 
 
@@ -615,7 +578,7 @@ const Createpostpage = ({setShowHeader}) => {
                 </Header>
 
                 <TextAreaContainer>
-                    <TextArea rows={6} ref={textareaRef} onChange={(e)=>handlePostContentChange(e)} value={postContent} placeholder={`What do you have for your fans?`}/>
+                    <TextArea disabled={loading} rows={6} ref={textareaRef} onChange={(e)=>handlePostContentChange(e)} value={postContent} placeholder={`What do you have for your fans?`}/>
                 </TextAreaContainer>
 
                 <ImageAndVideoIconsAndTextContainer>
@@ -624,13 +587,13 @@ const Createpostpage = ({setShowHeader}) => {
                         <ImageAndVideoIcon>
                             Attachment
                             <IoImages color="#00e750" size={25} />
-                            <ImageAndVideoFileSlect type="file" accept=".mp4, .jpg, .jpeg, .png, .gif" multiple onChange={handleFileChange}/>
+                            <ImageAndVideoFileSlect disabled={loading} type="file" accept=".mp4, .jpg, .jpeg, .png" multiple onChange={handleFileChange}/>
                         </ImageAndVideoIcon>
 
-                        <ImageAndVideoIcon style={{padding:'9px',}}>
+                        {/* <ImageAndVideoIcon style={{padding:'9px',}}>
                             <div style={{background: 'var(--twikVibe-brand-color)', color: 'var(--twikvibe-white-color)', fontSize: '15px', borderRadius: '10px', padding:'5px', fontWeight: '600',}}>GIF</div>
                             <ImageAndVideoFileSlect type="file" accept=".gif" multiple onChange={handleFileChange}/>
-                        </ImageAndVideoIcon>
+                        </ImageAndVideoIcon> */}
 
                         
                     </ImageAndVideoIconsContainer>
@@ -732,13 +695,17 @@ const Createpostpage = ({setShowHeader}) => {
                     <PaidSmallText>{whoCanComment} on Twikvibe can comment on this post</PaidSmallText>
 
                 </HideCommentContainer>    
+                
 
 
 
+                {/* check if the post is being created */}
                 {loading
                     ?<PostButton style={{cursor: 'not-allowed'}}><LoadingSpinnerElement/></PostButton>
-                    :!postContent&&!files
-                    ?<PostButton>Post</PostButton>
+
+                    // check f there's data in the available fields
+                    :!postContent&&!files.length
+                    ?<PostButton style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Post</PostButton>
                     :<PostButton onClick={createPost}>Post</PostButton>}
             </PostContainer>
         </Container>

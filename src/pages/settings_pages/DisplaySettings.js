@@ -83,7 +83,7 @@ const SettingsDescription = styled.div`
     font-weight: 600;
 `;
 
-const DisplaySettings = ({setShowHeader}) => {
+const DisplaySettings = ({setShowHeader, deviceWidth}) => {
 
     const navigate = useNavigate();
     
@@ -102,7 +102,7 @@ const DisplaySettings = ({setShowHeader}) => {
         <Container>
             <InnerContainer>
                 <HeaderContainer>
-                    <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                    {deviceWidth>600&&<IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />}
                     Display and Language
                 </HeaderContainer>
 

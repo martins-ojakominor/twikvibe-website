@@ -1,11 +1,9 @@
 
 import styled from "styled-components";
 import { IoPerson } from "react-icons/io5";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaArrowLeftLong } from "react-icons/fa6";
 import { IoArrowBackOutline } from "react-icons/io5"
-import { FaMoneyBillAlt } from "react-icons/fa";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { IoIosCheckmarkCircle } from "react-icons/io";
 import { FaShield } from "react-icons/fa6";
@@ -48,9 +46,9 @@ const HeaderContainer = styled.h4`
     
 `;
 const SettingsItemsContainer = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    // display: flex;
+    // flex-direction: column;
+    // gap: 10px;
 `;
 const SettingsItem = styled.div`
     border-radius: 10px;
@@ -60,9 +58,16 @@ const SettingsItem = styled.div`
     gap: 10px;
     cursor: pointer;
     align-items: center;
+    width: 100%;
 
     &:hover{
         background: var(--twikVibe--darker-transparent-black-color);
+    }
+
+    @media screen and (max-width: 600px){
+        &:hover{
+            background: none;
+        }
     }
 `;
 const SettingsIconContainer = styled.div`
@@ -76,10 +81,7 @@ const SettingsTitle = styled.div`
     color: var(--twikVibe-light-text-color);
     font-size: 15px;
 `;
-const SettingsDescription = styled.div`
-    color: var(--twikVibe-light-text-color);
-    font-size: 13px;
-`;
+
 const DangerZoneContainer = styled.div``;
 const DangerZoneItem = styled.div`
     background: var(--twikVibe-red-danger-zone-bg-color);
@@ -106,10 +108,7 @@ const DangerZoneTitle = styled.h1`
     color: var(--twikvibe-white-color);
     font-size: 15px;
 `;
-const DangerZoneDescription = styled.div`
-    color: var(--twikVibe-light-text-color);
-    font-size: 13px;
-`;
+
 const DangerZoneDeleteButton = styled.div`
     color: var(--twikvibe-white-color);
     background: var(--twikVibe-red-danger-zone-btn-color);
@@ -118,7 +117,7 @@ const DangerZoneDeleteButton = styled.div`
     cursor: pointer;
 `;
 
-const Settingspage = ({setShowHeader}) => {
+const Settingspage = ({setShowHeader, deviceWidth}) => {
 
     const settings = [
         {
@@ -152,9 +151,6 @@ const Settingspage = ({setShowHeader}) => {
         
     ];
 
-    const [deviceWidth, setDeviceWidth] = useState(window.innerWidth)
-    const [settingIsSelected, setSettingIsSelected] = useState(true);
-    const [selectedSetting, setSelectedSetting] = useState('my-account');
 
     const navigate = useNavigate();
 
@@ -163,15 +159,7 @@ const Settingspage = ({setShowHeader}) => {
         setShowHeader(true)
     },[setShowHeader])
 
-    useEffect(()=>{
-        const handleResize = ()=> setDeviceWidth(window.innerWidth)
-
-        window.addEventListener('resize', handleResize);
-
-        return ()=>{
-            window.removeEventListener('resize', handleResize)
-        }
-    },[])
+    
 
 
     const goBack=()=>{
@@ -188,7 +176,7 @@ const Settingspage = ({setShowHeader}) => {
                 
                 <HeaderContainer>
                     {/* <IconButton onClick={goBack} icon={<FaArrowLeftLong />}/> */}
-                    <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                    {deviceWidth>600&&<IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />}
                     Settings
                 </HeaderContainer>
                 {/* {deviceWidth} */}

@@ -83,12 +83,23 @@ function App() {
     // stored the scroll position
     const [storedHomepageScrollPosition, setStoredHomepageScrollPosition] = useState(null)
 
+    const [deviceWidth, setDeviceWidth] = useState(window.innerWidth)
 
-    // the back button pressed state will allow the homepage feed to know if the user is comming back from another page
-    const [backButtonPressed, setBackButtonPressed] = useState(false);
+
 
     // the useeffect tells us when the back button was pressed and stores it in the state
 
+
+    // screen size provider
+    useEffect(()=>{
+        const handleResize = ()=> setDeviceWidth(window.innerWidth)
+
+        window.addEventListener('resize', handleResize);
+
+        return ()=>{
+            window.removeEventListener('resize', handleResize)
+        }
+    },[])
     
 
     const fetchUnreaderNotificationCount = useCallback(async()=>{
@@ -117,17 +128,7 @@ function App() {
             console.error('Error fetching unread count', error);
         }
     }, [userId]);
-    useEffect(() => {
-        const handlePopState = () => {
-            console.log('Back button pressed!');
-            setBackButtonPressed(true)
-        };
-        window.addEventListener('popstate', handlePopState);
-    
-        return () => {
-          window.removeEventListener('popstate', handlePopState);
-        };
-    }, []);
+   
 
     // Listen for real-time updates via socket
     useEffect(() => {
@@ -177,19 +178,19 @@ function App() {
                 <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
-                    <Route path='/' element={<Homepage storedHomepageScrollPosition={storedHomepageScrollPosition} setStoredHomepageScrollPosition={setStoredHomepageScrollPosition} setHomepageStoredPopularUsers={setHomepageStoredPopularUsers} storedHomepagePopularUsers={storedHomepagePopularUsers} storedHomepagePosts={storedHomepagePosts} setStoredHomepagePosts={setStoredHomepagePosts} setShowHeader={setShowHeader} />}/>
-                    <Route path='/:userName/post/:postId' element={<PostDetailPage setShowHeader={setShowHeader}/>}/>
-                    <Route path='/:userName' element={<ProfilePage setShowHeader={setShowHeader}/>}/>
-                    <Route path='/create' element={<CreatePostPage setShowHeader={setShowHeader}/>}/>
-                    <Route path='/search' element={<Searchpage setShowHeader={setShowHeader}/>}/>
-                    <Route path='/search/:searchType' element={<Searchpage setShowHeader={setShowHeader}/>}/>
-                    {/* <Route path='/notifications' element={<Notificationspage setShowHeader={setShowHeader}/>}/> */}
-                    <Route path='/settings' element={<Settingspage setShowHeader={setShowHeader}/>}/>
-                    <Route path='/settings/my-account' element={<AccountSettings setShowHeader={setShowHeader}/>}/>
-                    <Route path='/settings/display' element={<DisplaySettings setShowHeader={setShowHeader}/>}/>
-                    <Route path='/settings/get-verification-badge' element={<VerificationBadge setShowHeader={setShowHeader}/>}/>
-                    <Route path='/wallet' element={<WalletPage setShowHeader={setShowHeader}/>}/>
-                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin setShowHeader={setShowHeader}/>}/>
+                    <Route path='/' element={<Homepage storedHomepageScrollPosition={storedHomepageScrollPosition} setStoredHomepageScrollPosition={setStoredHomepageScrollPosition} setHomepageStoredPopularUsers={setHomepageStoredPopularUsers} storedHomepagePopularUsers={storedHomepagePopularUsers} storedHomepagePosts={storedHomepagePosts} setStoredHomepagePosts={setStoredHomepagePosts} setShowHeader={setShowHeader}  setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/:userName/post/:postId' element={<PostDetailPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/:userName' element={<ProfilePage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/create' element={<CreatePostPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/search' element={<Searchpage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/search/:searchType' element={<Searchpage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    {/* <Route path='/notifications' element={<Notificationspage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/> */}
+                    <Route path='/settings' element={<Settingspage deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/settings/my-account' element={<AccountSettings deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/settings/display' element={<DisplaySettings deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/settings/get-verification-badge' element={<VerificationBadge deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/wallet' element={<WalletPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
                     
                     {/* <Route path='/inbox' element={<Inboxpage setShowHeader={setShowHeader}/>}/> */}
                 {/* </Route> */}
@@ -205,7 +206,7 @@ function App() {
                 <Route path='*' element={<Notfoundpage/>}/>
                 
             </Routes>
-            {showHeader&&<MobileNav unreadChatCount={unreadChatCount} setShowChat={setShowChat}/>}
+            {showHeader&&<MobileNav setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} setShowChat={setShowChat} />}
 
             {showChat&&<ChatInbox showChat={showChat} setShowChat={setShowChat}/>}
 

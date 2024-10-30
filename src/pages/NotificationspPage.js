@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import  io  from "socket.io-client";
 import axios from "axios";
 import { API_ROUTE } from '../utils/Api';
@@ -62,7 +62,7 @@ const Notificationspage = ({setTotalUnreadNotifications, setShowNotifications })
      const accessToken = localStorage.getItem('accessToken')
 
 
-     const fetchNotifications = async()=>{
+     const fetchNotifications = useCallback(async()=>{
           try {
               const response = await axios.get(`${API_ROUTE}getNotifications`,{
                   headers: {Authorization: accessToken}
@@ -75,7 +75,7 @@ const Notificationspage = ({setTotalUnreadNotifications, setShowNotifications })
           } catch (error) {
               
           }
-     }
+     },[accessToken])
   
   
      // Listen for real-time updates via socket
@@ -90,10 +90,9 @@ const Notificationspage = ({setTotalUnreadNotifications, setShowNotifications })
           // Cleanup the socket listener on component unmount
           socket.off('chatListUpdate');
      };
-     }, [ socket, fetchNotifications]);
+     }, [fetchNotifications]);
 
      const viewNotification = async(notificationId)=>{
-          setShowNotifications(prev=>!prev);
           try {
                await axios.post(`${API_ROUTE}viewNotification`,{
                     notificationId: notificationId
@@ -106,13 +105,11 @@ const Notificationspage = ({setTotalUnreadNotifications, setShowNotifications })
    
            } catch (error) {
                if(error.status === 403){
-                    await axios.post(`${API_ROUTE}viewNotification`,{
-                         notificationId: notificationId
-                    },{
-                        headers: {Authorization: accessToken}
-                    })
+                    const {accessToken} = await refreshAccessToken();
 
-                    setTotalUnreadNotifications(prev=>prev-1)
+                    if(accessToken){
+                         viewNotification(notificationId);
+                    }
                }else{
                     console.log(error)
                }

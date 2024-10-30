@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import styled, { keyframes } from "styled-components"
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
@@ -46,7 +46,7 @@ const InputContainer = styled.label`
     display: flex;
     padding: 8px;
     background-color: var(--twikVibe-dark-grey-bg);
-    border-radius: 5px;
+    border-radius: 10px;
     border: 2px solid var(--twikVibe-dark-grey-bg);
     align-items: center;
     gap: 5px;
@@ -64,19 +64,19 @@ const Input = styled.input`
     border: none;
     padding: 5px;
     color: var(--twikVibe-light-text-color);
-    font-weight: 600;
+    font-weight: 500;
 `;
 
 const ActionButton = styled.button`
     color: var(--twikvibe-white-color);
     background: var(--twikVibe-brand-color);
     font-size: 13px;
-    border-radius: 5px;
+    border-radius: 50px;
     padding: 15px;
     cursor: pointer;
     text-align: center;
     width: 100%;
-    font-weight: 600;
+    font-weight: 500;
     border: none;
     display: flex;
     align-items: center;
@@ -160,16 +160,6 @@ const ForgotPassword = styled.div`
 
 `;
 
-const TransactionPinText = styled.div`
-    color: var(--twikVibe-light-text-color);
-    font-size: 14px;
-    font-weight: 600;
-    width: 250px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-
-`;
 export const ResetTransactionPin = () => {
 
     const inputLength = 4;
@@ -303,7 +293,7 @@ export const ResetTransactionPin = () => {
             return;
         }
         try {
-            const response = await axios.post(`${API_ROUTE}confirmPassword`,{
+            await axios.post(`${API_ROUTE}confirmPassword`,{
                 password
             },{
                 headers: {Authorization: accessToken}
@@ -316,7 +306,7 @@ export const ResetTransactionPin = () => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}confirmPassword`,{
+                    await axios.post(`${API_ROUTE}confirmPassword`,{
                         password
                     },{
                         headers: {Authorization: accessToken}
@@ -396,9 +386,9 @@ export const ResetTransactionPin = () => {
                 ?<>
                     {loading
                     ?<ActionButton disabled={loading} ><LoadingSpinnerElement/></ActionButton>
-                    :<ActionButton disabled={loading} type='submit' onClick={confirmPassword}>Confirm password</ActionButton>}
+                    :<ActionButton disabled={loading} type='submit' onClick={confirmPassword}>Continue</ActionButton>}
                 </>
-                :<ActionButton disabled={loading || !password}  style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Confirm password</ActionButton>}
+                :<ActionButton disabled={loading || !password}  style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Continue</ActionButton>}
             </MiddleSection>}
 
             

@@ -5,7 +5,7 @@ import RegularBadge from "../assets/icons/regular_verification_badge.svg";
 import SilverBadge from "../assets/icons/silver_verification_badge.svg";
 import OrganisationBadge from "../assets/icons/business_verification_badge.svg";
 import PrideBadge from "../assets/icons/pride_verification_tag.svg";
-import {useCallback, useState} from "react"
+import {useState} from "react"
 import axios from "axios";
 import { API_ROUTE } from "../utils/Api";
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
@@ -34,11 +34,10 @@ const UserImageAndTextCon = styled.div`
     gap: 10px;
 `;
 const UserImageCon = styled.div`
-    width: 35px;
-    height: 35px;
+    width: 40px;
+    height: 40px;
     border-radius:100%;
     background: var(--twikvibe-grey-color);
-    border: solid 2px var(--twikVibe-light-theme-bg-color)
 `;
 const UserImage = styled.img`
     border-radius:100%;
@@ -46,16 +45,7 @@ const UserImage = styled.img`
     height:100%;
     object-fit: cover;
 `;
-const UserVerificationBadgeCon = styled.div`
-    width: 15px;
-    height: 15px;
-    border-radius: 50px;
-`;
-const UserVerificationBadge = styled.img`
-    width:100%;
-    height:100%;
-    object-fit: cover;
-`;
+
 const UserTextCon = styled.div`
     display:flex;
     flex-direction:column;
@@ -69,10 +59,7 @@ const UserName = styled.div`
     gap:5px;
     align-items; center;
 `;
-const UserFullname = styled.div`
-    color:var(--twikvibe-grey-color);
-    font-size: 14px;
-`;
+
 const UserAbout = styled.div`
     color:var(--twikvibe-grey-color);
     font-size: 14px;
@@ -100,7 +87,7 @@ const Check = styled.div`
 const FollowButton = styled.div`
     color: var(--twikVibe-dark-text-color);
     padding: 10px ;
-    border-radius: 10px;
+    border-radius: 50px;
     background-color: var(--twikVibe-light-theme-bg-color);
     cursor: pointer;
     font-size: 14px;
@@ -109,7 +96,6 @@ const FollowButton = styled.div`
 
 const Users = ({users, setUsers}) => {
     const [buttonScales, setButtonScales] = useState([]); // Array to hold the scale for each button
-    const [clickedIndex, setClickedIndex] = useState(null);
 
     const userId = localStorage.getItem('userId')
     const accessToken = localStorage.getItem('accessToken')
@@ -153,7 +139,7 @@ const Users = ({users, setUsers}) => {
 
         try {
 
-            const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
+            await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
                 {},
                 {
                     headers: {Authorization: accessToken}
@@ -167,7 +153,7 @@ const Users = ({users, setUsers}) => {
                 
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
+                    await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
                         {},
                         {
                             headers: {Authorization: accessToken}
@@ -232,7 +218,6 @@ const Users = ({users, setUsers}) => {
 
                         {/* show subscribe button if id is not mine */}
                         {userId!==user._id&&<FollowButton onClick={(e)=>{
-                            setClickedIndex(index);
 
                             toggleSubscribeToUser({e: e, userIamSubscribingToId: user._id, index: index});
 

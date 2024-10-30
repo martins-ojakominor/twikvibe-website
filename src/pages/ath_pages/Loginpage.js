@@ -11,7 +11,7 @@ import { TiWarningOutline } from "react-icons/ti";
 
 
 const Container = styled.div`
-    // background-image: ${({ theme }) => (theme === 'dark' ? `url(${blackBackgroundImage})` : `url(${blackBackgroundImage})`)};
+    background-image: ${({ theme }) => (theme === 'dark' ? `url(${blackBackgroundImage})` : `url(${whiteBackgroundImage})`)};
     background-size: cover; 
     background-position: center; 
     width: 100vw;
@@ -47,8 +47,8 @@ const InnerContainer = styled.div`
 
     }
 `;
-const LogoContainer = styled.div``;
-const Logo = styled.img``;
+// const LogoContainer = styled.div``;
+// const Logo = styled.img``;
 const WelcomeText = styled.h1`
     font-weight: 600;
     font-size: 18px;
@@ -64,7 +64,7 @@ const InputContainer = styled.label`
     display: flex;
     padding: 8px;
     background-color: var(--twikVibe-dark-grey-bg);
-    border-radius: 5px;
+    border-radius: 10px;
     border: 2px solid var(--twikVibe-dark-grey-bg);
     align-items: center;
     gap: 5px;
@@ -82,7 +82,7 @@ const Input = styled.input`
     border: none;
     padding: 5px;
     color: var(--twikVibe-light-text-color);
-    font-weight: 600;
+    font-weight: 500;
 `;
 const ForgotPassword = styled.div`
     background: var( --twikVibe-dark-theme-bg-color);
@@ -90,7 +90,7 @@ const ForgotPassword = styled.div`
     border-radius: 15px;
     color: var(--twikvibe-grey-color);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
 
 `;
@@ -99,11 +99,16 @@ const LoginButton = styled.button`
     padding: 15px;
     background: var(--twikVibe-brand-color);
     border: none;
-    border-radius: 5px;
+    border-radius: 50px;
     cursor: pointer;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--twikvibe-white-color);
+
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 const SignupText = styled.div`
     font-size: 13px;
@@ -119,7 +124,7 @@ const CustomGoogleSignIn = styled.div`
     background: var( --twikVibe-light-theme-bg-color);
     text-align: center;
     padding: 15px;
-    border-radius: 5px;
+    border-radius: 50px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -201,6 +206,8 @@ const Loginpage = ({setShowHeader }) => {
     const [isGoogleLogin, setIsGoogleLogin] = useState(false);
     const [isUserNameLogin, setIsUserNameLogin] = useState(false);
     const [isEmailLogin, setIsEmailLogin] = useState(false);
+
+    const selectedTheme = localStorage.getItem('selectedTheme')
     
 
     // login values
@@ -304,11 +311,10 @@ useEffect(()=>{
 
 
             if(emailActivated){
-                // navigate('/');
-                window.location.href = '/';
+                navigate('/');
+                // window.location.href = '/';
             }else{
-                // navigate(`/activate-email`);
-                window.location.href = '/activate-email';
+                navigate(`/activate-email`);
             }
 
             setLoading(false)
@@ -320,7 +326,7 @@ useEffect(()=>{
     }
 
     return (
-        <Container>    
+        <Container theme={selectedTheme}>    
             <InnerContainer>
                 <WelcomeText>Hey, welcome back.</WelcomeText>
 
@@ -338,7 +344,12 @@ useEffect(()=>{
 
                     {loading
                     ?<LoginButton style={{cursor:'not-allowed'}} disabled={loading}><LoadingSpinnerElement/></LoginButton>
-                    :<LoginButton disabled={loading} type="submit" onClick={login}>Login</LoginButton>}
+                    :<>
+                        {/* show a grey button if the conditions arent met */}
+                        {loginData&&password
+                        ?<LoginButton disabled={loading} type="submit" onClick={login}>Login</LoginButton>
+                        :<LoginButton type="button"  onClick={(e)=>e.stopPropagation()} style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Login</LoginButton>}
+                    </>}
                 </FormContainer>
 
                 <OrSection>

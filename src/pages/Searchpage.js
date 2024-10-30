@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import { API_ROUTE } from '../utils/Api';
 import { refreshAccessToken } from '../utils/RefreshAccessToken';
@@ -61,7 +61,7 @@ const SearchOptionsContainer = styled.div`
 const SearchOption = styled.div`
     display: inline-block;
     padding: 10px 20px;
-    border-radius: 10px;
+    border-radius: 50px;
     background-color: var(--twikVibe-dark-grey-bg);
     flex-shrink: 0;
     cursor: pointer;
@@ -72,7 +72,6 @@ const SearchChoiceContainer = styled.div``;
 
 const PostsContainer = styled.div`
 
-    padding: 10px;
     
 
 `;
@@ -117,12 +116,14 @@ const Searchpage = ({setShowHeader}) => {
     const [peopleScale, setPeopleScale] = useState(1);
     const [mediaScale, setMediaScale] = useState(1);
 
-    const navigate = useNavigate();
-    const location = useLocation()
-    const { searchType } = useParams();
+    // const userId = localStorage.getItem('userId')
 
-    const searchQuery = new URLSearchParams(location.search);
-    const searchedQuery = searchQuery.get('query');
+    const navigate = useNavigate();
+    // const location = useLocation()
+    // const { searchType } = useParams();
+
+    // const searchQuery = new URLSearchParams(location.search);
+    // const searchedQuery = searchQuery.get('query');
 
         // remove side bar 
         useEffect(()=>{
@@ -154,6 +155,8 @@ const Searchpage = ({setShowHeader}) => {
         }
     },[accessToken])
 
+
+
     const searchAll = async(e)=>{
         e.preventDefault();
         setLoading(true)
@@ -173,22 +176,43 @@ const Searchpage = ({setShowHeader}) => {
             
 
             // getting the data of the users in the posts
-            const userData = await Promise.all(
-                response.data.posts.map(async (post) => {
-                    const userProfile = await getUserProfile({ userId: post.userId });
-                    return {
-                        ...post,
-                        userName: userProfile.userName,
-                        fullName: userProfile.fullName, // Attach the fetched full name to the chat
-                        profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
-                        subscribers: userProfile.subscribers,
-                        hasVerificationBadge: userProfile.hasVerificationBadge,
-                        verificationBadgeType: userProfile.verificationBadgeType,
-                    };
-                })
-            );
+            // const userData = await Promise.all(
+            //     response.data.posts.map(async (post) => {
+            //         const userProfile = await getUserProfile({ userId: post.userId });
+            //         return {
+            //             ...post,
+            //             userName: userProfile.userName,
+            //             fullName: userProfile.fullName, // Attach the fetched full name to the chat
+            //             profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
+            //             subscribers: userProfile.subscribers,
+            //             hasVerificationBadge: userProfile.hasVerificationBadge,
+            //             verificationBadgeType: userProfile.verificationBadgeType,
+            //         };
+            //     })
+            // );
 
-            setPosts(userData)
+
+            if (response.data.posts.length) {
+                const userData = await Promise.all(
+                    response.data.posts.map(async (post) => {
+                        const userProfile = await getUserProfile({ userId: post.userId });
+                        return {
+                            ...post,
+                            userName: userProfile.userName,
+                            fullName: userProfile.fullName, // Attach the fetched full name to the chat
+                            profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
+                            subscribers: userProfile.subscribers,
+                            hasVerificationBadge: userProfile.hasVerificationBadge,
+                            verificationBadgeType: userProfile.verificationBadgeType,
+                        };
+                    })
+                );
+
+    
+                setPosts(userData);
+
+            }
+
 
             setUsers(response.data.users)
             setLoading(false)
@@ -200,32 +224,8 @@ const Searchpage = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response  =  await axios.get(`${API_ROUTE}searchAll?searchQuery=${query}`,{
-                        headers: {Authorization: accessToken}
-                    });
-        
-                    
-        
-                    // getting the data of the users in the posts
-                    const userData = await Promise.all(
-                        response.data.posts.map(async (post) => {
-                            const userProfile = await getUserProfile({ userId: post.userId });
-                            return {
-                                ...post,
-                                userName: userProfile.userName,
-                                fullName: userProfile.fullName, // Attach the fetched full name to the chat
-                                profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
-                                subscribers: userProfile.subscribers,
-                                hasVerificationBadge: userProfile.hasVerificationBadge,
-                                verificationBadgeType: userProfile.verificationBadgeType,
-                            };
-                        })
-                    );
-        
-                    setPosts(userData)
-        
-                    setUsers(response.data.users)
-                    setLoading(false)
+                    // recall the search function
+                    searchAll();
                 }
             }else{
                 console.log(error)

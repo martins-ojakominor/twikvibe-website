@@ -1,5 +1,4 @@
 import styled, { keyframes } from "styled-components";
-import AllSettingsComponent from "./settingsComponent/AllSettingsComponent";
 import { API_ROUTE } from "../../utils/Api";
 import axios from "axios";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -35,7 +34,7 @@ const HeaderContainer = styled.h1`
 
 const AccountSettingsContainer = styled.form`
     // flex: 1;
-    width: 600px;
+    width: 450px;
     display: flex;
     flex-direction: column;
     gap: 30px;
@@ -88,7 +87,7 @@ const FormContainer = styled.form`
 const InputContainer = styled.label`
     display: flex;
     padding: 8px;
-    border-radius: 5px;
+    border-radius: 10px;
     align-items: center;
     gap: 5px;
     justify-content: space-between;
@@ -115,7 +114,7 @@ const Input = styled.input`
 const TextAreaContainer = styled.label`
     display: flex;
     padding: 8px;
-    border-radius: 5px;
+    border-radius: 10px;
     align-items: center;
     gap: 5px;
     justify-content: space-between;
@@ -141,12 +140,16 @@ const SaveButton = styled.button`
     padding: 10px 15px;
     background: var(--twikVibe-brand-color);
     border: none;
-    border-radius: 5px;
+    border-radius: 50px;
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
     color: var(--twikvibe-white-color);
     border: none;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 
 const rotate=keyframes`
@@ -236,7 +239,7 @@ function isUsernameValid(username) {
     return regex.test(username);
 }
 
-const AccountSettings = ({setShowHeader}) => {
+const AccountSettings = ({setShowHeader, deviceWidth}) => {
 
 
     // const [user, setUser] = useState({});
@@ -249,7 +252,6 @@ const AccountSettings = ({setShowHeader}) => {
     const [gender, setGender] = useState('')
     const [phoneNumber, setPhoneNumber] = useState('')
 
-    const [settingSelected, setSettingSelected] = useState(true);
 
     const [passwordConfirmed, setPasswordConfirmed] = useState(false);
     const [confirmingPassword, setConfirmingPassword] = useState(false);
@@ -311,20 +313,8 @@ const AccountSettings = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`,{
-                        headers: {Authorization: accessToken}
-                    })
-                    
-
-                    // set the user profile data
-                    setProfilePicture(response.data.returnWithoutPassword.profilePicture);
-                    setEmail(response.data.returnWithoutPassword.email);
-                    setUserName(response.data.returnWithoutPassword.userName);
-                    setFirstName(response.data.returnWithoutPassword.firstName);
-                    setLastName(response.data.returnWithoutPassword.lastName);
-                    setPhoneNumber(response.data.returnWithoutPassword.phoneNumber);
-                    setGender(response.data.returnWithoutPassword.gender);
-                    setLoading(false)
+                    // recall the get user function
+                    getUserProfile();
                 }
             }else if(error.status === 404){
                 // navigate to not found if no user exists with this username
@@ -350,7 +340,7 @@ const AccountSettings = ({setShowHeader}) => {
             return;
         }
         try {
-            const response = await axios.post(`${API_ROUTE}confirmPassword`,{
+            await axios.post(`${API_ROUTE}confirmPassword`,{
                 password
             },{
                 headers: {Authorization: accessToken}
@@ -364,15 +354,7 @@ const AccountSettings = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}confirmPassword`,{
-                        password
-                    },{
-                        headers: {Authorization: accessToken}
-                    });
-        
-                    setPasswordConfirmed(true)
-                    getUserProfile()
-                    setConfirmingPassword(false);
+                    confirmPassword()
                 }
             }else{
                 setError(error.response.data.error)
@@ -481,36 +463,7 @@ const AccountSettings = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const formData = new FormData();
-
-                    // Append multiple image
-                    
-                    formData.append('files', file); // Append images as 'file'
-                
-                    if (file && file.length > 0) {
-                        for (let i = 0; i < file.length; i++) {
-                            formData.append('files', file[i]); // Append images as 'files'
-                        }
-                    }
-            
-                    // check length of file not more than 4
-                    if(file && file.length > 1){
-                        console.log('not more than 1 file')
-                        return
-                    }
-
-                    const response = await axios.post(`${API_ROUTE}updateProfileImage`,
-                        formData,
-                        {
-                            headers: {Authorization: accessToken}
-                        }
-                    )
-                    
-
-                    // call theget user function again to get the updated profile image
-                    await getUserProfile();
-                    setLoadingProfileImageUpdate(false);
-                    console.log(response)
+                    updateProfileImage()
                 }
             }else{
                 console.log(error)
@@ -584,7 +537,7 @@ const AccountSettings = ({setShowHeader}) => {
 
 
         try {
-            const response = await axios.post(`${API_ROUTE}changeUsername`,{
+            await axios.post(`${API_ROUTE}changeUsername`,{
                 userName,
             },
             {
@@ -597,15 +550,9 @@ const AccountSettings = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}changeUsername`,{
-                        userName,
-                    },
-                    {
-                        headers: {Authorization: accessToken}
-                    })
+                    changeUsername()
                 }
             }else{
-                console.log(error);
                 setLoadingProfileUpdate(false)
             }
         }
@@ -626,7 +573,7 @@ const AccountSettings = ({setShowHeader}) => {
 
         setLoadingProfileUpdate(true)
         try {
-            const response = await axios.post(`${API_ROUTE}updateProfile`,{
+            await axios.post(`${API_ROUTE}updateProfile`,{
                 fullName: `${firstName} ${lastName}`,
                 firstName,
                 lastName,
@@ -651,26 +598,7 @@ const AccountSettings = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}updateProfile`,{
-                        fullName: `${firstName} ${lastName}`,
-                        firstName,
-                        lastName,
-                        gender,
-                        about,
-                        phoneNumber,
-                    },
-                    {
-                        headers: {Authorization: accessToken}
-                    })
-
-                     // only update username if its different
-                    if(localStorageUserName!==userName){
-                        await changeUsername();
-
-                        // set the new username to local storage after saving
-                        localStorage.setItem('userName', userName)
-                    }
-                    setLoadingProfileUpdate(false);
+                    updateProfile()
                 }
             }else{
                 console.log(error);
@@ -693,7 +621,7 @@ const AccountSettings = ({setShowHeader}) => {
                 {!passwordConfirmed
                 ?<AccountSettingsContainer onSubmit={confirmPassword}>
                     <HeaderContainer>
-                        <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                        {deviceWidth>600&&<IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />}
                         Edit Profile Information
 
                     </HeaderContainer>
@@ -712,70 +640,77 @@ const AccountSettings = ({setShowHeader}) => {
                     </div>
 
                 </AccountSettingsContainer>
-                :<AccountSettingsContainer>
-                    <HeaderContainer style={{justifyContent:'space-between'}}>
-                        <div style={{display:'flex', alignItems:'center', gap:'20px'}}>
-                            <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
-                            Edit Profile Information
-                        </div>
 
-                        {!usernameExists&&!userNameError&&<SaveButton disabled={loadingProfileUpdate} onClick={updateProfile}>{loadingProfileUpdate?<ProfileImageLoadingSpinnerElement/>:'Save'}</SaveButton>}
-                    </HeaderContainer>
+                // the user password has been confirmed
+                :<>
+                    {loading
+                    ?
+                    <AccountSettingsContainer>loading</AccountSettingsContainer>
+                    :<AccountSettingsContainer>
+                        <HeaderContainer style={{justifyContent:'space-between'}}>
+                            <div style={{display:'flex', alignItems:'center', gap:'20px'}}>
+                                <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                                Edit Profile Information
+                            </div>
+
+                            {!usernameExists&&!userNameError&&<SaveButton disabled={loadingProfileUpdate} onClick={updateProfile}>{loadingProfileUpdate?<ProfileImageLoadingSpinnerElement/>:'Save'}</SaveButton>}
+                        </HeaderContainer>
 
 
-                    <FormContainer>
+                        <FormContainer>
 
-                        <ProfileImageContainer>
-                            <label>
-                                <ProfileImage src={profilePicture} alt="profile"/>
-                                {!loadingProfileImageUpdate&&<EditImageIcon><RiPencilFill color="var(--twikVibe-dark-text-color)" size={15}/></EditImageIcon>}
-                                <input style={{display:'none'}} type="file" accept=".jpg, .jpeg, .png" onChange={handleFileChange}/>
-                            </label>
-                    
-                            {loadingProfileImageUpdate&&
-                                <ImageLoaderBackground>
-                                    <ProfileImageLoadingSpinnerElement/>
-                                </ImageLoaderBackground>}
-                        </ProfileImageContainer>
-
-                        <InputContainer>
-                            <DotCom>twikvibe.com/@</DotCom>
-                            <Input disabled={loadingProfileUpdate} onChange={(e)=>onUsernameChange(e)} value={userName} placeholder="Username" />
-                            {userNameLoading&&
-                                <div>
-                                    <InputLoadingSpinnerElement/>
-                                </div>}
-                        </InputContainer>
-
-                        {userNameError&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{userNameError}</div>}
-
-                        <InputContainer>
-                            <Input disabled value={email} placeholder="Email" />
-                        </InputContainer>
-
-                        <TextAreaContainer>
-                            <TextArea rows={3} ref={textareaRef} disabled={loadingProfileUpdate} value={about} placeholder="about you" onChange={(e)=>handleAboutTextAreaChange(e)} />
-                        </TextAreaContainer>
-
-                        <InputContainer>
-                            <Input disabled={loadingProfileUpdate} onChange={(e)=>setFirstName(e.target.value)} value={firstName} placeholder="Firstname" />
-                        </InputContainer>
-
-                        <InputContainer>
-                            <Input disabled={loadingProfileUpdate} onChange={(e)=>setLastName(e.target.value)}  value={lastName} placeholder="Lastname" />
-                        </InputContainer>
-
-                        <InputContainer>
-                            <Input disabled={loadingProfileUpdate} onChange={(e)=>setGender(e.target.value)}  value={gender} placeholder="Gender" />
-                        </InputContainer>
-
-                        <InputContainer>
-                            <Input disabled={loadingProfileUpdate} onChange={(e)=>setPhoneNumber(e.target.value)}  value={phoneNumber} placeholder="Phone number" />
-                        </InputContainer>
-
+                            <ProfileImageContainer>
+                                <label>
+                                    <ProfileImage src={profilePicture} alt="profile"/>
+                                    {!loadingProfileImageUpdate&&<EditImageIcon><RiPencilFill color="var(--twikVibe-dark-text-color)" size={15}/></EditImageIcon>}
+                                    <input style={{display:'none'}} type="file" accept=".jpg, .jpeg, .png" onChange={handleFileChange}/>
+                                </label>
                         
-                    </FormContainer>
-                </AccountSettingsContainer>}
+                                {loadingProfileImageUpdate&&
+                                    <ImageLoaderBackground>
+                                        <ProfileImageLoadingSpinnerElement/>
+                                    </ImageLoaderBackground>}
+                            </ProfileImageContainer>
+
+                            <InputContainer>
+                                <DotCom>twikvibe.com/@</DotCom>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>onUsernameChange(e)} value={userName} placeholder="Username" />
+                                {userNameLoading&&
+                                    <div>
+                                        <InputLoadingSpinnerElement/>
+                                    </div>}
+                            </InputContainer>
+
+                            {userNameError&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{userNameError}</div>}
+
+                            <InputContainer>
+                                <Input disabled value={email} placeholder="Email" />
+                            </InputContainer>
+
+                            <TextAreaContainer>
+                                <TextArea rows={3} ref={textareaRef} disabled={loadingProfileUpdate} value={about} placeholder="about you" onChange={(e)=>handleAboutTextAreaChange(e)} />
+                            </TextAreaContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setFirstName(e.target.value)} value={firstName} placeholder="Firstname" />
+                            </InputContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setLastName(e.target.value)}  value={lastName} placeholder="Lastname" />
+                            </InputContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setGender(e.target.value)}  value={gender} placeholder="Gender" />
+                            </InputContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setPhoneNumber(e.target.value)}  value={phoneNumber} placeholder="Phone number" />
+                            </InputContainer>
+
+                            
+                        </FormContainer>
+                    </AccountSettingsContainer>}
+                </>}
 
 
         </Container>

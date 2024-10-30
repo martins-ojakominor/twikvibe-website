@@ -7,7 +7,70 @@ import { formatDateTime } from "../utils/DateFormater";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { BiArrowBack } from "react-icons/bi";
 import { MdCancel } from "react-icons/md";
+import { AiOutlineDollar } from "react-icons/ai";
+import TipUser from "./TipUser";
+import { Link } from "react-router-dom";
 
+function detectAndConvertLinks(text, closeChat) {
+    // Regex to match URLs
+    const urlRegex = /((https?:\/\/[^\s]+)|(www\.[^\s]+)|([a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
+
+    // Regex to match @tags
+    const tagRegex = /(@[a-zA-Z0-9_]+)/g;
+
+    // Merge both regexes into a combined regex
+    const combinedRegex = new RegExp(`${urlRegex.source}|${tagRegex.source}`, 'g');
+
+    // Split text into paragraphs by newlines or double newlines
+    const paragraphs = text.split(/\n+/);
+
+    return paragraphs.map((paragraph, pIndex) => {
+        const parts = [];
+        let lastIndex = 0;
+
+        // Replace matches (either URLs or @tags) with clickable links
+        paragraph.replace(combinedRegex, (match, ...args) => {
+            const index = args[args.length - 2];
+            if (index > lastIndex) {
+                // Push the text between the last match and the current match
+                parts.push(paragraph.slice(lastIndex, index));
+            }
+
+            if (match.startsWith('@')) {
+                // Handle @tags: Create custom link for your website
+                const profileUrl = `http://localhost:3000/@${match.slice(1)}`; // Your custom URL
+                parts.push(
+                    <Link onClick={closeChat} style={{color:'var(--twikVibe-brand-color)'}} className="transparent_click" key={index} to={profileUrl}>
+                        {match}
+                    </Link>
+                );
+            } else {
+                // Handle URLs: Make them clickable links
+                let href = match;
+                if (!href.startsWith('http://') && !href.startsWith('https://')) {
+                    href = 'http://' + href;
+                }
+
+                parts.push(
+                    <a style={{color:'var(--twikVibe-brand-color)'}} className="transparent_click" key={index} href={href} target="_blank" rel="noopener noreferrer">
+                        {match}
+                    </a>
+                );
+            }
+
+            lastIndex = index + match.length;
+            return match; // Keep the match as it is
+        });
+
+        // Add the remaining text after the last match
+        if (lastIndex < paragraph.length) {
+            parts.push(paragraph.slice(lastIndex));
+        }
+
+        // Wrap the processed text in a paragraph <p> element
+        return <p style={{color: 'none'}} key={pIndex}>{parts}</p>;
+    });
+}
 
 // const socket = io('https://twikvibe-node.onrender.com');
 const socket = io('http://localhost:5000');
@@ -20,41 +83,67 @@ function shortenText(text, maxLength) {
 }
 
 const Container = styled.div`
+    // position: fixed;
+    // // bottom: 20px;
+
+    // z-index: 12;
+    // display: flex;
+    // align-items: center;
+    // justify-content: center;
+    // left: 0;
+    // right: 0;
+    // top: 0;
+    // bottom: 0;
+    // background: black;
+
+    // @media screen and (max-width: 600px){
+    //     left: 0;
+    //     right: 0;
+    //     bottom: 0;
+    //     top: 0;
+    //     // height: auto;
+    //     // width: auto;
+    //     border-radius: 0px;
+    // }
+
+    background: var(--twikVibe--darker-transparent-black-color);
     position: fixed;
-    left: 150px;
-    bottom: 20px;
-    width: 300px;
-    background: var(--twikVibe-dark-theme-bg-color);
-    height: 400px;
-    border-radius: 10px;
-    padding: 10px;
-    box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     z-index: 12;
 
-    @media screen and (max-width: 600px){
-        left: 0;
-        right: 0;
-        bottom: 0;
-        top: 0;
-        height: auto;
-        width: auto;
-        border-radius: 0px;
-    }
+
+   
 `;
 
 
 const InboxContainer = styled.div`
-    overflow-y: auto;
-    height: 100%;
-    
+    padding: 10px;
+    border-radius: 10px;
+    width: 400px;
+    position: relative;
+    align-items: center;
+    background: var(--twikVibe-dark-theme-bg-color);
+
+
+    @media screen and (max-width: 500px){
+        width: 100%;
+        height: 90vh;
+    }
+
+    // max-height: 90vh;
+    // overflow-y: auto;
 
 `;
 
 const SearchChatHeader = styled.div`
-    background: var(--twikVibe-dark-theme-bg-color);
     position: sticky;
     top: 0px;
-    padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -87,6 +176,9 @@ const SearchInput = styled.input`
 `;
 
 const InboxListContainr = styled.div`
+    margin-top: 10px;
+    min-height: 30vh;
+    max-height: 60vh;
     overflow-y: auto;
     flex-grow: 1;
 `;
@@ -195,10 +287,12 @@ const ChatMessagesCon = styled.div`
     flex-direction: column;
     gap: 10px;
 
-    // height: 80vh;
+    height: 50vh;
     overflow-y: auto;
     padding: 10px; 
     flex-grow: 1;
+
+    
     
 `;
 
@@ -212,17 +306,20 @@ const ChatMessage = styled.div`
     width: fit-content;
     min-width: 100px;
     align-self: ${props => (props.isMine ? 'flex-end' : 'flex-start')}; 
+
+
+    @media screen and (max-width: 500px){
+        max-width: 300px;
+    }
+
+
+    @media screen and (max-width: 300px){
+        max-width: 250px;
+    }
+
+
 `;
 
-const ChatMessageImageCon = styled.div`
-    margin-right: 10px; 
-`;
-
-const ChatMessageUserImage = styled.img`
-    width: 30px; 
-    height: 30px; 
-    border-radius: 50%; 
-`;
 
 const ChatMessageText  = styled.div`
     padding: 10px; 
@@ -277,12 +374,6 @@ const NoChatlist = styled.div``;
 const NoMessage = styled.div``;
 
 
-const ShimmeringCountriesContainer = styled.div`
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-`;
 const ShimmeringItem = styled.div`
     display: flex;
     flex-direction: row;
@@ -398,18 +489,6 @@ const ShimmeringMessage = styled.div`
 `;
 
 
-const PopupBackground = styled.div`
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 11;
-    cursor: pointer;
-`;
-
-
-
 
 const ChatInbox = ({setShowChat, showChat}) => {
 
@@ -430,6 +509,11 @@ const ChatInbox = ({setShowChat, showChat}) => {
     const chatEndRef = useRef(null);
     const textareaRef = useRef(null);
 
+    const [showTipUser, setShowTipUser] = useState({
+        userName: null,
+        profilePicture: null
+    })
+
     
     const handleChatQuery =(e)=>{
         const value = e.target.value;
@@ -439,7 +523,8 @@ const ChatInbox = ({setShowChat, showChat}) => {
         // Filter the chat list based on the search query
         const filtered = chatList.filter(chat => 
             chat.fullName.toLowerCase().includes(value.toLowerCase()) || 
-            chat.userName.toLowerCase().includes(value.toLowerCase()) 
+            chat.userName.toLowerCase().includes(value.toLowerCase()) ||
+            chat.lastMessage.content.toLowerCase().includes(value.toLowerCase()) 
         );
 
         setFilteredChatList(filtered);
@@ -561,6 +646,8 @@ const ChatInbox = ({setShowChat, showChat}) => {
             content: messageContent,
         });
         setMessageContent('');
+        const textarea = textareaRef.current;
+        textarea.style.height = "auto";
         scrollToBottom(); 
     };
     
@@ -623,81 +710,95 @@ const ChatInbox = ({setShowChat, showChat}) => {
     }else{
         document.body.style.overflow = 'auto';
     }
+
+    const closeChat = ()=>{
+        setShowChat(prev=>!prev)
+    }
     
     return (
-        <>
-            <Container>
-                {!selectedUser.userId
-                ?<InboxContainer>
+        <Container onClick={closeChat}>
+            {!selectedUser.userId
+            ?<InboxContainer onClick={(e)=>e.stopPropagation()}>
 
-                    <SearchChatHeader>
-                        <SearchChatHeaderIconsCon>
-                            <h2>Inbox</h2>
-                            <SearchChatHeaderIcon onClick={()=>setShowChat(false)}>
-                                <MdCancel style={{right: 0, color: 'var(--twikvibe-grey-color)', }} size={20}  />
-                            </SearchChatHeaderIcon>
-                        </SearchChatHeaderIconsCon>
-                        <SearchContainer>
-                            <SearchInput disabled={loading} onChange={(e)=>handleChatQuery(e)} value={searchChatQuery} placeholder="full name, username, last message" type="text"/>
-                        </SearchContainer>
-                    </SearchChatHeader>
-                    
-                    {/* check if chat list is still loading */}
-                    {!chatList.length && loading
-                    ?<InboxListContainr>
-                        {Array.from({ length: 5 }).map((_, index) => (
-                            <ShimmeringItem style={{marginBottom:'10px'}}>
-                                <ShimmeringImage />
-                                <ShimmeringNameAndMessageCon>
-                                    <ShimmeringName />
-                                    <ShimmeringMessage />
-                                </ShimmeringNameAndMessageCon>
-                            </ShimmeringItem>
-                            ))}
 
-                    </InboxListContainr>
-
-                    // {/* check if chat list has loaded but no chat list */}
-                    :!chatList.length && !loading
-                    ?<InboxListContainr>
-                        <NoChatlist>
-                            No chat list, find a friend to chat with.
-                        </NoChatlist>    
-                    </InboxListContainr>
-
-                    // {/* check if chat list has loaded and there is chat list */}
-                    :chatList.length && !loading
-                    ?<InboxListContainr>
-                    {filteredChatList.map((chat, index)=>(
-                        <InboxItem style={{backgroundColor: chat.unreadCount > 0 && chat.lastMessage.receiver===userId ? 'var(--twikVibe-dark-grey-bg)' : 'var(--twikVibe-dark-theme-bg-color)'}} onClick={() => handleSelectUser({userId:chat.userId, fullName: chat.fullName, profilePicture: chat.profilePicture, userName: chat.userName})} key={index}>
-                            <InboxImageAndTextCon>
-                                <InboxImageCon>
-                                    <InboxImage src={chat.profilePicture} alt="profile"/>
-                                </InboxImageCon>
-                                <TextCon>
-                                    <InboxName>{shortenText(chat.fullName, 15)}</InboxName>
-                                    <InboxLastMessage>{shortenText(chat.lastMessage.content,15)}</InboxLastMessage>
-                                </TextCon>
-                            </InboxImageAndTextCon>
-
-                            <InboxLasTime>{formatDateTime(chat.lastMessage.timestamp)} {chat.unreadCount > 0 && chat.lastMessage.receiver===userId && <span> ({chat.unreadCount} unread)</span>}</InboxLasTime>
-                        </InboxItem>
-                    ))}
-                    </InboxListContainr>:null}
-
-                </InboxContainer>
+                {/* the search container  ================================================================================ */}
+                <SearchChatHeader>
+                    <SearchChatHeaderIconsCon>
+                        <h2>Inbox</h2>
+                        <SearchChatHeaderIcon onClick={()=>setShowChat(false)}>
+                            <MdCancel style={{right: 0, color: 'var(--twikvibe-grey-color)', }} size={20}  />
+                        </SearchChatHeaderIcon>
+                    </SearchChatHeaderIconsCon>
+                    <SearchContainer>
+                        <SearchInput disabled={loading} onChange={(e)=>handleChatQuery(e)} value={searchChatQuery} placeholder="full name, username, last message" type="text"/>
+                    </SearchContainer>
+                </SearchChatHeader>
                 
-                :<MessageContainer>
+                {/* check if chat list is still loading ================================================================================ */}
+                {!chatList.length && loading
+                ?<InboxListContainr>
+                    {Array.from({ length: 5 }).map((_, index) => (
+                        <ShimmeringItem style={{marginBottom:'10px'}}>
+                            <ShimmeringImage />
+                            <ShimmeringNameAndMessageCon>
+                                <ShimmeringName />
+                                <ShimmeringMessage />
+                            </ShimmeringNameAndMessageCon>
+                        </ShimmeringItem>
+                        ))}
+
+                </InboxListContainr>
+
+                // {/* check if chat list has loaded but no chat list */}
+                :!chatList.length && !loading
+                ?<InboxListContainr>
+                    <NoChatlist>
+                        No chat list, find a friend to chat with.
+                    </NoChatlist>    
+                </InboxListContainr>
+
+                // {/* check if chat list has loaded and there is chat list */}
+                :chatList.length && !loading
+                ?<InboxListContainr>
+                {filteredChatList.map((chat, index)=>(
+                    <InboxItem style={{backgroundColor: chat.unreadCount > 0 && chat.lastMessage.receiver===userId ? 'var(--twikVibe-dark-grey-bg)' : 'var(--twikVibe-dark-theme-bg-color)'}} onClick={() => handleSelectUser({userId:chat.userId, fullName: chat.fullName, profilePicture: chat.profilePicture, userName: chat.userName})} key={index}>
+                        <InboxImageAndTextCon>
+                            <InboxImageCon>
+                                <InboxImage src={chat.profilePicture} alt="profile"/>
+                            </InboxImageCon>
+                            <TextCon>
+                                <InboxName>{shortenText(chat.fullName, 15)}</InboxName>
+                                <InboxLastMessage>{shortenText(chat.lastMessage.content,15)}</InboxLastMessage>
+                            </TextCon>
+                        </InboxImageAndTextCon>
+
+                        <InboxLasTime>{formatDateTime(chat.lastMessage.timestamp)} {chat.unreadCount > 0 && chat.lastMessage.receiver===userId && <span> ({chat.unreadCount} unread)</span>}</InboxLasTime>
+                    </InboxItem>
+                ))}
+                </InboxListContainr>:null}
+
+            </InboxContainer>
+            
+
+            // the message between two users
+            :<InboxContainer onClick={(e)=>e.stopPropagation()}>
+                <MessageContainer>
                     <ChatHeader>
                         <ChatHeaderImageAndTextCon>
                             <ChatHeaderIcon onClick={goBackToChatList}>
                                 <BiArrowBack color="var(--twikVibe-light-text-color)" />
                             </ChatHeaderIcon>
-                            <ChatHeaderImageCon>
-                                <ChatHeaderImage src={selectedUser.profilePicture} alt="profile"/>
-                            </ChatHeaderImageCon>
 
-                            <ChatHeaderName> {selectedUser.fullName}</ChatHeaderName>
+                            {/* link to the users profile */}
+                            <Link onClick={closeChat} style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${selectedUser.userName}`}>
+                                <ChatHeaderImageCon>
+                                    <ChatHeaderImage src={selectedUser.profilePicture} alt="profile"/>
+                                </ChatHeaderImageCon>
+                            </Link>
+                            <Link onClick={closeChat} style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${selectedUser.userName}`}>
+                                <ChatHeaderName> {selectedUser.fullName}</ChatHeaderName>
+                            </Link>
+                            
                             <ChatHeaderActive></ChatHeaderActive>
                         </ChatHeaderImageAndTextCon>
 
@@ -706,17 +807,21 @@ const ChatInbox = ({setShowChat, showChat}) => {
                         </ChatHeaderIcon>
                     </ChatHeader>
 
+
+                    {/* show the messages between the two users  ============================= */}
                     {messages.length
                     ?<ChatMessagesCon>
                         {messages.map((msg, index)=>(
                             <ChatMessage isMine={msg.sender === userId} key={index}>
-                                <ChatMessageText isMine={msg.sender === userId}>{msg.content}</ChatMessageText>
+                                <ChatMessageText isMine={msg.sender === userId}>{detectAndConvertLinks(msg.content, closeChat)}</ChatMessageText>
                                 <ChatMessageDate isMine={msg.sender === userId}>{formatDateTime(msg.timestamp)}</ChatMessageDate>
                             </ChatMessage>
                         ))}
                         <small>all messages are end to end encrypted</small>
                         <div ref={chatEndRef} />
                     </ChatMessagesCon>
+
+                    // there are no messages between the two users
                     :<ChatMessagesCon>
                         <NoMessage>
                             No messages between you and {selectedUser.fullName}, tell them hello
@@ -724,18 +829,27 @@ const ChatInbox = ({setShowChat, showChat}) => {
                         </NoMessage>
                     </ChatMessagesCon>}
                     
+
+                    {/* the message in put box section  ============================================================ */}
                     <BottomInputContainer>
                         <MessageInputContainer>
                             <MessageInput rows={1} ref={textareaRef} placeholder="message" value={messageContent} onChange={(e) => handleInputChange(e)}/>
                         </MessageInputContainer>
+                        <AiOutlineDollar onClick={()=>{
+                                setShowTipUser((prev)=>({
+                                    ...prev,
+                                    userName: selectedUser.userName,
+                                    profilePicture: selectedUser.profilePicture
+                                }))
+                            }} size={20}  style={{cursor: 'pointer'}}/>
                         <MessageSendButton type="submit" onClick={handleSendMessage}>send</MessageSendButton>
                     </BottomInputContainer>
-                </MessageContainer>}
+                </MessageContainer>
+            </InboxContainer>}
 
-                
-            </Container>
-            {showChat&&<PopupBackground onClick={()=>setShowChat(false)}/>}
-        </>
+            {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
+        </Container>
+
     )
 }
 

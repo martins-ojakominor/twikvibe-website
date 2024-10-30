@@ -4,6 +4,8 @@ import styled, { keyframes } from "styled-components"
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { API_ROUTE } from "../../utils/Api";
+import { TiWarningOutline } from "react-icons/ti";
+
 
 const Container = styled.div`
     padding: 20px;
@@ -31,21 +33,19 @@ const MiddleSection = styled.form`
 `;
 const Inputabel = styled.label`
     color: var(--twikVibe-light-text-color);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     display: flex;
     flex-direction: column;
     gap: 5px;
 
-    @media screen and (max-width: 750px){
-        font-size: 15px;
-    }
+ 
 `;
 const InputContainer = styled.label`
     display: flex;
     padding: 8px;
     background-color: var(--twikVibe-dark-grey-bg);
-    border-radius: 5px;
+    border-radius: 10px;
     border: 2px solid var(--twikVibe-dark-grey-bg);
     align-items: center;
     gap: 5px;
@@ -63,20 +63,24 @@ const Input = styled.input`
     border: none;
     padding: 5px;
     color: var(--twikVibe-light-text-color);
-    font-weight: 600;
+    font-weight: 500;
 `;
 
 const ActionButton = styled.button`
     color: var(--twikvibe-white-color);
     background: var(--twikVibe-brand-color);
     font-size: 13px;
-    border-radius: 5px;
+    border-radius: 50px;
     padding: 15px;
     cursor: pointer;
     text-align: center;
     width: 100%;
-    font-weight: 600;
+    font-weight: 500;
     border: none;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 
 
@@ -146,12 +150,17 @@ const ResendButton = styled.div`
     font-size: 13px;
     background: var(--twikVibe-brand-color);
     padding: 10px;
-    border-radius: 20px;
+    border-radius: 50px;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 10px;
     border: none;
+
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 
 `;
 const ResponseText = styled.div`
@@ -211,6 +220,16 @@ const ResendOTPLoadingSpinnerElement=styled.div`
     transition:linear,500ms;
     animation:${rotate} 1s linear infinite;
     margin: auto;
+`;
+
+const ErrorContainer = styled.div`
+    color: var(--twikVibe-red-danger-zone-bg-color);
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 `;
 
 // use the email validator to confirm if the login data is an email or regular text
@@ -550,7 +569,7 @@ const ResetPassword = ({setShowHeader}) => {
                 </Label>
 
                 {message&&<ResponseText style={{color:'var(--twikVibe-brand-color)'}}>{message}</ResponseText>}
-                {error&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{error}</div>}
+                {error&&<ErrorContainer ><TiWarningOutline />{error}</ErrorContainer>}
                 
                 <ResendContainer>
 
@@ -579,7 +598,7 @@ const ResetPassword = ({setShowHeader}) => {
                     </InputContainer>
                 </Inputabel>
                 
-                {error&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{error}</div>}
+                {error&&<ErrorContainer ><TiWarningOutline />{error}</ErrorContainer>}
                 
 
                 {loading
@@ -595,11 +614,18 @@ const ResetPassword = ({setShowHeader}) => {
                         <Input disabled={loading}  value={resetPasswordData} placeholder="Username or email address" onChange={(e)=>onResetPasswordDataChange(e)} />
                     </InputContainer>
                 </Inputabel>
-                {error&&<div style={{color:'red', fontSize: '13px', fontWeight:'600'}}>{error}</div>}
+                {error&&<ErrorContainer ><TiWarningOutline />{error}</ErrorContainer>}
 
                 {loading
                 ?<ActionButton disabled={loading} ><ResendOTPLoadingSpinnerElement/></ActionButton>
-                :<ActionButton disabled={loading} type='submit' onClick={findUserAccount}>Continue</ActionButton>}
+
+                :(<>
+                    {   resetPasswordData
+                        ?<ActionButton disabled={loading} type='submit' onClick={findUserAccount}>Continue</ActionButton>
+                        :<ActionButton type="button"  onClick={(e)=>e.stopPropagation()} style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Continue</ActionButton>
+                    }
+                </>)}
+                
             </MiddleSection>}
 
             

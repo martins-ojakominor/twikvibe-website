@@ -22,7 +22,11 @@ const ModalBG = styled.div`
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 11;
+    z-index: 13;
+    
+    @media screen and (max-width: 600px){
+        padding: 10px;
+    }
 `;
 const TipContainer = styled.div`
     background: var(--twikVibe-dark-grey-bg );
@@ -108,13 +112,13 @@ const TipInput = styled.input`
     }
     padding: 15px;
     background-color: var(--twikVibe-dark-theme-color);
-    border-radius: 5px;
+    border-radius: 10px;
     flex: 1;
     width: 100%:
     font-size: 16px;
     border: none;
     color: var(--twikVibe-light-text-color);
-    font-weight: 600;
+    font-weight: 500;
 `;
 
 const DeductedText = styled.div`
@@ -127,7 +131,7 @@ const ActionButton = styled.button`
     padding: 10px;
     background: var(--twikVibe-brand-color);
     border: none;
-    border-radius: 5px;
+    border-radius: 50px;
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
@@ -135,6 +139,10 @@ const ActionButton = styled.button`
     display: flex;
     align-items: center;
     justify-content: center;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 
 const CloseContainer = styled.div`
@@ -187,7 +195,7 @@ const CodeInput = styled.input`
         -moz-appearance: textfield; /* Firefox */
     }
     
-    border-radius: 5px;
+    border-radius: 10px;
     outline: none;
     border: solid 2px var(--twikVibe-dark-grey-bg);
     background: var(--twikVibe-dark-theme-color);

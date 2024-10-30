@@ -327,7 +327,7 @@ const PostContentContainer = styled.div`
     flex-direction:column;
     // padding:5px;
     color:var(--twikVibe-light-theme-color);
-    gap:1em;
+    // gap:10px;
     position: relative;
 `;
 
@@ -377,26 +377,6 @@ const PostContentImg = styled.img`
     object-fit: cover;
 `;
 
-const CommenterImageSection = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 10px;
-`;
-
-const CommentersImagesCon = styled.div`
-    display: flex;
-    align-items: center;
-
-`;
-
-const CommentersImageCon = styled.div`
-    width: 17px;
-    height: 17px;
-    border-radius: 100%;
-    overflow: hidden;
-    margin-left: -2px;
-    border: solid 1px var(--twikVibe-light-theme-color);
-`;
 
 
 const PostReactionContainer = styled.div`
@@ -414,7 +394,7 @@ const ReactionItem = styled.div`
     cursor:pointer;
     align-items: center;
     color: var(--twikVibe-light-text-color);
-    padding:5px;
+    // padding:5px;
     font-size: 14px;
     justify-content: center;
 `;
@@ -498,7 +478,7 @@ const PayButton = styled.div`
     }
 `;
 
-const AdsContainer = styled.div``;
+// const AdsContainer = styled.div``;
 
 const Posts = ({posts, setPosts}) => {
 
@@ -539,7 +519,7 @@ const Posts = ({posts, setPosts}) => {
         );
 
         try {
-            const response = await axios.post(`${API_ROUTE}togglePostReaction?postId=${postId}`,
+            await axios.post(`${API_ROUTE}togglePostReaction?postId=${postId}`,
             {},
             {
                 headers: {Authorization: accessToken}
@@ -551,7 +531,7 @@ const Posts = ({posts, setPosts}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}togglePostReaction?postId=${postId}`,
+                    await axios.post(`${API_ROUTE}togglePostReaction?postId=${postId}`,
                         {},
                         {
                             headers: {Authorization: accessToken}
@@ -597,7 +577,7 @@ const Posts = ({posts, setPosts}) => {
 
         try {
 
-            const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
+            await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
                 {},
                 {
                     headers: {Authorization: accessToken}
@@ -611,7 +591,7 @@ const Posts = ({posts, setPosts}) => {
                 
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
+                    await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
                         {},
                         {
                             headers: {Authorization: accessToken}
@@ -649,7 +629,7 @@ const Posts = ({posts, setPosts}) => {
     const deletePost = async(postId, index)=>{
         setDeleting(true);
         try {
-            const response = await axios.delete(`${API_ROUTE}deletePost?postId=${postId}`,{
+            await axios.delete(`${API_ROUTE}deletePost?postId=${postId}`,{
                 headers: {Authorization: accessToken}
             })
 
@@ -668,7 +648,7 @@ const Posts = ({posts, setPosts}) => {
                 
 
                 if(accessToken){
-                    const response = await axios.delete(`${API_ROUTE}deletePost?postId=${postId}`,{
+                    await axios.delete(`${API_ROUTE}deletePost?postId=${postId}`,{
                         headers: {Authorization: accessToken}
                     })
 
@@ -869,20 +849,7 @@ const Posts = ({posts, setPosts}) => {
                             }} size={20}  style={{cursor: 'pointer'}}/>
                             </ReactionItem>}
                         </PostReactionContainer>
-                        
-                        {post.firstThreeCommenters.length
-                        ?<CommenterImageSection>
-                            <CommentersImagesCon>
-                                {post.firstThreeCommenters.map((img, index)=>(
-                                    <CommentersImageCon key={index}>
-                                        <PostContentImg src={img} alt={`commenter image ${index + 1}`} />
-                                    </CommentersImageCon>
-                                ))}
-                            </CommentersImagesCon>
-
-                            <div style={{color:'var(--twikvibe-grey-color)', fontSize:'12px'}}>commented on this post</div>
-                        </CommenterImageSection>
-                        :null}
+                   
                     </PostContainer>}
                 </span>
                 

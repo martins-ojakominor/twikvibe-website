@@ -21,8 +21,8 @@
     --twikvibe-white-color: #fff;
     --twikvibe-transparent-white-color: rgba(225, 225, 225, 0.8);
     --twikvibe-transparent-black-color: rgba(0,0,0,0.5);
-    --twikVibe--light-transparent-black-color: rgba(0,0,0,0.1);
-    --twikVibe--darker-transparent-black-color: rgba(0,0,0,0.2);
+    --twikVibe--light-transparent-black-color: rgba(0,0,0,0.3);
+    --twikVibe--darker-transparent-black-color: rgba(0,0,0,0.4);
 }
 
 [data-theme="dark"]{

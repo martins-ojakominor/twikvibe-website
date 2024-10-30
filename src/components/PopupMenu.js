@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+// import {  useState } from "react";
 import styled from "styled-components"
 import ToggleSwitch from "./ToggleSwitch";
 import axios from "axios";
@@ -15,17 +15,23 @@ const Container = styled.div`
     z-index:12;
 `;
 
+const ThemeToggle = styled.div`
+    display: block;
+
+    @media screen and (max-width: 600px){
+        display: none;
+    }
+`;
 
 const PopupMenu = ({setPopupMenuOpen}) => {
-    const [loading, setLoading] = useState(false);
     const selecetedTheme = localStorage.getItem('selectedTheme');
-    const [currentMode, setCurrentMode] = useState(selecetedTheme==='dark'?'Dark Mode':'Light Mode')
+    // const [currentMode, setCurrentMode] = useState(selecetedTheme==='dark'?'Dark Mode':'Light Mode')
     const accessToken = localStorage.getItem('accessToken')
     
     
     const setDarkModeTheme = async ({darkModeTheme}) => {
         try {
-            const response = await axios.post(`${API_ROUTE}updateProfile`,
+            await axios.post(`${API_ROUTE}updateProfile`,
                 { darkModeTheme: darkModeTheme.toString()},
                 {headers: {
                     Authorization: accessToken
@@ -38,14 +44,7 @@ const PopupMenu = ({setPopupMenuOpen}) => {
 
                 if (accessToken) {
                     // Optionally, update the authorization header with the new token
-                    const retryResponse = await axios.post(`${API_ROUTE}updateProfile`, 
-                        { darkModeTheme: darkModeTheme.toString() },
-                        {
-                            headers: {
-                                Authorization: accessToken // Use the new token for this request
-                            }
-                        }
-                    );
+                    setDarkModeTheme()
         
                 }
             }
@@ -78,10 +77,10 @@ const PopupMenu = ({setPopupMenuOpen}) => {
     const toggleTheme = (e)=>{
         if(selecetedTheme!=='dark'){
             setDarkMode();
-            setCurrentMode('Dark Mode');
+            // setCurrentMode('Dark Mode');
         } else {
             setLightMode();
-            setCurrentMode('Light Mode');
+            // setCurrentMode('Light Mode');
         }
     }
 
@@ -91,13 +90,21 @@ const PopupMenu = ({setPopupMenuOpen}) => {
     return (
         <Container>
             <Link onClick={()=>setPopupMenuOpen(prev=>!prev)} to='/settings'>
+                <div>Monetisation</div>
+            </Link>
+            <Link onClick={()=>setPopupMenuOpen(prev=>!prev)} to='/settings'>
+                <div>Settings</div>
+            </Link>
+            <Link onClick={()=>setPopupMenuOpen(prev=>!prev)} to='/settings'>
                 <div>Settings</div>
             </Link>
 
-            <ToggleSwitch
-                isChecked={selecetedTheme!=='dark'?false:true}
-                onChange={toggleTheme}
-            />
+            <ThemeToggle>
+                <ToggleSwitch
+                    isChecked={selecetedTheme!=='dark'?false:true}
+                    onChange={toggleTheme}
+                />
+            </ThemeToggle>
         </Container>
     )
 }

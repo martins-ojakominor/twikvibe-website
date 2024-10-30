@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { IoClose } from "react-icons/io5";
 import { API_ROUTE } from "../utils/Api";
@@ -6,7 +6,6 @@ import axios from "axios";
 import { IoArrowBackOutline } from "react-icons/io5"
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
 import { Link } from "react-router-dom";
-import { BsThreeDotsVertical } from "react-icons/bs";
 import { FaCheck } from "react-icons/fa6";
 import RegularBadge from "../assets/icons/regular_verification_badge.svg";
 import SilverBadge from "../assets/icons/silver_verification_badge.svg";
@@ -42,7 +41,6 @@ function detectAndConvertLinks(text) {
 
             if (match.startsWith('@')) {
                 // Handle @tags: Create custom link for your website
-                const profileUrl = `http://localhost:3000/@${match.slice(1)}`; // Your custom URL
                 parts.push(
                     <span style={{color:'var(--twikVibe-brand-color)'}} className="transparent_click" key={index}>
                         {match}
@@ -115,6 +113,10 @@ const ModalBG = styled.div`
     justify-content: center;
     align-items: center;
     z-index: 11;
+
+    @media screen and (max-width: 600px){
+        padding: 10px;
+    }
 `;
 const PayContainer = styled.div`
     background: var(--twikVibe-dark-grey-bg );
@@ -287,11 +289,7 @@ const ActionButton = styled.button`
     }
 `;
 
-const CloseContainer = styled.div`
-    width: 100%;
-    justify-content: space-between;
-    display: flex;
-`;
+
 
 const rotate=keyframes`
     from {
@@ -337,7 +335,7 @@ const CodeInput = styled.input`
         -moz-appearance: textfield; /* Firefox */
     }
     
-    border-radius: 5px;
+    border-radius: 10px;
     outline: none;
     border: solid 2px var(--twikVibe-dark-grey-bg);
     background: var(--twikVibe-dark-theme-color);
@@ -372,13 +370,10 @@ const TransactionPinText = styled.div`
 `;
 const PayToSeePost = ({setShowPayToSeePost, post, postOwnerUsername}) => {
 
-    const [loadingData, setLoadingData] = useState(true)
 
     const [paying, setPaying] = useState(false);
 
-    const [user, setUser] = useState({})
     const [error, setError] = useState('');
-    const [balanceError, setBalanceError] = useState('');
 
     const [acceptedToMakePayment, setAcceptedToMakePayment] = useState(false);
 
@@ -398,7 +393,7 @@ const PayToSeePost = ({setShowPayToSeePost, post, postOwnerUsername}) => {
     const [completedPin, setCompletedPin] = useState(null);
 
     const accessToken = localStorage.getItem('accessToken')
-    const userId = localStorage.getItem('userId')
+    // const userId = localStorage.getItem('userId')
 
     const closeModal = ()=>{
         setShowPayToSeePost((prev)=>({
@@ -407,37 +402,6 @@ const PayToSeePost = ({setShowPayToSeePost, post, postOwnerUsername}) => {
         }))
     }
 
-    const getUserProfile = useCallback(async()=>{
-        try {
-            const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`,{
-                headers: {Authorization: accessToken}
-            });
-
-            setUser(response.data.returnWithoutPassword)
-            setLoadingData(false)
-        } catch (error) {
-
-            // check if the error is caused by expired token
-            if(error.status===403){
-                const {accessToken} = await refreshAccessToken();
-
-                if(accessToken){
-                    const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`,{
-                        headers: {Authorization: accessToken}
-                    });
-        
-                    setUser(response.data.returnWithoutPassword)
-                    setLoadingData(false)
-                }
-            }else{
-                console.log(error)
-            }
-        }
-    },[accessToken, userId])
-
-    useEffect(()=>{
-        // getUserProfile();
-    },[getUserProfile])
 
 
     const handlePinInputChange = (e, index)=>{
@@ -481,7 +445,6 @@ const PayToSeePost = ({setShowPayToSeePost, post, postOwnerUsername}) => {
     const payToSeePost = async()=>{
         setPaying(true)
         setError('')
-        setBalanceError('')
 
 
         try {

@@ -56,10 +56,10 @@ const Title = styled.div`
     font-size: 14px;
     font-weight: 600;
 `;
-const Description = styled.div`
-    color: var(--twikvibe-grey-color);
-    font-size: 14px;
-`;
+// const Description = styled.div`
+//     color: var(--twikvibe-grey-color);
+//     font-size: 14px;
+// `;
 const VerficationItemsContainer = styled.div``;
 const VerficationItem = styled.div`
     border-radius: 10px;
@@ -227,13 +227,17 @@ const ActionButton = styled.div`
     padding: 14px;
     background: var(--twikVibe-brand-color);
     color: var(twikvibe-white-color);
-    border-radius: 10px;
+    border-radius: 50px;
     text-align: center;
     cursor: pointer;
     font-size: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 
 
@@ -287,7 +291,7 @@ const LoadingSpinnerElement=styled.div`
     animation:${rotate} 1s linear infinite;
 `;
 
-const VerificationBadge = ({setShowHeader}) => {
+const VerificationBadge = ({setShowHeader, deviceWidth}) => {
 
     // every verification price is calculated per month as a starting price
     const verificationBadges = [
@@ -378,6 +382,8 @@ const VerificationBadge = ({setShowHeader}) => {
  
     const accessToken = localStorage.getItem('accessToken')
 
+    const userName = localStorage.getItem('userName');
+
 
     const [selectedDuration, setSelectedDuration] = useState({
         duration: null,
@@ -416,7 +422,7 @@ const VerificationBadge = ({setShowHeader}) => {
         setLoading(true);
         setError(null);
         try {
-            const response = await axios.post(`${API_ROUTE}getVerificationBadge`,{
+            await axios.post(`${API_ROUTE}getVerificationBadge`,{
                 verificationBadgeType: selectedVerificationBadgeType.type,
                 verificationBadgeEndDate: selectedExpirationDate,
                 verificationBadgeTypeAmount: selectedTotalPurchaseAmount
@@ -425,21 +431,17 @@ const VerificationBadge = ({setShowHeader}) => {
             })
 
             setLoading(false);
+
+            // navigate to homepasge after getting the badge
+            navigate(`/@${userName}`)
             
         } catch (error) {
             if(error.status===403){
                 const {accessToken} = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}getVerificationBadge`,{
-                        verificationBadgeType: selectedVerificationBadgeType.type,
-                        verificationBadgeEndDate: selectedExpirationDate,
-                        verificationBadgeTypeAmount: selectedTotalPurchaseAmount
-                    },{
-                        headers: {Authorization: accessToken}
-                    })
-        
-                    setLoading(false);
+                    // recall the getverification badge function
+                    getVerificationBadge();
                 }
             }else{
                 setLoading(false);
@@ -451,7 +453,7 @@ const VerificationBadge = ({setShowHeader}) => {
         <Container>
             <InnerContainer>
                 <HeaderContainer>
-                    <IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />
+                    {deviceWidth>600&&<IoArrowBackOutline style={{cursor:'pointer'}} color="var(--twikVibe-light-text-color)" onClick={goBack} />}
                     Get Verified
                 </HeaderContainer>
 

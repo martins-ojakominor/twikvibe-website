@@ -9,10 +9,11 @@ import GoogleIcon from "../../assets/icons/google-icon.svg";
 import { TiWarningOutline } from "react-icons/ti";
 import { FaAngleLeft } from "react-icons/fa6";
 import { jwtDecode } from "jwt-decode";
-
+import { FaRegEye } from "react-icons/fa6";
+import { FaRegEyeSlash } from "react-icons/fa";
 
 const Container = styled.div`
-    // background-image: ${({ theme }) => (theme === 'dark' ? `url(${blackBackgroundImage})` : `url(${blackBackgroundImage})`)};
+    background-image: ${({ theme }) => (theme === 'dark' ? `url(${blackBackgroundImage})` : `url(${whiteBackgroundImage})`)};
     background-size: cover; 
     background-position: center; 
     // width: 100vw;
@@ -48,8 +49,8 @@ const InnerContainer = styled.div`
 
     }
 `;
-const LogoContainer = styled.div``;
-const Logo = styled.img``;
+// const LogoContainer = styled.div``;
+// const Logo = styled.img``;
 const WelcomeText = styled.h1`
     font-weight: 600;
     font-size: 18px;
@@ -66,7 +67,7 @@ const InputContainer = styled.label`
     display: flex;
     padding: 8px;
     background-color: var(--twikVibe-dark-grey-bg);
-    border-radius: 5px;
+    border-radius: 10px;
     border: 2px solid var(--twikVibe-dark-grey-bg);
     align-items: center;
     gap: px;
@@ -99,19 +100,23 @@ const Input = styled.input`
     border: none;
     padding: 5px;
     color: var(--twikVibe-light-text-color);
-    font-weight: 600;
+    font-weight: 500;
 `;
 
 const SignupButton = styled.button`
     width: 100%;
     padding: 15px;
-    // background: var(--twikVibe-brand-color);
+    background: var(--twikVibe-brand-color);
     border: none;
-    border-radius: 5px;
+    border-radius: 50px;
     cursor: pointer;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--twikvibe-white-color);
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 const LoginText = styled.div`
     font-size: 13px;
@@ -127,7 +132,7 @@ const CustomGoogleSignIn = styled.div`
     background: var( --twikVibe-light-theme-bg-color);
     text-align: center;
     padding: 15px;
-    border-radius: 5px;
+    border-radius: 50px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -158,7 +163,7 @@ const OrLine = styled.div`
     flex: 1;
     background: #5c5c5c;
 `;
-const ErrorContainer = styled.div`
+const MainError = styled.div`
     color:var(--twikvibe-white-color);
     background: var(--twikVibe-red-danger-zone-bg-color);
     padding: 10px;
@@ -168,10 +173,19 @@ const ErrorContainer = styled.div`
     align-items: center;
     gap: 10px;
 `;
+const ErrorContainer = styled.div`
+    color: var(--twikVibe-red-danger-zone-bg-color);
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+`;
 const BackButton = styled.div`
     padding: 15px;
     display: flex;
-    border-radius: 5px;
+    border-radius: 50px;
     align-items: center;
     cursor: pointer;
     font-size: 13px;
@@ -230,6 +244,10 @@ const Signuppage = ({ setShowHeader }) => {
     const [secondSection, setSecondSection] = useState(false);
     const [thirdSection, setThirdSection] = useState(false);
 
+    const selectedTheme = localStorage.getItem('selectedTheme')
+
+    const navigate = useNavigate();
+
 
     const [email, setEmail] = useState('')
     const [firstName, setFirstName] = useState('')
@@ -260,7 +278,6 @@ const Signuppage = ({ setShowHeader }) => {
         setShowHeader(false);
     },[setShowHeader])
 
-    const navigate = useNavigate();
 
     const onEmailChange = (data)=>{
         const value = data.target.value;
@@ -386,8 +403,7 @@ const Signuppage = ({ setShowHeader }) => {
             localStorage.setItem('userName', user.userName)
 
             // navigate to home page
-            // navigate('/activate-email')
-            window.location.href = '/activate-email';
+            navigate('/activate-email')
             setLoading(false)
         } catch (error) {
             // check for error
@@ -515,11 +531,11 @@ const Signuppage = ({ setShowHeader }) => {
         }
     } 
     return (
-        <Container>
+        <Container theme={selectedTheme}>
 
             <InnerContainer>
                 <WelcomeText>Find, Observe, Smatch and Vibe.</WelcomeText>
-                    {error&&<ErrorContainer><TiWarningOutline />{error}</ErrorContainer>}
+                    {error&&<MainError><TiWarningOutline />{error}</MainError>}
 
                     {firstSection&&!secondSection&&!thirdSection
                     ?<>
@@ -532,7 +548,7 @@ const Signuppage = ({ setShowHeader }) => {
                                     </div>}
                             </InputContainer>
 
-                            {emailError&&<ErrorContainer>{emailError}</ErrorContainer>}
+                            {emailError&&<ErrorContainer><TiWarningOutline />{emailError}</ErrorContainer>}
 
                             <InputContainer>
                                 <Input disabled={loading} value={firstName} onChange={(e)=>setFirstName(e.target.value)} placeholder="First name"/>
@@ -541,8 +557,12 @@ const Signuppage = ({ setShowHeader }) => {
                             <InputContainer>
                                 <Input disabled={loading} value={lastName} onChange={(e)=>setLastName(e.target.value)} placeholder="Last name"/>
                             </InputContainer>
+                            
 
-                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading?'not-allowed':'pointer'}} disabled={loading||userNameError||dataCheckLoading} onClick={checkEmailExists}>Continue</SignupButton>
+                            {/* show a grey button if the conditions arent met */}
+                            {email&&firstName&&lastName&&!emailError
+                                ?<SignupButton type="submit" style={{cursor: loading||userNameError||dataCheckLoading?'not-allowed':'pointer'}} disabled={loading||userNameError||dataCheckLoading} onClick={checkEmailExists}>Continue</SignupButton>
+                                :<SignupButton onClick={(e)=>e.stopPropagation()} type="button" style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Continue</SignupButton>}
                         </FormContainer>
                     </>
                     :!firstSection&&secondSection&&!thirdSection
@@ -555,17 +575,31 @@ const Signuppage = ({ setShowHeader }) => {
 
                             <InputContainer>
                                 <Input type={passwordHide?"password":"text"} disabled={loading} value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="Password"/>
-                                <div onClick={()=>setPasswordHide(prev=>!prev)}>{passwordHide?'show':'hide'}</div>
+                                <div style={{cursor: 'pointer'}} onClick={()=>setPasswordHide(prev=>!prev)}>{passwordHide?<FaRegEye />:<FaRegEyeSlash />}</div>
                             </InputContainer>
 
                             <InputContainer>
-                                <Input type={confirmPasswordHide?"password":"text"} disabled={loading} value={confirmPassword} onChange={(e)=>setConfirmPassword(e.target.value)} placeholder="Confirm password"/>
-                                <div onClick={()=>setConfirmPasswordHide(prev=>!prev)}>{confirmPasswordHide?'show':'hide'}</div>
+                                <Input type={confirmPasswordHide?"password":"text"} disabled={loading} value={confirmPassword} onChange={(e)=>{
+
+                                    // ceck if the passwords match as the user types
+                                    const value = e.target.value;
+                                    setConfirmPassword(value)
+                                    if(password&&value!==password){
+                                        setPasswordError('Passwords must match');
+                                    }else{
+                                        setPasswordError('');
+                                    }
+                                }} placeholder="Confirm password"/>
+                                <div style={{cursor: 'pointer'}} onClick={()=>setConfirmPasswordHide(prev=>!prev)}>{confirmPasswordHide?<FaRegEye />:<FaRegEyeSlash />}</div>
                             </InputContainer>
 
-                            {passwordError&&<ErrorContainer>{passwordError}</ErrorContainer>}
+                            {passwordError&&<ErrorContainer><TiWarningOutline />{passwordError}</ErrorContainer>}
+                            
 
-                            <SignupButton type="submit" style={{background: 'var(--twikVibe-brand-color)', cursor: loading||dataCheckLoading ?'not-allowed':'pointer'}} disabled={loading} onClick={checkPassword}>Continue</SignupButton>
+                            {/* show a grey button if the conditions arent met */}
+                            {password&&confirmPassword&&!passwordError
+                            ?<SignupButton type="submit" style={{ cursor: loading||dataCheckLoading ?'not-allowed':'pointer'}} disabled={loading} onClick={checkPassword}>Continue</SignupButton>
+                            :<SignupButton type="button"  onClick={(e)=>e.stopPropagation()} style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Continue</SignupButton>}
 
                             <BackButton onClick={()=>{
                                 setFirstSection(true);
@@ -589,8 +623,18 @@ const Signuppage = ({ setShowHeader }) => {
                             </InputContainer>
 
                             {userNameError&&<div style={{color:'red', fontSize: '13px', fontWeight:'500'}}>{userNameError}</div>}
-
-                            <SignupButton style={{background: 'var(--twikVibe-brand-color)', cursor: loading||userNameError||dataCheckLoading ?'not-allowed':'pointer'}} disabled={loading||userNameError||dataCheckLoading} type="submit" onClick={signUp}>{loading?<div><LoadingSpinnerElement style={{borderLeftColor:'var(--twikvibe-white-color)',borderTopColor:'var(--twikvibe-white-color)' }}/></div>: 'Sign Up'}</SignupButton>
+                            
+                            {loading
+                            ?<>
+                                <SignupButton style={{ cursor: 'not-allowed'}} disabled={loading} ><LoadingSpinnerElement style={{borderLeftColor:'var(--twikvibe-white-color)',borderTopColor:'var(--twikvibe-white-color)' }}/></SignupButton>
+                            </>
+                            :<>
+                                {/* show a grey button if the conditions arent met */}
+                                {userName&&!userNameError
+                                ?<SignupButton style={{ cursor: userNameError||dataCheckLoading||!userName ?'not-allowed':'pointer'}} disabled={loading||userNameError||dataCheckLoading||!userName} type="submit" onClick={signUp}>Sign Up</SignupButton>
+                                :<SignupButton type="button"  onClick={(e)=>e.stopPropagation()} style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Sign Up</SignupButton>}
+                            </>}
+                            
 
                             <BackButton onClick={()=>{
                                 setFirstSection(false);
@@ -611,7 +655,7 @@ const Signuppage = ({ setShowHeader }) => {
                     <OrLine/>
                 </OrSection>
 
-                <CustomGoogleSignIn ><GoogleIconCon><GoogleImage src={GoogleIcon}/></GoogleIconCon>Sign Up with Google</CustomGoogleSignIn>
+                <CustomGoogleSignIn onClick={()=>setIsGoogleSignUp()}><GoogleIconCon><GoogleImage src={GoogleIcon}/></GoogleIconCon>Sign Up with Google</CustomGoogleSignIn>
 
 
                 <LoginText>Already have an account? <Link className="transparent_click" style={{color:' var(--twikVibe-brand-color)'}} to='/login'>Login</Link></LoginText>

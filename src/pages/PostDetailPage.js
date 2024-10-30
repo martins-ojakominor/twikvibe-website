@@ -1,5 +1,4 @@
 import styled, { keyframes } from "styled-components";
-import { IoArrowBackOutline } from "react-icons/io5"
 import { SlOptionsVertical } from "react-icons/sl";
 import Comment from "../components/Comment"
 import {Link, useNavigate,useParams} from "react-router-dom"
@@ -154,28 +153,6 @@ const PostProfileParentContainer=styled.div`
 `;
 
 
-const PostDetailHeaderParentContainer =styled.div`
-    position:sticky;
-    top:0px;
-    padding: 20px 10px;
-    background:var(--twikVibe-dark-theme-bg-color);
-    backdrop-filter:blur(10px);
-    z-index: 10;
-
-
-`;
-
-const PostDetailsHeaderContainer = styled.div`
-    display:flex;
-    font-size:20px;
-    justify-content:space-between;
-    align-items:center;
-`;
-
-const PostDetailHeaderTxt=styled.h4`
-    font-size:14px;
-`;
-
 
 const PostProfilePicsCon= styled.div`
     background:grey;
@@ -189,13 +166,6 @@ const PostProfilePics= styled.img`
     width:100%;
     height:100%;
     object-fit: cover;
-`;
-
-const PostProfileContainer = styled.div`
-    display:flex;
-    align-items:center;
-    gap:1em;
-    justify-content:space-between;
 `;
 
 const PostProfileUserNameContainer = styled.div`
@@ -244,10 +214,6 @@ const ProfileDetailHover = styled.div`
 const PostTimeStamp = styled.div`
     font-size:13px;
     color:var(--twikVibe-light-theme-color);
-`;
-
-const MoreContainer = styled.div`
-    cursor: pointer;
 `;
 
 
@@ -366,13 +332,11 @@ const CommentParentTxt=styled.h4`
     font-size:15px;
 `;
 
-const CommentContainer=styled.div``;
-
 // comment input section 
-const CommentInputParentContainer =styled.div`
+const CommentInputParentContainer =styled.label`
     position:sticky;
     bottom:0px;
-    padding:20px;
+    padding:10px;
     background:var(--twikVibe-dark-theme-bg-color);
     border-style:solid;
     border-color:var(--twikVibe-dark-grey-bg);
@@ -380,6 +344,7 @@ const CommentInputParentContainer =styled.div`
     border-radius:5px;
     background-color: var(--twikVibe-dark-grey-bg);
     border-radius: 10px;
+    cursor: text;
 
     @media screen and (max-width: 600px){
         position: fixed;
@@ -398,6 +363,7 @@ const CommentInputBox =styled.input`
     font-size:14px;
     background: none;
     color: var(--twikVibe-light-text-color);
+    padding: 10px;
 `;
 
 const CommentInputContainer = styled.div`
@@ -406,9 +372,6 @@ const CommentInputContainer = styled.div`
     align-items:center;
 `;
 
-const IconCon = styled.div`
-    cursor: pointer;
-`;
 
 
 const rotate=keyframes`
@@ -461,7 +424,7 @@ const PayButton = styled.div`
     }
 `;
 
-const PostDetailPage = ({setShowHeader}) => {
+const PostDetailPage = ({setShowHeader, setShowBackButton}) => {
   // the checking of id will be done from the backend before sednign to the frontend
   // martins abeg no still vex 
     const { userName, postId } = useParams();
@@ -503,7 +466,10 @@ const PostDetailPage = ({setShowHeader}) => {
         // remove side bar 
         useEffect(()=>{
             setShowHeader(true)
-        },[setShowHeader])    
+
+            // hide mobile back button button
+            setShowBackButton(true)
+        },[setShowHeader, setShowBackButton])    
 
     const togglePostReaction = async({postId})=>{
 
@@ -519,7 +485,7 @@ const PostDetailPage = ({setShowHeader}) => {
           
 
         try {
-            const response = await axios.post(`${API_ROUTE}togglePostReaction?postId=${postId}`,
+            await axios.post(`${API_ROUTE}togglePostReaction?postId=${postId}`,
             {},
             {
                 headers: {Authorization: accessToken}
@@ -531,7 +497,7 @@ const PostDetailPage = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}togglePostReaction?postId=${postId}`,
+                    await axios.post(`${API_ROUTE}togglePostReaction?postId=${postId}`,
                         {},
                         {
                             headers: {Authorization: accessToken}
@@ -573,7 +539,7 @@ const PostDetailPage = ({setShowHeader}) => {
 
         try {
 
-            const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
+            await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
                 {},
                 {
                     headers: {Authorization: accessToken}
@@ -587,7 +553,7 @@ const PostDetailPage = ({setShowHeader}) => {
                 
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
+                    await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${userIamSubscribingToId}`,
                         {},
                         {
                             headers: {Authorization: accessToken}
@@ -863,7 +829,7 @@ const PostDetailPage = ({setShowHeader}) => {
         setLoadingSendComment(true)
 
         try {
-            const response = await axios.post(`${API_ROUTE}createComment`,
+            await axios.post(`${API_ROUTE}createComment`,
             {
                 commentContent,
                 postId
@@ -881,19 +847,7 @@ const PostDetailPage = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}createComment`,
-                        {
-                            commentContent,
-                            postId
-                        },
-                        {
-                            headers: {Authorization: accessToken}
-                        })
-            
-                        setLoadingSendComment(false)
-                        // fetch the comments
-                        getComments();
-                        setCommentContent('')
+                    createComment()
                 }
             }else{
                 console.log(error.response.data.error)
@@ -902,11 +856,6 @@ const PostDetailPage = ({setShowHeader}) => {
         }
     }
 
-    // function to go back to initial route or page 
-    const goBack=(e)=>{
-        e.preventDefault();
-        navigate(-1,{replace:true})
-    }
 
     return (
         <Container>
@@ -924,17 +873,7 @@ const PostDetailPage = ({setShowHeader}) => {
             // else, display the post if everything is fine
             :<PostDetailContainer>
 
-                {/* post comment header section  */}
-                <PostDetailHeaderParentContainer>
-                    <PostDetailsHeaderContainer>
-                        <IconCon onClick={goBack}>
-                            <IoArrowBackOutline />
-                        </IconCon>
-                        
-                        <PostDetailHeaderTxt>Comments</PostDetailHeaderTxt>
-                        <SlOptionsVertical style={{cursor:"pointer"}} />
-                    </PostDetailsHeaderContainer>
-                </PostDetailHeaderParentContainer>
+            
                 {/* render post component and pass data to component  */}
                 <MainPostContainer>
                     
@@ -962,6 +901,8 @@ const PostDetailPage = ({setShowHeader}) => {
 
                             <PostTimeStamp>{formatTime(post.timeStamp)}</PostTimeStamp>
                         </PostProfileUserNameContainer>
+
+                        <SlOptionsVertical  style={{cursor:"pointer", justifyContent:'flex-end', color:'var(--twikVibe-light-text-color)'}} />
                         
                 
                     </PostProfileParentContainer>
@@ -1041,7 +982,9 @@ const PostDetailPage = ({setShowHeader}) => {
                     {post.everyoneCanComment &&<CommentParentTxt>Comments ({comments.length})</CommentParentTxt>}
                     
                     {/* comment Component  */}
-                    <Comment commentsData={comments} setComments={setComments} postId={postId}/>
+                    {loadingComments
+                    ?'loading'
+                    :<Comment commentsData={comments} setComments={setComments} postId={postId}/>}
 
 
                     {/* comment section container  */}
@@ -1058,22 +1001,22 @@ const PostDetailPage = ({setShowHeader}) => {
                         </CommentInputContainer>
                         </CommentInputParentContainer>
 
-                        // check if only paid veivwers can comment
-                        )   :post.onlyPaidViewersCanComment  && hasPaid   ?   (
+                    // check if only paid veivwers can comment
+                    )   :post.onlyPaidViewersCanComment  && hasPaid   ?   (
 
-                            <CommentInputParentContainer>
-                                <CommentInputContainer>
-                                    <CommentInputBox  value={commentContent} onChange={(e)=>setCommentContent(e.target.value)} placeholder="What do you have to say ?" />
+                        <CommentInputParentContainer>
+                            <CommentInputContainer>
+                                <CommentInputBox  value={commentContent} onChange={(e)=>setCommentContent(e.target.value)} placeholder="What do you have to say ?" />
 
-                                    {loadingSendComment
-                                    ?<LoadingSpinnerElement/>
-                                    :<BsFillSendFill onClick={createComment} color="var(--twikVibe-light-text-color)" size={20} style={{cursor:"pointer"}}/>}
+                                {loadingSendComment
+                                ?<LoadingSpinnerElement/>
+                                :<BsFillSendFill onClick={createComment} color="var(--twikVibe-light-text-color)" size={20} style={{cursor:"pointer"}}/>}
 
-                                </CommentInputContainer>
-                            </CommentInputParentContainer>
-                        )   :   (
-                            <div style={{color:'var(--twikvibe-grey-color)', fontSize:'14px', textAlign: 'center', fontWeight:'600'}}>Comments are turned off for this post.</div>
-                        )}
+                            </CommentInputContainer>
+                        </CommentInputParentContainer>
+                    )   :   (
+                        <div style={{color:'var(--twikvibe-grey-color)', fontSize:'14px', textAlign: 'center', fontWeight:'600'}}>Comments are turned off for this post.</div>
+                    )}
                     
                 </PostCommentParentContainer>
 

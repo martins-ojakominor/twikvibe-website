@@ -1,5 +1,5 @@
-import styled from "styled-components";
-import { SlOptionsVertical } from "react-icons/sl";
+import styled, { keyframes } from "styled-components";
+import { BsThreeDotsVertical } from "react-icons/bs";
 import { AiOutlineDollar } from "react-icons/ai";
 import { AiOutlineHeart } from "react-icons/ai";
 import { Link } from "react-router-dom";
@@ -9,6 +9,7 @@ import axios from "axios";
 import { AiFillHeart } from "react-icons/ai"; // filed icon 
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
 import TipUser from "./TipUser";
+import { FiFlag, FiTrash2 } from "react-icons/fi";
 
 
 
@@ -125,6 +126,7 @@ const CommentParentContainer = styled.div`
     background-color: var(--twikVibe-dark-grey-bg);
     border-radius: 10px;
     padding: 10px;
+    position: relative;
 `;
 
 const CommentProfileBioContainer = styled.div`
@@ -196,6 +198,64 @@ const ReactionItem = styled.div`
     justify-content: center;
 `;
 
+const MoreContainer = styled.div`
+    cursor: pointer;
+`;
+
+const PostPopupContainer = styled.div`
+    position: absolute;
+    padding: 5px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+    // border: solid .2px var(--twikvibe-grey-color);
+    background: var(--twikVibe-dark-theme-color);
+    width: 180px;
+    top: 50px;
+    right: 10px;
+    z-index: 9;
+`;
+
+const PostPopupItem = styled.div`
+    padding: 15px;
+    border-radius: 10px;
+    background: var(--twikVibe-dark-theme-color);
+    color: var(--twikVibe-light-text-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    gap: 10px;
+
+    &:hover{
+        background: var(--twikVibe--darker-transparent-black-color);
+    }
+`;
+
+const rotate=keyframes`
+    from {
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg)
+    }
+`;
+
+const LoadingSpinnerElement=styled.div`
+    padding:5px;
+    background-color:transparent;
+    border-radius:100px;
+    width:2px;
+    height:2px;
+    border-style:solid;
+    border-left-color:var(--twikVibe-light-text-color);
+    border-top-color:var(--twikVibe-light-text-color);
+    border-width:3px;
+    border-right-color:rgba(214, 214, 212, 0.39);
+    border-bottom-color:rgba(214, 214, 212, 0.39);
+    transition:linear,500ms;
+    animation:${rotate} 1s linear infinite;
+    margin-left: 50px;
+`;
 const Comment = ({commentsData, setComments, postId}) => {
 
 
@@ -205,9 +265,9 @@ const Comment = ({commentsData, setComments, postId}) => {
 
     const [deleting, setDeleting] = useState(false);
 
-    const [showPostPopupIndex, setShowPostPopupIndex] = useState(null)
+    const [showCommentPopupIndex, setShowCommentPopupIndex] = useState(null)
 
-    const [showPostPopup, setShowPostPopup] = useState(false);
+    const [showCommentPopup, setShowCommentPopup] = useState(false);
 
     const [showTipUser, setShowTipUser] = useState({
         userName: null,
@@ -232,7 +292,7 @@ const Comment = ({commentsData, setComments, postId}) => {
         );
 
         try {
-            const response = await axios.post(`${API_ROUTE}toggleCommentReaction?commentId=${commentId}&&postId=${postId}`,
+            await axios.post(`${API_ROUTE}toggleCommentReaction?commentId=${commentId}&&postId=${postId}`,
             {},
             {
                 headers: {Authorization: accessToken}
@@ -244,7 +304,7 @@ const Comment = ({commentsData, setComments, postId}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}toggleCommentReaction?commentId=${commentId}&&postId=${postId}`,
+                    await axios.post(`${API_ROUTE}toggleCommentReaction?commentId=${commentId}&&postId=${postId}`,
                         {},
                         {
                             headers: {Authorization: accessToken}
@@ -271,29 +331,89 @@ const Comment = ({commentsData, setComments, postId}) => {
         }
     }
 
+    const deleteComment = async(commentId, index)=>{
+        setDeleting(true);
+        try {
+            await axios.delete(`${API_ROUTE}deleteComment?commentId=${commentId}`,{
+                headers: {Authorization: accessToken}
+            })
+
+            setDeleting(false);
+
+            // delete the posts from the array without refreshing
+            setComments((prevComments) => prevComments.filter((_, i) => i !== index));
+
+            // hide the popup 
+            setShowCommentPopup(prev=>!prev);
+
+
+        } catch (error) {
+            if(error.status === 403){
+                const { accessToken } = await refreshAccessToken();
+                
+
+                if(accessToken){
+                    await axios.delete(`${API_ROUTE}deleteComment?commentId=${commentId}`,{
+                        headers: {Authorization: accessToken}
+                    })
+
+                    setDeleting(false);
+                    // delete the posts from the array without refreshing
+                    setComments((prevComments) => prevComments.filter((_, i) => i !== index));
+
+                    // hide the popup 
+                    setShowCommentPopup(prev=>!prev);
+                }
+
+            }else{
+
+                console.log(error)
+                setDeleting(false);
+            }
+        }
+    }
+
     return (
-        <Container>
+        <Container onClick={()=>setShowCommentPopup(false)}>
             {
                 commentsData.map((comment, index)=>(
                     <CommentParentContainer key={index}>
 
                         {/* comment profile container  */}
                         <CommentParentProfileContainer>
-                        <CommentProfileContainer>
+                            <CommentProfileContainer>
 
-                            <Link className="transparent_click" to={`/@${comment.userName}`}>
-                                <CommentProfilePicsCon>
-                                    <PostProfilePics src={comment.profilePicture}/>
-                                </CommentProfilePicsCon>
-                            </Link>
-                            <CommentProfileBioContainer>
                                 <Link className="transparent_click" to={`/@${comment.userName}`}>
-                                    <CommentUserName>{comment.userName}</CommentUserName>
+                                    <CommentProfilePicsCon>
+                                        <PostProfilePics src={comment.profilePicture}/>
+                                    </CommentProfilePicsCon>
                                 </Link>
-                                <CommentTimestamp>{formatTime(comment.timeStamp)}</CommentTimestamp>
-                            </CommentProfileBioContainer>
-                        </CommentProfileContainer> 
-                        <SlOptionsVertical/>
+                                <CommentProfileBioContainer>
+                                    <Link className="transparent_click" to={`/@${comment.userName}`}>
+                                        <CommentUserName>{comment.userName}</CommentUserName>
+                                    </Link>
+                                    <CommentTimestamp>{formatTime(comment.timeStamp)}</CommentTimestamp>
+                                </CommentProfileBioContainer>
+                            </CommentProfileContainer> 
+
+                            {/* the three dots menu on the post item container ============================================================================================================ */}
+                            <MoreContainer onClick={(e)=>{
+                                e.stopPropagation();
+                                setShowCommentPopupIndex(index)
+                                setShowCommentPopup(prev=>!prev);
+                            }}>
+                                <BsThreeDotsVertical />
+                            </MoreContainer>
+                            
+                            {/* the posts popup for deleting */}
+                            {showCommentPopup&&showCommentPopupIndex===index&&
+                            <PostPopupContainer onClick={(e)=>e.stopPropagation()}>
+                                {/* show report button if the post is not mine */}
+                                {userName!==comment.userName&&<PostPopupItem><FiFlag style={{color: 'var(--twikvibe-grey-color)'}}/> Report</PostPopupItem>}
+                                {/* show delete button if the post is mine */}
+                                {userName===comment.userName&&<PostPopupItem onClick={()=>deleteComment(comment._id, index)}><FiTrash2 style={{color: 'var(--twikvibe-grey-color)'}}/> Delete {deleting&&<LoadingSpinnerElement/>}</PostPopupItem>}
+
+                            </PostPopupContainer>}
                         </CommentParentProfileContainer>
                         
 

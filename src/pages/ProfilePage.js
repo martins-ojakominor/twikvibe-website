@@ -18,9 +18,13 @@ import {CopyToClipboard} from 'react-copy-to-clipboard';
 import { GrStatusGood } from "react-icons/gr";
 import { IoClose } from "react-icons/io5";
 import { FaAngleRight } from "react-icons/fa6";
-import { IoArrowBackOutline } from "react-icons/io5"
 import Posts from "../components/Posts";
 import TipUser from "../components/TipUser";
+import { FaCheck } from "react-icons/fa6";
+import RegularBadge from "../assets/icons/regular_verification_badge.svg";
+import SilverBadge from "../assets/icons/silver_verification_badge.svg";
+import OrganisationBadge from "../assets/icons/business_verification_badge.svg";
+import PrideBadge from "../assets/icons/pride_verification_tag.svg";
 
 
 function shortenText(text, maxLength) {
@@ -56,21 +60,6 @@ const InnerProfileContainer = styled.div`
 
 `;
 
-
-const HeaderContainer = styled.div`
-    padding: 20px 10px;
-    background:var(--twikVibe-dark-theme-bg-color);
-    backdrop-filter:blur(10px);
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-`;
-const IconCon = styled.div`
-    cursor: pointer;
-`;
 const ProfileImageSection = styled.div`
     display: flex;
     justify-content: space-between;
@@ -173,7 +162,7 @@ const SendMessagePopupInput  = styled.textarea`
 `;
 const SendMessagePopupButton  = styled.button`
     padding: 10px;
-    border-radius: 10px;
+    border-radius: 50px;
     background: var(--twikVibe-brand-color);
     color: var(--twikvibe-white-color);
     cursor: pointer;
@@ -182,6 +171,10 @@ const SendMessagePopupButton  = styled.button`
     display: flex;
     align-items: center;
     justify-content: center;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 
 const ReportContainerBackground = styled.div`
@@ -195,6 +188,8 @@ const ReportContainerBackground = styled.div`
     justify-content: center;
     align-items: center;
     z-index: 11;
+
+    padding: 10px;
 `;
 const ReportContainer = styled.div`
     background: var(--twikVibe-dark-grey-bg);
@@ -242,14 +237,53 @@ const ReportItem = styled.div`
 
     }
 `;
+
+const ProfileNameContainer = styled.div`
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    position: relative;
+`;
+
+const UsernameContainer = styled.h4`
+    color:var(--twikVibe-light-theme-color);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+
+`;
+
+
+const VerficationImageContainer = styled.div`
+    position: relative;
+    width: 18px;
+    height: 18px;
+`;
+const VerficationImage = styled.img`
+    width: 100%;
+    height:100%;
+`;
+const Check = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+`;
+
 const UserFullName = styled.div`
+    color: var(--twikvibe-grey-color);
+    font-size: 15px;
+`;
+const Username = styled.div`
     color: var(--twikVibe-light-text-color);
     font-size: 18px;
     font-weight: 600;
-`;
-const Username = styled.div`
-    color: var(--twikvibe-grey-color);
-    font-size: 15px;
 `;
 const Bio = styled.div`
     color: var(--twikVibe-light-text-color);
@@ -310,17 +344,21 @@ const SubscribeButton = styled.div`
     // background: var(--twikVibe-light-theme-bg-color);
     padding: 10px;
     flex: 1;
-    border-radius: 10px;
+    border-radius: 50px;
     text-align: center;
     cursor: pointer;
     font-size: 15px;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 const TipButton = styled.div`
     // background: var(--twikVibe-dark-grey-bg);
     color: var(--twikVibe-light-text-color);
     border: solid .2px var(--twikvibe-grey-color);
     padding: 9.5px;
-    border-radius: 10px;
+    border-radius: 50px;
     flex: 1;
     cursor: pointer;
     text-align: center;
@@ -333,17 +371,21 @@ const WithdrawButton = styled.div`
     // background: var(--twikVibe-light-theme-bg-color);
     padding: 10px;
     flex: 1;
-    border-radius: 10px;
+    border-radius: 50px;
     text-align: center;
     cursor: pointer;
     font-size: 15px;
+
+    &:hover{
+        background: var(--twikVibe-brand-hover-color);
+    }
 `;
 const TopUpButton = styled.div`
     // background: var(--twikVibe-dark-grey-bg);
     color: var(--twikVibe-light-text-color);
     border: solid .2px var(--twikvibe-grey-color);
     padding: 9.5px;
-    border-radius: 10px;
+    border-radius: 50px;
     flex: 1;
     cursor: pointer;
     text-align: center;
@@ -375,12 +417,7 @@ const PostMediaButton = styled.div`
 
 
 const PostsContainer = styled.div`
-    width: 500px;
-    margin: auto;
-
-    @media screen and (max-width: 600px){
-        width: auto;
-    }
+    // padding: 10px;
 `;
 
 
@@ -551,7 +588,7 @@ const ProfilePage = ({setShowHeader}) => {
 
 
     // this one fetches the data for the posts user data
-    const getMyUserProfile = useCallback(async({userId})=>{
+    const getPostsUserProfile = useCallback(async({userId})=>{
         try {
             const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`,{
                 headers: {Authorization: accessToken}
@@ -569,17 +606,6 @@ const ProfilePage = ({setShowHeader}) => {
         }
     },[accessToken])
 
-    const getPostComments = useCallback(async(postId) => {
-        try {
-            const response = await axios.get(`${API_ROUTE}getComments?postId=${postId}`, {
-                headers: { Authorization: accessToken },
-            });
-            return response.data; // Assuming response.data is an array of comments
-        } catch (error) {
-            console.error("Error fetching comments:", error);
-            return [];
-        }
-    }, [accessToken]);
 
     const getUserPosts = useCallback(async(userWhosePostWeWantToGetId)=>{
         try {
@@ -589,47 +615,17 @@ const ProfilePage = ({setShowHeader}) => {
 
             
             if (response.data.postsWithPaymentStatus.length) {
-                console.log('fetching posts')
                 const userData = await Promise.all(
                     response.data.postsWithPaymentStatus.map(async (post) => {
-                        const userProfile = await getMyUserProfile({ userId: post.userId });
-                        
-                        // Get comments for this post
-                        const comments = await getPostComments(post._id);
-                        
-                        // Fetch user profiles for each comment's userId
-                        const commentData = await Promise.all(
-                            comments.map(async (comment) => {
-                                const commentUserProfile = await getMyUserProfile({ userId: comment.userId });
-                                return {
-                                    ...comment,
-                                    profilePicture: commentUserProfile.profilePicture,
-                                    subscribers: commentUserProfile.subscribers,
-                                };
-                            })
-                        );
-    
-                        // Filter comments where the logged-in user is subscribed to the commenter
-                        const subscribedComments = commentData.filter(comment =>
-                            comment.subscribers.includes(userId)
-                        );
-    
-                        // Get profile pictures of first 3 subscribed commenters
-                        const firstThreeProfilePics = subscribedComments
-                            .slice(0, 3)
-                            .map(comment => comment.profilePicture);
-    
-                        // Add comments count and the profile pictures to the post data
+                        const userProfile = await getPostsUserProfile({ userId: post.userId });
                         return {
                             ...post,
                             userName: userProfile.userName,
-                            fullName: userProfile.fullName,
-                            profilePicture: userProfile.profilePicture,
+                            fullName: userProfile.fullName, // Attach the fetched full name to the chat
+                            profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
                             subscribers: userProfile.subscribers,
                             hasVerificationBadge: userProfile.hasVerificationBadge,
                             verificationBadgeType: userProfile.verificationBadgeType,
-                            commentsCount: comments.length,
-                            firstThreeCommenters: firstThreeProfilePics,
                         };
                     })
                 );
@@ -647,70 +643,13 @@ const ProfilePage = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.get(`${API_ROUTE}getUserPosts?userWhosePostWeWantToGetId=${userWhosePostWeWantToGetId}`,{
-                        headers: {Authorization: accessToken}
-                    })
-                    
-                    if (response.data.postsWithPaymentStatus.length) {
-                        console.log('fetching posts')
-                        const userData = await Promise.all(
-                            response.data.postsWithPaymentStatus.map(async (post) => {
-                                const userProfile = await getMyUserProfile({ userId: post.userId });
-                                
-                                // Get comments for this post
-                                const comments = await getPostComments(post._id);
-                                
-                                // Fetch user profiles for each comment's userId
-                                const commentData = await Promise.all(
-                                    comments.map(async (comment) => {
-                                        const commentUserProfile = await getMyUserProfile({ userId: comment.userId });
-                                        return {
-                                            ...comment,
-                                            profilePicture: commentUserProfile.profilePicture,
-                                            subscribers: commentUserProfile.subscribers,
-                                        };
-                                    })
-                                );
-            
-                                // Filter comments where the logged-in user is subscribed to the commenter
-                                const subscribedComments = commentData.filter(comment =>
-                                    comment.subscribers.includes(userId)
-                                );
-            
-                                // Get profile pictures of first 3 subscribed commenters
-                                const firstThreeProfilePics = subscribedComments
-                                    .slice(0, 3)
-                                    .map(comment => comment.profilePicture);
-            
-                                // Add comments count and the profile pictures to the post data
-                                return {
-                                    ...post,
-                                    userName: userProfile.userName,
-                                    fullName: userProfile.fullName,
-                                    profilePicture: userProfile.profilePicture,
-                                    subscribers: userProfile.subscribers,
-                                    hasVerificationBadge: userProfile.hasVerificationBadge,
-                                    verificationBadgeType: userProfile.verificationBadgeType,
-                                    commentsCount: comments.length,
-                                    firstThreeCommenters: firstThreeProfilePics,
-                                };
-                            })
-                        );
-        
-                        console.log(userData)
-            
-                        setPosts(userData);
-            
-                    }
-                    setLoadingPosts(false)
+                    getUserPosts()
                 }
             }else{
                 console.log(error)
             }
         }
-    },[accessToken, getMyUserProfile])
-
-    
+    },[accessToken, getPostsUserProfile])
 
     const handlesubscribeScaleClick = () => {
         // Increase the scale on click
@@ -806,32 +745,8 @@ const ProfilePage = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.get(`${API_ROUTE}getUserByUsername?userWhoseAccountWeWantToGetUserName=${cleanUsername}`,{
-                        headers: {Authorization: accessToken}
-                    })
-
-                    // check if the profile is mine
-                    if(response.data.returnWithoutPassword._id===userId){
-                        setIsMyProfile(true)
-                    }else{
-                        setIsMyProfile(false)
-                    }
-
-                    // check if user is subscribed
-                    if(response.data.returnWithoutPassword.subscribers.includes(userId)){
-                        setIsSubscribed(true);
-                    }else{
-                        setIsSubscribed(false);
-                    }
-
-                    // check if i blocked this user
-                    setIblockedThisUser(response.data.iBlockedThisUser)
-    
-                    setUser(response.data)
-                    setLoading(false)
-                    // fetch the users posts after getting the user data
-                    await getUserPosts(response.data.returnWithoutPassword._id)
-
+                    // recall the get uset funtion
+                    getUserProfile();
                     
                 }
             }else if(error.status === 404){
@@ -855,7 +770,7 @@ const ProfilePage = ({setShowHeader}) => {
         
         try {
 
-            const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${user.returnWithoutPassword._id}`,
+            await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${user.returnWithoutPassword._id}`,
                 {},
                 {
                     headers: {Authorization: accessToken}
@@ -871,7 +786,7 @@ const ProfilePage = ({setShowHeader}) => {
                 
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${user.returnWithoutPassword._id}`,
+                    await axios.post(`${API_ROUTE}toggleSubscribeToUser?userIamSubscribingToId=${user.returnWithoutPassword._id}`,
                         {},
                         {
                             headers: {Authorization: accessToken}
@@ -895,7 +810,7 @@ const ProfilePage = ({setShowHeader}) => {
     const toggleBlockUser = async()=>{
         setLoadingBlock(true);
         try {
-            const response = await axios.post(`${API_ROUTE}toggleBlockUser?blockedUserId=${user.returnWithoutPassword._id}`,
+            await axios.post(`${API_ROUTE}toggleBlockUser?blockedUserId=${user.returnWithoutPassword._id}`,
             {},
             {
                 headers: {Authorization: accessToken}
@@ -909,14 +824,7 @@ const ProfilePage = ({setShowHeader}) => {
                 
 
                 if(accessToken){
-                const response = await axios.post(`${API_ROUTE}toggleBlockUser?blockedUserId=${user.returnWithoutPassword._id}`,
-                    {},
-                    {
-                        headers: {Authorization: accessToken}
-                    });
-
-                    setIblockedThisUser(prev=>!prev)
-                    setLoadingBlock(false);
+                    toggleBlockUser()
                     
                 }
             }else{
@@ -931,7 +839,7 @@ const ProfilePage = ({setShowHeader}) => {
         setLoadingSendingReport(true);
         setReportIndex(index);
         try {
-            const response = await axios.post(`${API_ROUTE}reportUser`,
+            await axios.post(`${API_ROUTE}reportUser`,
             {
                 reportedUserId: user.returnWithoutPassword._id,
                 complaint: reportReason
@@ -947,17 +855,8 @@ const ProfilePage = ({setShowHeader}) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if(accessToken){
-                    const response = await axios.post(`${API_ROUTE}reportUser`,
-                    {
-                        reportedUserId: user.returnWithoutPassword._id,
-                        complaint: reportReason
-                    },
-                    {
-                        headers: {Authorization: accessToken}
-                    });
-
-                    setLoadingSendingReport(false);
-                    setOpenReportModal(prev=>!prev)
+                    // recall the report userfunctin after refresh accestoknen
+                    reportUser({reportReason: reportReason, index: index})
                 }
             }else{
                 console.log()
@@ -972,9 +871,7 @@ const ProfilePage = ({setShowHeader}) => {
         document.body.style.overflow = 'auto';
     }
 
-    const goBack=()=>{
-        navigate(-1);
-    }
+
 
     const handleInputChange = (e)=>{
         const value = e.target.value;
@@ -1052,12 +949,7 @@ const ProfilePage = ({setShowHeader}) => {
                 this user is suspended
             </IsSuspendedContainer>
             :<ProfileContainer>
-                <HeaderContainer>
-                    <IconCon onClick={goBack}>
-                        <IoArrowBackOutline />
-                    </IconCon>
-                </HeaderContainer>
-
+               
 
                 {/* the section under the header */}
                 <InnerProfileContainer>
@@ -1111,9 +1003,34 @@ const ProfilePage = ({setShowHeader}) => {
                         </ProfileTopIconsContainer>
 
                     </ProfileImageSection>
+                    
 
-                    <UserFullName>{user.returnWithoutPassword.fullName}</UserFullName>
-                    <Username>@{user.returnWithoutPassword.userName}</Username>
+                    {/* user name starts here */}
+
+                    <ProfileNameContainer>
+                        
+
+                        <UsernameContainer>
+                            
+                            <Username>@{user.returnWithoutPassword.userName}</Username>
+
+
+                            {/* verification badge */}
+
+                            {/* check if this user has purchased a verification badge first */}
+                            {user.returnWithoutPassword.hasVerificationBadge&&
+                            <VerficationImageContainer>
+
+                                {/* get the exact verification badge type the user has if they have a verification badge */}
+                                <VerficationImage src={user.returnWithoutPassword.verificationBadgeType==='regular'?RegularBadge : user.returnWithoutPassword.verificationBadgeType==='silver'?SilverBadge : user.returnWithoutPassword.verificationBadgeType==='organisation'? OrganisationBadge : user.returnWithoutPassword.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
+                                <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
+                            </VerficationImageContainer>}
+                        </UsernameContainer>
+
+                        <UserFullName>{user.returnWithoutPassword.fullName}</UserFullName>
+                    </ProfileNameContainer>
+                    
+                    
                     {user.returnWithoutPassword.about&&<Bio>{user.returnWithoutPassword.about}</Bio>}
 
                     {/* analytics sections followers,  */}
@@ -1227,7 +1144,8 @@ const ProfilePage = ({setShowHeader}) => {
             </ReportContainerBackground>}
 
             {/* the background that closes any open modal */}
-            {showProfilePopupContainer||showSendMMessagePopup?<PopupBackground onClick={()=>{setShowProfilePopupContainer(false); setShowsendmessagePopup(prev=>!prev);}}/>:null}
+            {showProfilePopupContainer?<PopupBackground onClick={()=>{setShowProfilePopupContainer(false);}}/>:null}
+            {showSendMMessagePopup?<PopupBackground onClick={()=>{setShowsendmessagePopup(prev=>!prev);}}/>:null}
             
             {/* tip user modal */}
             {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}

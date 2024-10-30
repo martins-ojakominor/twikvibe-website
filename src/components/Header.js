@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components"
 import NavButton from "./NavButton";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import { IoMdPerson } from "react-icons/io";
 import { RiMessage3Line } from "react-icons/ri";
 import { BsStars } from "react-icons/bs";
 import { IoMdNotifications } from "react-icons/io";
+import { IoArrowBackOutline } from "react-icons/io5"
 import { FaPlus } from "react-icons/fa6";
 
 const Container = styled.div`
@@ -46,7 +47,7 @@ const LogoContainer = styled.div`
         transform: scale(1.9);
     }
 `;
-const Logo = styled.img``;
+// const Logo = styled.img``;
 const NavigationContainer = styled.div`
     display: flex;
     align-items: center;
@@ -75,7 +76,7 @@ const MenuContainer = styled.div`
 const MobileContainer = styled.div`
     display: none;
     justify-content: space-between;
-    padding: 10px;
+    padding: 20px 10px;
     background: var(--twikVibe-dark-theme-bg-color);
     
 
@@ -90,6 +91,24 @@ const MobileLogoCon = styled.div`
 `;
 
 
+const MobileMenuContainer = styled.div`
+    position: fixed;
+    bottom: 100px;
+    left: 20px;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 100%;
+    z-index: 12;
+    background: var(--twikVibe-brand-color);
+    box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+`;
+const IconCon = styled.div`
+    cursor: pointer;
+`;
+
 
 
 
@@ -98,6 +117,7 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
     const [menuColor, setMenuColor] = useState(null);
+    const navigate = useNavigate();
     
 
     const userName = localStorage.getItem('userName');
@@ -135,6 +155,9 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
     }else{
         document.body.style.overflow = 'auto';
     }
+    const goBack=()=>{
+        navigate(-1);
+    }
 
     return (
         <Container>
@@ -169,7 +192,15 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
 
             {/* header for mobile */}
             <MobileContainer>
-                <div></div>
+                
+
+                {/* check if the back button is set to true in the current page else show anempty div */}
+                {showBackButton
+                ?<IconCon onClick={goBack}>
+                    <IoArrowBackOutline color="var(--twikVibe-light-text-color)" size={20} />
+                </IconCon>
+
+                :<div/>}
 
                 <Link className='transparent_click' to='/'>
                     <MobileLogoCon style={{transform: `scale(${logoScale})`}} onClick={handleLogoClick}>
@@ -178,6 +209,13 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
                 </Link>
 
                 <div></div>
+
+
+
+
+                <MobileMenuContainer style={{ transform: `scale(${menuScale})`, color: menuColor&&menuColor }} onClick={handleMenuClick}>
+                    <BsStars color="var(--twikvibe-white-color)" size={25}/>
+                </MobileMenuContainer>
 
             </MobileContainer>
             
