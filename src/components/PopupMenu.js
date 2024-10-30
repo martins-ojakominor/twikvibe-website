@@ -18,9 +18,9 @@ const Container = styled.div`
 const ThemeToggle = styled.div`
     display: block;
 
-    // @media screen and (max-width: 600px){
-    //     display: none;
-    // }
+    @media screen and (max-width: 600px){
+        display: none;
+    }
 `;
 
 const PopupMenu = ({setPopupMenuOpen}) => {

@@ -17,7 +17,7 @@ const Container = styled.div`
 const PostContainer = styled.div`
     width: 530px;
     margin: auto;
-    padding: 20px;
+    padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -614,7 +614,8 @@ const Createpostpage = ({setShowHeader}) => {
                                 {file.type.startsWith('image/') ? (
                                     <ImageAndVideoPreviewImage src={file.src} alt={`Preview ${index}`} />
                                 ) : file.type.startsWith('video/') ? (
-                                    <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
+                                    <video style={{width:'100%', height:'100%'}}>
+                                    {/* <video style={{width:'100%', height:'100%'}} autoPlay loop controls> */}
                                     <source src={file.src} type={file.type} />
                                     Your browser does not support the video tag.
                                     </video>
