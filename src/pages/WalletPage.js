@@ -110,7 +110,6 @@ align-items:center;
 gap:0.9em;
 `;
 
-const TransactionLogoContainer = styled.div``;
 
 const TransactionParentStatusTxtContainer=styled.div`
 display:flex;

@@ -126,6 +126,7 @@ const Homepage = ({setShowBackButton, setShowHeader, storedHomepageScrollPositio
 
     
     const getPosts = useCallback(async () => {
+        console.log('fetching posts...')
         try {
             const response = await axios.get(`${API_ROUTE}getLatestPosts`, {
                 headers: { Authorization: accessToken },
@@ -173,6 +174,8 @@ const Homepage = ({setShowBackButton, setShowHeader, storedHomepageScrollPositio
     
 
     const getPopularUsersWithVerificationBadge = useCallback(async()=>{
+
+        console.log('fetching...')
         try {
             const response = await axios.get(`${API_ROUTE}getPopularUsersWithVerificationBadge`,{
                 headers: {Authorization: accessToken}
@@ -226,8 +229,12 @@ const Homepage = ({setShowBackButton, setShowHeader, storedHomepageScrollPositio
         }else{
 
             // call new posts if there are no already stored posts in the state
-            getPosts();
-            getPopularUsersWithVerificationBadge();
+
+            if(!storedHomepagePosts){
+                getPosts();
+                getPopularUsersWithVerificationBadge();
+            }
+            
         }
         
     },[ getPosts, getPopularUsersWithVerificationBadge, scrollToPosition, showPosts, storedHomepagePopularUsers, storedHomepagePosts])
