@@ -58,12 +58,13 @@ const InputContainer = styled.label`
 const Input = styled.input`
     flex: 1;
     width: 100%:
-    font-size: 16px;
     background: none;
     border: none;
     padding: 5px;
     color: var(--twikVibe-light-text-color);
-    font-weight: 500;
+    background-color: transparent;
+    font-size: 16px;
+    // font-weight: 500;
 `;
 
 const ActionButton = styled.button`

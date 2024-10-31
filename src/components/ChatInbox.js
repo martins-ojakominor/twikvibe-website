@@ -170,9 +170,11 @@ const SearchInput = styled.input`
     padding: 5px;
     border: none;
     background: none;
-    font-size: 16px;
     flex: 1;
-    color: var(--twikVibe-light-text-color)
+    color: var(--twikVibe-light-text-color);
+    background-color: transparent;
+    font-size: 16px;
+    // font-weight: 500;
 `;
 
 const InboxListContainr = styled.div`
@@ -358,13 +360,15 @@ const MessageInputContainer = styled.div`
 `;
 const MessageInput = styled.textarea`
     width: 100%;
-    font-size: 16px;
     color: var(--twikVibe-light-text-color);
     background: none;
     border: none;
     resize: none !important;
     draggable: false !important; 
     max-height: 100px;
+    background-color: transparent;
+    font-size: 16px;
+    // font-weight: 500;
     // padding: 1px;
     // background: blue;
 `;

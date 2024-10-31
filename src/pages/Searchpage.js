@@ -37,12 +37,14 @@ const SearchInputContainer = styled.form`
     top: 0;
 `;
 const SearchInput = styled.input`
-    font-size: 16px;
     color: var(--twikVibe-light-text-color);
     background: none;
     border: none;
     padding: 5px;
     width: 100%;
+    background-color: transparent;
+    font-size: 16px;
+    // font-weight: 500;
 `;
 const SearchButton = styled.button`
     background: none;

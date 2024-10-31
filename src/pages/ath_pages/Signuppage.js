@@ -99,7 +99,9 @@ const Input = styled.input`
     border: none;
     padding: 5px;
     color: var(--twikVibe-light-text-color);
+    background-color: transparent;
     font-size: 16px;
+    // font-weight: 500;
 `;
 
 const SignupButton = styled.button`

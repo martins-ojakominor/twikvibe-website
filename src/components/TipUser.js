@@ -115,10 +115,10 @@ const TipInput = styled.input`
     border-radius: 10px;
     flex: 1;
     width: 100%:
-    font-size: 16px;
     border: none;
     color: var(--twikVibe-light-text-color);
     font-weight: 500;
+    font-size: 16px;
 `;
 
 const DeductedText = styled.div`

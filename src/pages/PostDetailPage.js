@@ -360,10 +360,12 @@ const CommentInputBox =styled.input`
     width: 100%;
     border-radius:5px;
     border: none;
-    font-size:14px;
     background: none;
     color: var(--twikVibe-light-text-color);
     padding: 10px;
+    background-color: transparent;
+    font-size: 16px;
+    // font-weight: 500;
 `;
 
 const CommentInputContainer = styled.div`
