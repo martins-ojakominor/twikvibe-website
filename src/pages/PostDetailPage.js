@@ -939,8 +939,9 @@ const PostDetailPage = ({setShowHeader, setShowBackButton}) => {
                                                 {file && file.pinataUrl && (file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png')) ? (
                                                     <PostContentImg src={file.pinataUrl} alt={`post ${index}`}/>
                                                 )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
-                                                    <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
-                                                        <source src={file.pinataUrl} type={file.pinataUrl} />
+                                                    // <video style={{width:'100%', height:'100%'}}>
+                                                    <video style={{width:'100%', height:'100%', objectFit:'cover'}} autoPlay loop controls>
+                                                        <source src={file.pinataUrl}  />
                                                         Your browser does not support the video tag.
                                                     </video>
                                                 ) : null}

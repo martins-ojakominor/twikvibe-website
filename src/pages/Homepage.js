@@ -152,6 +152,8 @@ const Homepage = ({setShowBackButton, setShowHeader, storedHomepageScrollPositio
 
     
                 setPosts(userData);
+
+                console.log(userData)
     
                 // Optionally store posts in local storage or state
                 setStoredHomepagePosts(userData);

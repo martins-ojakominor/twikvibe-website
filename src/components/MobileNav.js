@@ -5,7 +5,7 @@ import { FiSearch } from "react-icons/fi";
 import { IoMdPerson } from "react-icons/io";
 import { RiMessage3Line } from "react-icons/ri";
 import { IoMdNotifications } from "react-icons/io";
-import { BsStars } from "react-icons/bs";
+import { FaPlus } from "react-icons/fa6";
 
 const Container = styled.div`
     display: flex;
@@ -31,7 +31,7 @@ const MobileNav = ({unreadChatCount, showBackButton, setShowChat, popupmenuOpen,
         <Container>
             <MobileNavButton icon={<RiHomeSmile2Fill size={25}/>} link='/'/>
             <MobileNavButton icon={<FiSearch size={25}/>} link='/search'/>
-            <MobileNavButton icon={<BsStars size={25}/>} link='/create'/>
+            <MobileNavButton icon={<FaPlus size={25}/>} link='/create'/>
             <MobileNavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} setShowChat={setShowChat}/>
             <MobileNavButton icon={<IoMdNotifications size={25}/>} grey={'var(--twikvibe-grey-color)'} totalUnreadNotifications={totalUnreadNotifications} setShowNotifications={setShowNotifications}/>
             <MobileNavButton icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>

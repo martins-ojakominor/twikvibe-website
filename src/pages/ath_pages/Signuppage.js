@@ -95,12 +95,11 @@ const DotCom = styled.div`
 const Input = styled.input`
     flex: 1;
     width: 50%:
-    font-size: 16px;
     background: none;
     border: none;
     padding: 5px;
     color: var(--twikVibe-light-text-color);
-    font-weight: 500;
+    font-size: 16px;
 `;
 
 const SignupButton = styled.button`
