@@ -71,8 +71,8 @@ function detectAndConvertLinks(text) {
     });
 }
 
-// const socket = io('https://twikvibe-node.onrender.com');
-const socket = io('http://localhost:5000');
+const socket = io('https://twikvibe-node.onrender.com');
+// const socket = io('http://localhost:5000');
 
 function shortenText(text, maxLength) {
     if (text.length > maxLength) {
