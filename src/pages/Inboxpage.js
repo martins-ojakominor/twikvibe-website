@@ -190,6 +190,9 @@ const InboxLasTime = styled.div`
     font-size: 12px;
     font-weight: 500;
     color: var(--twikvibe-grey-color);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 `;
 
 
@@ -451,6 +454,19 @@ const ShimmeringMessage = styled.div`
     }
 `;
 
+const UnreadContainer = styled.div`
+    padding: 0px 4px;
+    height: 16px;
+    border-radius: 20px;
+    background: var(--twikVibe-brand-color);
+    color: var(--twikvibe-white-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    border: solid 2px var(--twikVibe-dark-theme-bg-color);
+    
+`;
 
 
 const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWidth, setShowPopupMenuButton}) => {
@@ -743,12 +759,19 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
                                 <InboxImage src={chat.profilePicture} alt="profile"/>
                             </InboxImageCon>
                             <TextCon>
-                                <InboxName>{shortenText(chat.fullName, 15)}</InboxName>
+                                <InboxName>{shortenText(chat.fullName, 20)}</InboxName>
                                 <InboxLastMessage>{shortenText(chat.lastMessage.content,15)}</InboxLastMessage>
                             </TextCon>
                         </InboxImageAndTextCon>
+                        
 
-                        <InboxLasTime>{formatDateTime(chat.lastMessage.timestamp)} {chat.unreadCount > 0 && chat.lastMessage.receiver===userId && <span> ({chat.unreadCount} unread)</span>}</InboxLasTime>
+                        {/* time last message was sent and the unread chat count */}
+                        <InboxLasTime>
+                            {/* the date sent  */}
+                            {formatDateTime(chat.lastMessage.timestamp)} 
+                            {/* unread chat count */}
+                            {chat.unreadCount > 0 && chat.lastMessage.receiver===userId && <div style={{display:'flex', justifyContent:'flex-end'}}> <UnreadContainer> {chat.unreadCount}</UnreadContainer></div>}
+                        </InboxLasTime>
                     </InboxItem>
                 ))}
                 </InboxListContainr>:null}

@@ -126,6 +126,8 @@ function App() {
 
             // Update the unread count state
             setUnreadChatCount(totalUnread);
+
+            console.log(totalUnread)
         } catch (error) {
             console.error('Error fetching unread count', error);
         }
@@ -176,7 +178,7 @@ function App() {
             {showSplashScreen
             ?<SplashScreen setShowSplashScreen={setShowSplashScreen}/> 
             :<>
-                {showHeader&&<Header showPopupMenuButton={showPopupMenuButton} setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} showBackButton={showBackButton}/>}
+                {showHeader&&<Header setHideMobileNav={setHideMobileNav} showPopupMenuButton={showPopupMenuButton} setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} showBackButton={showBackButton}/>}
                 <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}

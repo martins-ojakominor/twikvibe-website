@@ -112,7 +112,7 @@ const IconCon = styled.div`
 
 
 
-const Header = ({ showPopupMenuButton, unreadChatCount, showBackButton, popupmenuOpen, setPopupMenuOpen, totalUnreadNotifications, setShowNotifications }) => {
+const Header = ({ setHideMobileNav, showPopupMenuButton, unreadChatCount, showBackButton, popupmenuOpen, setPopupMenuOpen, totalUnreadNotifications, setShowNotifications }) => {
 
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
@@ -173,14 +173,14 @@ const Header = ({ showPopupMenuButton, unreadChatCount, showBackButton, popupmen
 
                 <NavigationContainer>
                     
-                    <NavButton icon={<RiHomeSmile2Fill size={25}/>} link='/'/>
-                    <NavButton icon={<FiSearch size={25}/>} link='/search'/>
-                    <NavButton icon={<FaPlus size={25}/>} link='/create'/>
+                    <NavButton setHideMobileNav={setHideMobileNav} icon={<RiHomeSmile2Fill size={25}/>} link='/'/>
+                    <NavButton setHideMobileNav={setHideMobileNav} icon={<FiSearch size={25}/>} link='/search'/>
+                    <NavButton setHideMobileNav={setHideMobileNav} icon={<FaPlus size={25}/>} link='/create'/>
 
                     {/* pass the unreadchatcount to th enavbutton to show it  */}
-                    <NavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} link='/inbox'/>
-                    <NavButton icon={<IoMdNotifications size={25}/>} grey={'var(--twikvibe-grey-color)'} totalUnreadNotifications={totalUnreadNotifications} setShowNotifications={setShowNotifications}/>
-                    <NavButton icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
+                    <NavButton setHideMobileNav={setHideMobileNav} icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} link='/inbox'/>
+                    <NavButton setHideMobileNav={setHideMobileNav} icon={<IoMdNotifications size={25}/>} grey={'var(--twikvibe-grey-color)'} totalUnreadNotifications={totalUnreadNotifications} setShowNotifications={setShowNotifications}/>
+                    <NavButton setHideMobileNav={setHideMobileNav} icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
 
                 </NavigationContainer>
 
