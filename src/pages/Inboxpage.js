@@ -198,7 +198,7 @@ const InboxLasTime = styled.div`
 
 const MessageContainer = styled.div`
     // flex: 2;
-    height: 80vh;
+    height: 95vh;
     overflow: auto;
     display: flex;
     flex-direction: column;
