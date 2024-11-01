@@ -112,7 +112,7 @@ const IconCon = styled.div`
 
 
 
-const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, setPopupMenuOpen, totalUnreadNotifications, setShowNotifications }) => {
+const Header = ({ showPopupMenuButton, unreadChatCount, showBackButton, popupmenuOpen, setPopupMenuOpen, totalUnreadNotifications, setShowNotifications }) => {
 
     const [logoScale, setLogoScale] = useState(1);
     const [menuScale, setMenuScale] = useState(1);
@@ -178,7 +178,7 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
                     <NavButton icon={<FaPlus size={25}/>} link='/create'/>
 
                     {/* pass the unreadchatcount to th enavbutton to show it  */}
-                    <NavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} setShowChat={setShowChat}/>
+                    <NavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} link='/inbox'/>
                     <NavButton icon={<IoMdNotifications size={25}/>} grey={'var(--twikvibe-grey-color)'} totalUnreadNotifications={totalUnreadNotifications} setShowNotifications={setShowNotifications}/>
                     <NavButton icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
 
@@ -212,10 +212,11 @@ const Header = ({ unreadChatCount, showBackButton, setShowChat, popupmenuOpen, s
 
 
 
-
+                {/* the floating menu button */}
+                {showPopupMenuButton&&
                 <MobileMenuContainer style={{ transform: `scale(${menuScale})`, color: menuColor&&menuColor }} onClick={handleMenuClick}>
                     <BsStars color="var(--twikvibe-white-color)" size={25}/>
-                </MobileMenuContainer>
+                </MobileMenuContainer>}
 
             </MobileContainer>
             

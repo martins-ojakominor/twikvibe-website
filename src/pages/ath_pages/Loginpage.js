@@ -8,6 +8,7 @@ import blackBackgroundImage from "../../assets/loaders/blackdesign.png";
 import whiteBackgroundImage from "../../assets/loaders/whitedesign.png";
 import GoogleIcon from "../../assets/icons/google-icon.svg";
 import { TiWarningOutline } from "react-icons/ti";
+import { useGoogleLogin } from "@react-oauth/google";
 
 
 const Container = styled.div`
@@ -225,9 +226,9 @@ const Loginpage = ({setShowHeader }) => {
     const navigate = useNavigate();
 
     // remove side bar 
-useEffect(()=>{
-    setShowHeader(false)
-},[setShowHeader])
+    useEffect(()=>{
+        setShowHeader(false)
+    },[setShowHeader])
 
     const onLoginDataChange = (data) => {
         const value = data.target.value;
@@ -326,6 +327,87 @@ useEffect(()=>{
         }
     }
 
+    const googleLogin = useGoogleLogin({
+        onSuccess: credentialResponse => googleSignIn(credentialResponse.access_token),
+    })
+
+
+    const googleSignIn = async(credentialResponse)=>{
+        setLoading(true)
+
+        
+
+        // set the login type to google
+        setIsEmailLogin(false)
+        setIsUserNameLogin(false);
+        setIsGoogleLogin(true)
+
+        // get the users data from the credential
+        await axios.get(`https://www.googleapis.com/oauth2/v1/userinfo?access_token=${credentialResponse}`, {
+
+            headers: {
+                Authorization: `Bearer ${credentialResponse}`,
+                Accept: 'application/json'
+            }
+        })
+        .then(async(result)=>{
+
+            const resultResponse = result.data;
+
+            console.log(resultResponse)
+
+
+            
+            try {
+
+                // send the login call
+                const response = await axios.post(`${API_ROUTE}login`,{
+                    loginData: resultResponse.email,
+                    isGoogleLogin: true,
+                    isUserNameLogin: false,
+                    isEmailLogin: false,
+                })
+
+                
+
+                const { darkModeTheme, accessToken, refreshToken } = response.data;
+
+                const user = jwtDecode(accessToken);
+                console.log(user.userId)
+
+                // set access refresh tokens to local storage
+                localStorage.setItem('accessToken', accessToken)
+                localStorage.setItem('refreshToken', refreshToken)
+                localStorage.setItem('userId', user.userId)
+                localStorage.setItem('userName', user.userName)
+
+                // check if the darkModeTheme is set to true and show dark mode
+                if(darkModeTheme){
+                    document.querySelector("body").setAttribute('data-theme', 'dark')
+                    localStorage.setItem('selectedTheme', 'dark')
+                }else{
+                    document.querySelector("body").setAttribute('data-theme', 'light')
+                    localStorage.setItem('selectedTheme', 'light')
+                }
+
+                // navigate the user to the homepage 
+                navigate('/');
+
+                setLoading(false)
+
+            } catch (error) {
+                setError(error.response.data.error);
+                setLoading(false)
+                console.log(error)
+            }
+        })
+        .catch(async(err) => {
+            console.log(err)
+            setError(error.response.data.error);
+            setLoading(false)
+        });
+    }
+
     return (
         <Container theme={selectedTheme}>    
             <InnerContainer>
@@ -359,7 +441,11 @@ useEffect(()=>{
                     <OrLine/>
                 </OrSection>
 
-                <CustomGoogleSignIn onClick={() => login()}><GoogleIconCon><GoogleImage src={GoogleIcon}/></GoogleIconCon>Login with Google</CustomGoogleSignIn>
+
+                {loading
+                ?<CustomGoogleSignIn ><LoadingSpinnerElement style={{borderLeftColor:'var(--twikvibe-light-color)',borderTopColor:'var(--twikvibe-light-color)' }} /></CustomGoogleSignIn>
+                :<CustomGoogleSignIn onClick={googleLogin}><GoogleIconCon><GoogleImage src={GoogleIcon}/></GoogleIconCon>Login with Google</CustomGoogleSignIn>}
+
 
                 <SignupText>Don't have an account? <Link className="transparent_click" style={{color:' var(--twikVibe-brand-color)'}} to='/signup'>Sign Up</Link></SignupText>
                     

@@ -12,8 +12,8 @@ const socket = io('http://localhost:5000');
 
 const Container = styled.div`
      position: fixed;
-     top: 0;
-     bottom: 0;
+     top: 50px;
+     bottom:100px;
      padding: 10px;
 
 

@@ -30,7 +30,7 @@ const FloatingNumberCount = styled.div`
     font-size: 12px;
 `;
 
-const MobileNavButton = ({icon, link, unreadChatCount, setShowChat, grey, totalUnreadNotifications, setShowNotifications}) => {
+const MobileNavButton = ({icon, link, unreadChatCount, grey, totalUnreadNotifications, setShowNotifications}) => {
     const [scale, setScale] = useState(1);
     
     const handleClick = () => {
@@ -57,19 +57,18 @@ const MobileNavButton = ({icon, link, unreadChatCount, setShowChat, grey, totalU
                 </NavigationIcon>
             </NavLink>
             :unreadChatCount>=0?
-            <NavigationIcon
-                onClick={()=>{
-                    handleClick();
-                    setShowChat(prev=>!prev)
-                }}
-                style={{
-                    color: grey,
-                    transform: `scale(${scale})`,
-                }}
-                >
-                {icon}
-                {unreadChatCount>0&&<FloatingNumberCount>{unreadChatCount}</FloatingNumberCount>}
-            </NavigationIcon>
+            <NavLink style={{flex:'1'}} className='transparent_click inactive' to={link}>
+                <NavigationIcon
+                    onClick={handleClick}
+                    style={{
+                        transform: `scale(${scale})`,
+                    }}
+                    >
+                    {icon}
+                    {unreadChatCount>0&&<FloatingNumberCount>{unreadChatCount}</FloatingNumberCount>}
+                </NavigationIcon>
+            </NavLink>
+            
             :totalUnreadNotifications>=0?
             <NavigationIcon>
                 {icon}

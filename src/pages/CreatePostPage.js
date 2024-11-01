@@ -1,7 +1,4 @@
 import styled, { keyframes } from "styled-components";
-import IconButton from "../components/IconButton";
-import { FaArrowLeftLong } from "react-icons/fa6";
-import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { API_ROUTE } from "../utils/Api";
@@ -26,16 +23,7 @@ const PostContainer = styled.div`
         width: auto;
     }
 `;
-const Header = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-`;
-const PostButtonsContainer = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 10px;
-`;
+
 const PostButton = styled.div`
     // color: var(--twikVibe-dark-text-color);
     // background: var(--twikVibe-light-theme-bg-color);
@@ -47,10 +35,14 @@ const PostButton = styled.div`
     cursor: pointer;
     font-size: 15px;
     font-weight: 600;
-    margin-bottom: 80px;
+    
 
     &:hover{
         background: var(--twikVibe-brand-hover-color);
+    }
+
+    @media screen and (max-width: 600px){
+        margin-bottom: 80px;
     }
 `;
 const TextAreaContainer = styled.div`
@@ -346,7 +338,6 @@ const Createpostpage = ({setShowHeader}) => {
     
 
 
-    const navigate = useNavigate()
     const textareaRef = useRef(null);
 
     // remove side bar 
@@ -354,9 +345,7 @@ const Createpostpage = ({setShowHeader}) => {
         setShowHeader(true)
     },[setShowHeader])
 
-    const goBack=()=>{
-        navigate(-1);
-    }
+
 
     const handlePostContentChange=(e)=>{
         const value = e.target.value;
@@ -569,13 +558,6 @@ const Createpostpage = ({setShowHeader}) => {
     return (
         <Container onClick={()=>setShowCommentAuthPopup(false)}>
             <PostContainer>
-                <Header>
-                    <IconButton onClick={goBack} icon={<FaArrowLeftLong color="var(--twikVibe-light-text-color)"/>}/>
-
-                    <PostButtonsContainer>
-                        
-                    </PostButtonsContainer>
-                </Header>
 
                 <TextAreaContainer>
                     <TextArea disabled={loading} rows={6} ref={textareaRef} onChange={(e)=>handlePostContentChange(e)} value={postContent} placeholder={`What do you have for your fans?`}/>

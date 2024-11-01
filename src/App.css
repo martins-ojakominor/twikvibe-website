@@ -61,7 +61,8 @@
     margin: 0;
     transition: all .2s ease-in-out;
     outline:none !important;
-    font-size: 16px;
+    border: none;
+    /* font-size: 16px; */
 }
 
 @font-face {

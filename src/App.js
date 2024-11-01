@@ -16,7 +16,6 @@ import Header from './components/Header';
 import MobileNav from './components/MobileNav';
 import ProfilePage from './pages/ProfilePage';
 import CreatePostPage from './pages/CreatePostPage';
-import ChatInbox from './components/ChatInbox';
 import PostDetailPage from './pages/PostDetailPage';
 import PopupMenu from './components/PopupMenu';
 import styled from 'styled-components';
@@ -30,16 +29,17 @@ import axios from "axios";
 import { API_ROUTE } from "./utils/Api";
 import  io  from "socket.io-client";
 import { ResetTransactionPin } from './pages/ResetTransactionPin';
+import Inboxpage from './pages/Inboxpage';
 
 
 
 const socket = io('http://localhost:5000');
 
-const BottomSpace = styled.div`
-    @media screen and (max-width: 600px) {
-        height: 100px;
-    }
-`;
+// const BottomSpace = styled.div`
+//     @media screen and (max-width: 600px) {
+//         height: 100px;
+//     }
+// `;
 
 
 const PopupBackground = styled.div`
@@ -56,14 +56,13 @@ function App() {
     const [showSplashScreen, setShowSplashScreen] = useState(true);
 
     // this will be used to hide header from certain pages like login and signup and other pages its not needed
-    const [showHeader, setShowHeader] = useState(true);
+    const [showHeader, setShowHeader] = useState(false);
 
     const accessToken = localStorage.getItem('accessToken')
 
     // this will be used as the back button for the site and 
     const [showBackButton, setShowBackButton] = useState(false);
 
-    const [showChat, setShowChat] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
 
     const [popupmenuOpen, setPopupMenuOpen] = useState(false);
@@ -84,6 +83,13 @@ function App() {
     const [storedHomepageScrollPosition, setStoredHomepageScrollPosition] = useState(null)
 
     const [deviceWidth, setDeviceWidth] = useState(window.innerWidth)
+
+
+    // use this to hide the mobile navigation in certain pages
+    const [hideMobileNav, setHideMobileNav] = useState(false);
+
+    // this hides the space at the bottom of the webapp 
+    const [showPopupMenuButton, setShowPopupMenuButton] = useState(true);
 
 
 
@@ -174,7 +180,7 @@ function App() {
             {showSplashScreen
             ?<SplashScreen setShowSplashScreen={setShowSplashScreen}/> 
             :<>
-                {showHeader&&<Header setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} setShowChat={setShowChat} showBackButton={showBackButton}/>}
+                {showHeader&&<Header showPopupMenuButton={showPopupMenuButton} setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} showBackButton={showBackButton}/>}
                 <Routes>
                 {/* authenticated routes */}
                 {/* <Route element={<AuthenticatedRoutes/>}> */}
@@ -182,6 +188,7 @@ function App() {
                     <Route path='/:userName/post/:postId' element={<PostDetailPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
                     <Route path='/:userName' element={<ProfilePage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
                     <Route path='/create' element={<CreatePostPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/inbox' element={<Inboxpage setShowPopupMenuButton={setShowPopupMenuButton} deviceWidth={deviceWidth} setHideMobileNav={setHideMobileNav} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
                     <Route path='/search' element={<Searchpage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
                     <Route path='/search/:searchType' element={<Searchpage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
                     {/* <Route path='/notifications' element={<Notificationspage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/> */}
@@ -206,11 +213,9 @@ function App() {
                 <Route path='*' element={<Notfoundpage/>}/>
                 
             </Routes>
-            {showHeader&&<MobileNav setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} setShowChat={setShowChat} />}
+            {showHeader&&!hideMobileNav&&<MobileNav setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen}  />}
 
-            {showChat&&<ChatInbox showChat={showChat} setShowChat={setShowChat}/>}
 
-            {/* {showChat&&<Notificationspage showChat={showChat} setShowChat={setShowChat}/>} */}
             {showNotifications&&<Notificationspage totalUnreadNotifications={totalUnreadNotifications} setTotalUnreadNotifications={setTotalUnreadNotifications} setShowNotifications={setShowNotifications}/>}
             {popupmenuOpen&&<PopupMenu setPopupMenuOpen={setPopupMenuOpen}/>}
 
@@ -218,7 +223,7 @@ function App() {
             {showNotifications&&<PopupBackground title="close modal" onClick={()=>{setShowNotifications(false)}}/>}
             
 
-            <BottomSpace/>
+            {/* <BottomSpace/> */}
             </>}
 
 

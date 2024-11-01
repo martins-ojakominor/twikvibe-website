@@ -3,13 +3,19 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
+
+const clientId = process.env.REACT_APP_GOOGLE_CREDENTIAL;
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
-    <BrowserRouter>
-        <App />
-    </BrowserRouter>
+    <GoogleOAuthProvider clientId={clientId}>
+        <BrowserRouter>
+            <App />
+        </BrowserRouter>
+    </GoogleOAuthProvider>
+    
 );
 
 // If you want to start measuring performance in your app, pass a function

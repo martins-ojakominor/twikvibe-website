@@ -277,13 +277,13 @@ const Check = styled.div`
 `;
 
 const UserFullName = styled.div`
-    color: var(--twikvibe-grey-color);
-    font-size: 15px;
-`;
-const Username = styled.div`
     color: var(--twikVibe-light-text-color);
     font-size: 18px;
     font-weight: 600;
+`;
+const Username = styled.div`
+    color: var(--twikvibe-grey-color);
+    font-size: 15px;
 `;
 const Bio = styled.div`
     color: var(--twikVibe-light-text-color);
@@ -1010,6 +1010,8 @@ const ProfilePage = ({setShowHeader}) => {
                     <ProfileNameContainer>
                         
 
+                        <UserFullName>{user.returnWithoutPassword.fullName}</UserFullName>
+
                         <UsernameContainer>
                             
                             <Username>@{user.returnWithoutPassword.userName}</Username>
@@ -1025,9 +1027,7 @@ const ProfilePage = ({setShowHeader}) => {
                                 <VerficationImage src={user.returnWithoutPassword.verificationBadgeType==='regular'?RegularBadge : user.returnWithoutPassword.verificationBadgeType==='silver'?SilverBadge : user.returnWithoutPassword.verificationBadgeType==='organisation'? OrganisationBadge : user.returnWithoutPassword.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
                                 <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
                             </VerficationImageContainer>}
-                        </UsernameContainer>
-
-                        <UserFullName>{user.returnWithoutPassword.fullName}</UserFullName>
+                        </UsernameContainer>                        
                     </ProfileNameContainer>
                     
                     

@@ -11,6 +11,7 @@ import { FaAngleLeft } from "react-icons/fa6";
 import { jwtDecode } from "jwt-decode";
 import { FaRegEye } from "react-icons/fa6";
 import { FaRegEyeSlash } from "react-icons/fa";
+import { useGoogleLogin } from "@react-oauth/google";
 
 const Container = styled.div`
     background-image: ${({ theme }) => (theme === 'dark' ? `url(${blackBackgroundImage})` : `url(${whiteBackgroundImage})`)};
@@ -269,7 +270,7 @@ const Signuppage = ({ setShowHeader }) => {
     const [loading, setLoading] = useState(false)
     const [dataCheckLoading, setdataCheckLoading] = useState(false)
 
-    const [isGoogleSignUp, setIsGoogleSignUp] = useState('')
+    const [isGoogleSignUp, setIsGoogleSignUp] = useState(false)
 
 
     const [passwordHide, setPasswordHide] = useState(true)
@@ -311,6 +312,7 @@ const Signuppage = ({ setShowHeader }) => {
         e.preventDefault();
 
         setLoading(true)
+        setIsGoogleSignUp(false)
 
         setError('')
         setEmailError('')
@@ -327,12 +329,6 @@ const Signuppage = ({ setShowHeader }) => {
 
             if(!firstName) {
                 setError('First name is required');
-                setLoading(false)
-                return;
-            }
-
-            if(!lastName) {
-                setError('Last name is required');
                 setLoading(false)
                 return;
             }
@@ -383,6 +379,7 @@ const Signuppage = ({ setShowHeader }) => {
                 setUserNameError('This username already exists');
             }
             
+            console.log(isGoogleSignUp)
 
             const response = await axios.post(`${API_ROUTE}signUp`,{
                 email,
@@ -410,10 +407,9 @@ const Signuppage = ({ setShowHeader }) => {
             // check for error
             setError(error.response.data.error)
             setLoading(false)
+            console.log(error)
         }
     }
-
-
 
     const checkEmailExists = async(e)=>{
         e.preventDefault()
@@ -531,6 +527,74 @@ const Signuppage = ({ setShowHeader }) => {
             setdataCheckLoading(false)
         }
     } 
+    
+
+
+    // google signup stuff
+
+
+    const googleSignup = useGoogleLogin({
+        onSuccess: credentialResponse => googleSignUp(credentialResponse.access_token),
+    })
+
+
+    const googleSignUp = async(credentialResponse)=>{
+        
+        setLoading(true)
+        setIsGoogleSignUp(true)
+        // get the users data from the credential
+        await axios.get(`https://www.googleapis.com/oauth2/v1/userinfo?access_token=${credentialResponse}`, {
+
+            headers: {
+                Authorization: `Bearer ${credentialResponse}`,
+                Accept: 'application/json'
+            }
+        })
+        .then(async(result)=>{
+            const resultResponse = result.data;
+
+            try {
+    
+                const response = await axios.post(`${API_ROUTE}signUp`,{
+                    firstName: resultResponse.given_name,
+                    // return an empty string if there is no lastname
+                    lastName: resultResponse.family_name?resultResponse.family_name:'',
+                    fullName: resultResponse.name,
+                    email: resultResponse.email,
+                    // return an empty string if there is no picture
+                    profilePicture: resultResponse.picture?resultResponse.picture:'',
+                    isGoogleSignUp: true,
+                    gender: 'custom',
+
+
+                })
+    
+                const { accessToken, refreshToken } = response.data;
+
+                const user = jwtDecode(accessToken);
+                // save data to loacl storage
+                localStorage.setItem('accessToken', accessToken)
+                localStorage.setItem('refreshToken', refreshToken)
+                localStorage.setItem('userId', user.userId)
+                localStorage.setItem('userName', user.userName)
+    
+                // navigate to home page
+                navigate('/')
+                setLoading(false)
+    
+            } catch (error) {
+                setError(error.response.data.error);
+                setLoading(false)
+            }
+
+        })
+        .catch(async(err) => {
+            setError(error.response.data.error);
+            setLoading(false)
+        });
+
+    }   
+
     return (
         <Container theme={selectedTheme}>
 
@@ -561,7 +625,7 @@ const Signuppage = ({ setShowHeader }) => {
                             
 
                             {/* show a grey button if the conditions arent met */}
-                            {email&&firstName&&lastName&&!emailError
+                            {email&&firstName&&!emailError
                                 ?<SignupButton type="submit" style={{cursor: loading||userNameError||dataCheckLoading?'not-allowed':'pointer'}} disabled={loading||userNameError||dataCheckLoading} onClick={checkEmailExists}>Continue</SignupButton>
                                 :<SignupButton onClick={(e)=>e.stopPropagation()} type="button" style={{background:'var(--twikvibe-grey-color)', cursor:'not-allowed'}}>Continue</SignupButton>}
                         </FormContainer>
@@ -656,7 +720,9 @@ const Signuppage = ({ setShowHeader }) => {
                     <OrLine/>
                 </OrSection>
 
-                <CustomGoogleSignIn onClick={()=>setIsGoogleSignUp()}><GoogleIconCon><GoogleImage src={GoogleIcon}/></GoogleIconCon>Sign Up with Google</CustomGoogleSignIn>
+                {loading
+                ?<CustomGoogleSignIn ><LoadingSpinnerElement style={{borderLeftColor:'var(--twikvibe-light-color)',borderTopColor:'var(--twikvibe-light-color)' }} /></CustomGoogleSignIn>
+                :<CustomGoogleSignIn onClick={googleSignup}><GoogleIconCon><GoogleImage src={GoogleIcon}/></GoogleIconCon>Sign Up with Google</CustomGoogleSignIn>}
 
 
                 <LoginText>Already have an account? <Link className="transparent_click" style={{color:' var(--twikVibe-brand-color)'}} to='/login'>Login</Link></LoginText>
