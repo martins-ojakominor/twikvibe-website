@@ -759,8 +759,8 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
                                 <InboxImage src={chat.profilePicture} alt="profile"/>
                             </InboxImageCon>
                             <TextCon>
-                                <InboxName>{shortenText(chat.fullName, 20)}</InboxName>
-                                <InboxLastMessage>{shortenText(chat.lastMessage.content,15)}</InboxLastMessage>
+                                <InboxName>{shortenText(chat.fullName, 40)}</InboxName>
+                                <InboxLastMessage>{shortenText(chat.lastMessage.content,40)}</InboxLastMessage>
                             </TextCon>
                         </InboxImageAndTextCon>
                         
