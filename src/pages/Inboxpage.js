@@ -1,6 +1,6 @@
 import axios from "axios";
 import styled from "styled-components"
-import { API_ROUTE } from "../utils/Api";
+import { API_ROUTE, ROOT_API_ROUTE } from "../utils/Api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import  io  from "socket.io-client";
 import { formatDateTime } from "../utils/DateFormater";
@@ -71,8 +71,7 @@ function detectAndConvertLinks(text) {
     });
 }
 
-const socket = io('https://twikvibe-node.onrender.com');
-// const socket = io('http://localhost:5000');
+const socket = io(ROOT_API_ROUTE);
 
 function shortenText(text, maxLength) {
     if (text.length > maxLength) {

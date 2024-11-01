@@ -26,14 +26,14 @@ import Settingspage from './pages/settings_pages/Settingspage';
 import WalletPage from "./pages/WalletPage"
 
 import axios from "axios";
-import { API_ROUTE } from "./utils/Api";
+import { API_ROUTE, ROOT_API_ROUTE } from "./utils/Api";
 import  io  from "socket.io-client";
 import { ResetTransactionPin } from './pages/ResetTransactionPin';
 import Inboxpage from './pages/Inboxpage';
 
 
-
-const socket = io('http://localhost:5000');
+const socket = io(ROOT_API_ROUTE);
+// const socket = io('http://localhost:5000');
 
 // const BottomSpace = styled.div`
 //     @media screen and (max-width: 600px) {
@@ -90,10 +90,6 @@ function App() {
 
     // this hides the space at the bottom of the webapp 
     const [showPopupMenuButton, setShowPopupMenuButton] = useState(true);
-
-
-
-    // the useeffect tells us when the back button was pressed and stores it in the state
 
 
     // screen size provider
