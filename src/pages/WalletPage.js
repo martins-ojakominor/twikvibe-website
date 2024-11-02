@@ -3,6 +3,7 @@ import styled from "styled-components"
 import { IoArrowBackOutline } from "react-icons/io5"
 import { SlOptionsVertical } from "react-icons/sl";
 import { BiTransferAlt } from "react-icons/bi"
+import { useEffect } from "react";
 
 const Container=styled.div`
 
@@ -128,7 +129,7 @@ font-size:13px;
 color:var(--twikVibe-light-text-color);
 `;
 
-const WalletPage =()=>{
+const WalletPage =({setShowPopupMenuButton})=>{
 
     const dummyData=[
         {
@@ -153,6 +154,11 @@ const WalletPage =()=>{
         }
     ]
 
+
+    // remove side bar 
+    useEffect(()=>{
+        setShowPopupMenuButton(false)
+    },[ setShowPopupMenuButton])
 
 
     return (

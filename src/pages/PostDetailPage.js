@@ -426,7 +426,7 @@ const PayButton = styled.div`
     }
 `;
 
-const PostDetailPage = ({setShowHeader, setShowBackButton}) => {
+const PostDetailPage = ({setShowHeader, setShowPopupMenuButton, setShowBackButton}) => {
   // the checking of id will be done from the backend before sednign to the frontend
   // martins abeg no still vex 
     const { userName, postId } = useParams();
@@ -465,13 +465,14 @@ const PostDetailPage = ({setShowHeader, setShowBackButton}) => {
     const [scrollLeft, setScrollLeft] = useState(0);
 
 
-        // remove side bar 
-        useEffect(()=>{
-            setShowHeader(true)
+    // remove side bar 
+    useEffect(()=>{
+        setShowHeader(true)
 
-            // hide mobile back button button
-            setShowBackButton(true)
-        },[setShowHeader, setShowBackButton])    
+        setShowPopupMenuButton(false)
+        // hide mobile back button button
+        setShowBackButton(true)
+    },[setShowHeader, setShowBackButton, setShowPopupMenuButton])    
 
     const togglePostReaction = async({postId})=>{
 

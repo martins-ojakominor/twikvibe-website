@@ -104,7 +104,7 @@ const LoadingSpinnerElement=styled.div`
     margin: auto;
 `;
 
-const Searchpage = ({setShowHeader}) => {
+const Searchpage = ({setShowHeader, setShowPopupMenuButton}) => {
 
     const [query, setQuery] = useState();
 
@@ -130,7 +130,8 @@ const Searchpage = ({setShowHeader}) => {
         // remove side bar 
         useEffect(()=>{
             setShowHeader(true)
-        },[setShowHeader])
+            setShowPopupMenuButton(false)
+        },[setShowHeader, setShowPopupMenuButton])
         
 
     const handleInputChange = (data) =>{

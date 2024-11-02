@@ -198,7 +198,7 @@ const InboxLasTime = styled.div`
 
 const MessageContainer = styled.div`
     // flex: 2;
-    height: 95vh;
+    height: 100vh;
     overflow: auto;
     display: flex;
     flex-direction: column;
@@ -209,6 +209,7 @@ const MessageContainer = styled.div`
 
     @media screen and (max-width: 600px){
         width: 100%;
+        height: 90vh;
     }
 `;
 const ChatHeader = styled.div`
@@ -500,6 +501,7 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
 
     useEffect(()=>{
         setShowPopupMenuButton(false)
+
         if(deviceWidth<=600 && selectedUser.userId){
             setShowHeader(false);
         }else{

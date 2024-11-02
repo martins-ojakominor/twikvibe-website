@@ -5,13 +5,12 @@ import Loginpage from './pages/ath_pages/Loginpage';
 import Signuppage from './pages/ath_pages/Signuppage';
 import { useCallback, useEffect, useState } from 'react';
 import SplashScreen from './pages/SplashScreen';
-// import { AuthenticatedRoutes, UnAuthenticatedRoutes } from './utils/PrivateRoutes';
+import { AuthenticatedRoutes, UnAuthenticatedRoutes } from './utils/PrivateRoutes';
 import ActivateEmailpage from './pages/ath_pages/ActivateEmailpage';
 import Notfoundpage from "./pages/Notfoundpage";
 import ResetPassword from './pages/ath_pages/ResetPassword';
 import Searchpage from "./pages/Searchpage";
 import Notificationspage from './pages/NotificationspPage';
-// import Inboxpage from './pages/Inboxpage';
 import Header from './components/Header';
 import MobileNav from './components/MobileNav';
 import ProfilePage from './pages/ProfilePage';
@@ -89,7 +88,7 @@ function App() {
     const [hideMobileNav, setHideMobileNav] = useState(false);
 
     // this hides the space at the bottom of the webapp 
-    const [showPopupMenuButton, setShowPopupMenuButton] = useState(true);
+    const [showPopupMenuButton, setShowPopupMenuButton] = useState(false);
 
     
 
@@ -183,32 +182,32 @@ function App() {
                 {showHeader&&<Header setHideMobileNav={setHideMobileNav} showPopupMenuButton={showPopupMenuButton} setShowNotifications={setShowNotifications} totalUnreadNotifications={totalUnreadNotifications} unreadChatCount={unreadChatCount} popupmenuOpen={popupmenuOpen} setPopupMenuOpen={setPopupMenuOpen} showBackButton={showBackButton}/>}
                 <Routes>
                 {/* authenticated routes */}
-                {/* <Route element={<AuthenticatedRoutes/>}> */}
-                    <Route path='/' element={<Homepage storedHomepageScrollPosition={storedHomepageScrollPosition} setStoredHomepageScrollPosition={setStoredHomepageScrollPosition} setHomepageStoredPopularUsers={setHomepageStoredPopularUsers} storedHomepagePopularUsers={storedHomepagePopularUsers} storedHomepagePosts={storedHomepagePosts} setStoredHomepagePosts={setStoredHomepagePosts} setShowHeader={setShowHeader}  setShowBackButton={setShowBackButton}/>}/>
-                    <Route path='/:userName/post/:postId' element={<PostDetailPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
-                    <Route path='/:userName' element={<ProfilePage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
-                    <Route path='/create' element={<CreatePostPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
-                    <Route path='/inbox' element={<Inboxpage setShowPopupMenuButton={setShowPopupMenuButton} deviceWidth={deviceWidth} setHideMobileNav={setHideMobileNav} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
-                    <Route path='/search' element={<Searchpage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
-                    <Route path='/search/:searchType' element={<Searchpage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
-                    {/* <Route path='/notifications' element={<Notificationspage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/> */}
-                    <Route path='/settings' element={<Settingspage deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                <Route element={<AuthenticatedRoutes/>}>
+                    <Route path='/' element={<Homepage storedHomepageScrollPosition={storedHomepageScrollPosition} setStoredHomepageScrollPosition={setStoredHomepageScrollPosition} setHomepageStoredPopularUsers={setHomepageStoredPopularUsers} storedHomepagePopularUsers={storedHomepagePopularUsers} storedHomepagePosts={storedHomepagePosts} setStoredHomepagePosts={setStoredHomepagePosts} setShowHeader={setShowHeader}  setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
+                    <Route path='/:userName/post/:postId' element={<PostDetailPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
+                    <Route path='/:userName' element={<ProfilePage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
+                    <Route path='/create' element={<CreatePostPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
+                    <Route path='/inbox' element={<Inboxpage deviceWidth={deviceWidth} setHideMobileNav={setHideMobileNav} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
+                    <Route path='/search' element={<Searchpage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
+                    {/* <Route path='/search/:searchType' element={<Searchpage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} />}/> */}
+                    {/* <Route path='/notifications' element={<Notificationspage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/> */}
+                    <Route path='/settings' element={<Settingspage deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
                     <Route path='/settings/my-account' element={<AccountSettings deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
                     <Route path='/settings/display' element={<DisplaySettings deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
                     <Route path='/settings/get-verification-badge' element={<VerificationBadge deviceWidth={deviceWidth} setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
-                    <Route path='/wallet' element={<WalletPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
-                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin setShowHeader={setShowHeader} setShowBackButton={setShowBackButton}/>}/>
+                    <Route path='/wallet' element={<WalletPage setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
+                    <Route path='/reset-transaction-pin' element={<ResetTransactionPin setShowHeader={setShowHeader} setShowBackButton={setShowBackButton} setShowPopupMenuButton={setShowPopupMenuButton}/>}/>
                     
                     {/* <Route path='/inbox' element={<Inboxpage setShowHeader={setShowHeader}/>}/> */}
-                {/* </Route> */}
+                </Route>
 
                 {/* unauthenticated routes */}
-                {/* <Route element={<UnAuthenticatedRoutes/>}> */}
+                <Route element={<UnAuthenticatedRoutes/>}>
                     <Route path='/login' element={<Loginpage setShowHeader={setShowHeader}/>}/>
                     <Route path='/signup' element={<Signuppage setShowHeader={setShowHeader}/>}/>
                     <Route path='/reset-password' element={<ResetPassword setShowHeader={setShowHeader}/>}/>
                     <Route path='/activate-email' element={<ActivateEmailpage setShowHeader={setShowHeader} />}/>
-                {/* </Route> */}
+                </Route>
 
                 <Route path='*' element={<Notfoundpage/>}/>
                 

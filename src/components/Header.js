@@ -158,6 +158,7 @@ const Header = ({ setHideMobileNav, showPopupMenuButton, unreadChatCount, showBa
     };
 
     const handleMenuClick = () => {
+        
 
         if(popupmenuOpen){
             setMenuColor('var(--twikVibe-grey-color)')

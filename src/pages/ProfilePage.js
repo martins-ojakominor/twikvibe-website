@@ -504,7 +504,7 @@ function formatNumber(num) {
     }
 }
 
-const ProfilePage = ({setShowHeader}) => {
+const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
     const reports = [
         {
             report: 'The owner is under 18'
@@ -583,7 +583,8 @@ const ProfilePage = ({setShowHeader}) => {
     // remove side bar 
     useEffect(()=>{
         setShowHeader(true)
-    },[setShowHeader])
+        setShowPopupMenuButton(false)
+    },[setShowHeader, setShowPopupMenuButton])
         
 
     

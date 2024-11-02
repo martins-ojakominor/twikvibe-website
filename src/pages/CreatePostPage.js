@@ -313,7 +313,7 @@ const LoadingSpinnerElement=styled.div`
 
 
 
-const Createpostpage = ({setShowHeader}) => {
+const Createpostpage = ({setShowHeader, setShowPopupMenuButton}) => {
 
     const [loading, setLoading] = useState(false);
     const [isPostPaidCheck, setIsPostPaidCheck] = useState(false);
@@ -343,7 +343,8 @@ const Createpostpage = ({setShowHeader}) => {
     // remove side bar 
     useEffect(()=>{
         setShowHeader(true)
-    },[setShowHeader])
+        setShowPopupMenuButton(false)
+    },[setShowHeader, setShowPopupMenuButton])
 
 
 

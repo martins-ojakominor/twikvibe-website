@@ -1,6 +1,9 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 
-const Notfoundpage = () => {
+const Notfoundpage = ({setShowPopupMenuButton}) => {
+  useEffect(()=>{
+    setShowPopupMenuButton(false)
+  },[setShowPopupMenuButton])
   return (
     <div>Notfoundpage</div>
   )

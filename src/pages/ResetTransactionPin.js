@@ -1,5 +1,5 @@
 import axios from "axios";
-import {  useState } from "react";
+import {  useEffect, useState } from "react";
 import styled, { keyframes } from "styled-components"
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
@@ -162,7 +162,7 @@ const ForgotPassword = styled.div`
 
 `;
 
-export const ResetTransactionPin = () => {
+export const ResetTransactionPin = ({setShowPopupMenuButton}) => {
 
     const inputLength = 4;
 
@@ -184,6 +184,11 @@ export const ResetTransactionPin = () => {
     const [loading, setLoading] = useState(false)
 
     // state to check if the number of entered pin is up to 4 
+
+
+    useEffect(()=>{
+        setShowPopupMenuButton(false)
+    },[setShowPopupMenuButton])
 
 
 

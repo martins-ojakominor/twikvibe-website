@@ -100,7 +100,7 @@ const UsersContainer = styled.div`
 `;
 
 
-const Homepage = ({setShowBackButton, setShowHeader, storedHomepageScrollPosition, setStoredHomepageScrollPosition, setHomepageStoredPopularUsers, storedHomepagePopularUsers, storedHomepagePosts, setStoredHomepagePosts}) => {    
+const Homepage = ({setShowBackButton, setShowPopupMenuButton, setShowHeader, storedHomepageScrollPosition, setStoredHomepageScrollPosition, setHomepageStoredPopularUsers, storedHomepagePopularUsers, storedHomepagePosts, setStoredHomepagePosts}) => {    
     const accessToken = localStorage.getItem('accessToken')
     const [posts, setPosts] = useState([]);
     const [popularUsers, setPopularUsers] = useState([]);
@@ -118,7 +118,8 @@ const Homepage = ({setShowBackButton, setShowHeader, storedHomepageScrollPositio
 
         // hide mobile back button button
         setShowBackButton(false)
-    },[setShowHeader, setShowBackButton])
+        setShowPopupMenuButton(true)
+    },[setShowHeader, setShowBackButton, setShowPopupMenuButton])
 
     const getUserProfile = useCallback(async({userId})=>{
         try {
