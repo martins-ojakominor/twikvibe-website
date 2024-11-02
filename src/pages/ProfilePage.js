@@ -39,14 +39,14 @@ const Container = styled.div`
 `;
 
 const ProfileContainer = styled.div`
-    width: 500px;
+    width: 600px;
     margin: auto;
     // padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 20px;
 
-    @media screen and (max-width: 600px){
+    @media screen and (max-width: 650px){
         width: auto;
     }
 `;
@@ -71,11 +71,13 @@ const ProfileImageContainer = styled.div`
     border-radius: 100%;
     overflow: hidden;
     background: var(--twikVibe-dark-grey-bg);
+    
 `;
 const ProfileImage = styled.img`
     width: 100%;
     height: 100%;
     object-fit: cover;
+    background: var(--twikvibe-grey-color);
 `;
 const ProfileTopIconsContainer = styled.div`
     display: flex;
@@ -241,7 +243,7 @@ const ReportItem = styled.div`
 const ProfileNameContainer = styled.div`
     display:flex;
     flex-direction:column;
-    gap:5px;
+    gap:10px;
     position: relative;
 `;
 
@@ -313,11 +315,11 @@ const AnalyticsText = styled.div`
     color: var(--twikvibe-grey-color);
     font-size: 15px;
 `;
-const AnalyticsDot = styled.div`
-    background: var(--twikvibe-grey-color);
-    padding: 2px;
-    border-radius: 100%;
-`;
+// const AnalyticsDot = styled.div`
+//     background: var(--twikvibe-grey-color);
+//     padding: 2px;
+//     border-radius: 100%;
+// `;
 const FlexedDiv = styled.div`
     display: flex;
     align-items: center;
@@ -955,7 +957,9 @@ const ProfilePage = ({setShowHeader}) => {
                 <InnerProfileContainer>
                     <ProfileImageSection>
                         <ProfileImageContainer>
-                            <ProfileImage src={user.returnWithoutPassword.profilePicture} alt="profile"/>
+                            {user.returnWithoutPassword.profilePicture
+                            ?<ProfileImage src={user.returnWithoutPassword.profilePicture} alt="profile"/>
+                            :<ProfileImage ></ProfileImage>}
                         </ProfileImageContainer>
 
                         <ProfileTopIconsContainer>
@@ -1040,30 +1044,9 @@ const ProfilePage = ({setShowHeader}) => {
                             <AnalyticsText>subscribers</AnalyticsText>
                         </AnalyticsItem>
 
-                        <AnalyticsDot/>
+                        {/* <AnalyticsDot/> */}
 
-                        <AnalyticsItem>
-                            <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
-                            <AnalyticsText>posts</AnalyticsText>
-                        </AnalyticsItem>
-                        {/* <AnalyticsItem>
-                            <AnalyticsNumber>{user.subscribedToLength}</AnalyticsNumber>
-                            <AnalyticsText>following</AnalyticsText>
-                        </AnalyticsItem> */}
 
-                        <AnalyticsDot/>
-
-                        <AnalyticsItem>
-                            <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
-                            <AnalyticsText>videos</AnalyticsText>
-                        </AnalyticsItem>
-
-                        <AnalyticsDot/>
-
-                        <AnalyticsItem>
-                            <AnalyticsNumber>{user.subscribersLength}</AnalyticsNumber>
-                            <AnalyticsText>images</AnalyticsText>
-                        </AnalyticsItem>
                         
 
                     </AnalyticsSection>

@@ -4,7 +4,7 @@ import { AiOutlineHeart } from "react-icons/ai";
 import { TbMessage2 } from "react-icons/tb";
 import { Link } from "react-router-dom";
 import { AiFillHeart } from "react-icons/ai"; // filed icon 
-import { useState} from "react"
+import { useRef, useState} from "react"
 import axios from "axios";
 import { API_ROUTE } from "../utils/Api";
 import { refreshAccessToken } from "../utils/RefreshAccessToken";
@@ -20,7 +20,8 @@ import { FiTrash2 } from "react-icons/fi";
 import { FiLink2 } from "react-icons/fi";
 import {CopyToClipboard} from 'react-copy-to-clipboard';
 import PayToSeePost from "./PayToSeePost";
-
+import { FaPlayCircle } from "react-icons/fa";
+import FilesViewer from "./FilesViewer";
 
 
 // import PostDetail from "./PostDetail";
@@ -243,7 +244,7 @@ const PostProfileUserNameContainer = styled.div`
 
 const PostProfileUserName = styled.h4`
     color:var(--twikVibe-light-theme-color);
-    font-size: 15px;
+    font-size: 14px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -256,8 +257,8 @@ const PostProfileUserName = styled.h4`
 
 const VerficationImageContainer = styled.div`
     position: relative;
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
 `;
 const VerficationImage = styled.img`
     width: 100%;
@@ -339,46 +340,118 @@ const PostContent= styled.div`
     word-break: break-word;
 `;
 
-const PostImgGridContainer = styled.div`
-    position: relative;
-    width: 250px;  
-    height: 250px;
-    margin: auto;
-    margin-top: 40px;
-    margin-bottom: 30px;
-
-
-    @media screen and (max-width: 600px){
-        width: 60%;
-        margin-top: 40px;
-        // height: 200px;
+const PostImagesContainer = styled.div`
+    display: flex;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 5px; /* Optional: Adds padding around the scroll area */
+    gap: 5px; /* Space between each item */
+    cursor: ${({ isdragging }) => (isdragging ? 'grabbing' : 'grab')};
+    user-select: none;
+    // width: 100%;
+    
+    /* Hide the scrollbar but still allow scrolling */
+    &::-webkit-scrollbar {
+        display: none; /* For Chrome, Safari, and Opera */
     }
-
-    @media screen and (max-width: 400px){
-        width: 70%;
-        // height: 200px;
-    }
-
+    -ms-overflow-style: none; /* For IE and Edge */
+    scrollbar-width: none; /* For Firefox */
     
 `;
+
+// const PostImgGridContainer = styled.div`
+//     position: relative;
+//     width: 250px;  
+//     height: 250px;
+//     margin: auto;
+//     margin-top: 40px;
+//     margin-bottom: 30px;
+
+
+//     @media screen and (max-width: 600px){
+//         width: 60%;
+//         margin-top: 40px;
+//         // height: 200px;
+//     }
+
+//     @media screen and (max-width: 400px){
+//         width: 70%;
+//         // height: 200px;
+//     }
+
+    
+// `;
+
+
+// const PostContentImgCon = styled.div`
+//     // background: whitesmoke;
+//     width: 100%;
+//     height: 100%;
+//     border-radius: 10px;
+//     overflow: hidden;
+//     cursor: pointer;
+//     position: absolute;
+//     transform: ${({ rotation }) => `rotate(${rotation}deg)`};
+// `;
+
 const PostContentImgCon = styled.div`
-    // background: whitesmoke;
-    width: 100%;
-    height: 100%;
-    border-radius: 10px;
-    overflow: hidden;
-    cursor: pointer;
-    position: absolute;
-    transform: ${({ rotation }) => `rotate(${rotation}deg)`};
+    display: inline-block;
+    cursor: drag;
+    background:whitesmoke;
+    width:200px;
+    height:200px;
+    border-radius:5px;
+    // overflow: hidden;
+    flex-shrink: 0;
+    user-select: none;
+    position: relative;
 `;
+
+
+const PostContentImgOverlay = styled.div`
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+`;
+
 
 const PostContentImg = styled.img`
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius:5px;
 `;
 
+const PostContentVideo = styled.video`
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius:5px;
+`;
+const PostContentVideoOverlay = styled.div`
+    border-radius:5px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+`;
 
+const PlayButton = styled.div`
+    width: 40px;
+    height: 40px;
+    border-radius: 100%;
+    background: var(--twikVibe-brand-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+`;
 
 const PostReactionContainer = styled.div`
     font-size:27px;
@@ -410,7 +483,7 @@ const PostPopupContainer = styled.div`
     width: 180px;
     top: 50px;
     right: 10px;
-    z-index: 9;
+    z-index: 10;
 `;
 
 const PostPopupItem = styled.div`
@@ -456,7 +529,7 @@ const LoadingSpinnerElement=styled.div`
 `;
 
 const HasNotPaidContainer = styled.div`
-    background: var(--twikVibe--darker-transparent-black-color);
+    // background: var(--twikVibe--darker-transparent-black-color);
     // background: rgba(43, 159, 255, 0.9);
     height: 300px;
     display: flex;
@@ -484,7 +557,7 @@ const PayButton = styled.div`
 const Posts = ({posts, setPosts}) => {
 
     // max visible images in a post 
-    const maxVisible = 4;
+    // const maxVisible = 4;
 
     const userName = localStorage.getItem('userName')
     const userId = localStorage.getItem('userId')
@@ -502,6 +575,42 @@ const Posts = ({posts, setPosts}) => {
         userName: null,
         profilePicture: null
     })
+
+    const [selectedFiles, setSelectedFiles] = useState(null)
+
+    const scrollContainerRefs = useRef([]); // Reference to the container for dragging
+    const [isDragging, setIsDragging] = useState(false); // Track if dragging is active
+    const [startX, setStartX] = useState(0); // Initial X position when drag starts
+    const [scrollLeft, setScrollLeft] = useState(0);
+
+
+    const handleMouseDown = (e, index) => {
+        const container = scrollContainerRefs.current[index];
+        if (container) {
+            setIsDragging(true);
+            setStartX(e.pageX - container.offsetLeft);
+            setScrollLeft(container.scrollLeft);
+        }
+    }; 
+
+    const handleMouseLeave = () => {
+        setIsDragging(false);
+    };
+
+    const handleMouseUp = () => {
+        setIsDragging(false);
+    };
+
+    const handleMouseMove = (e, index) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const container = scrollContainerRefs.current[index];
+        if (container) {
+            const x = e.pageX - container.offsetLeft;
+            const walk = (x - startX) * 2;
+            container.scrollLeft = scrollLeft - walk;
+        }
+    }; 
 
     const togglePostReaction = async({postId, index})=>{
 
@@ -677,7 +786,7 @@ const Posts = ({posts, setPosts}) => {
 
     return (
         
-        <PostParentContainer >
+        <PostParentContainer onClick={()=>setShowPostPopup(false)}>
             {posts.map((post, index)=>(
 
                 <span key={index}>
@@ -700,7 +809,11 @@ const Posts = ({posts, setPosts}) => {
                                 {/* Post profile pics beginning */}
                                 <Link className="transparent_click" to={`/@${post.userName}`}>
                                     <PostProfilePicsCon>
-                                        <PostProfilePics src={post.profilePicture}/>
+
+                                        {/* check if theres a profile picture */}
+                                        {!post.profilePicture
+                                        ?<PostProfilePics></PostProfilePics>
+                                        :<PostProfilePics src={post.profilePicture}/>}
                                     </PostProfilePicsCon>
                                 </Link>
                             
@@ -717,7 +830,7 @@ const Posts = ({posts, setPosts}) => {
 
                                             {/* get the exact verification badge type the user has if they have a verification badge */}
                                             <VerficationImage src={post.verificationBadgeType==='regular'?RegularBadge : post.verificationBadgeType==='silver'?SilverBadge : post.verificationBadgeType==='organisation'? OrganisationBadge : post.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
-                                            <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
+                                            <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={8}/></Check>
                                         </VerficationImageContainer>}
 
                                     </PostProfileUserName>
@@ -798,24 +911,64 @@ const Posts = ({posts, setPosts}) => {
                                     <>
                                         {/* check if this post has images */}
                                         {post.files.length>0&&
-                                        <PostImgGridContainer>
-                                            {post.files.slice(0, maxVisible).map((file, index) => {
-                                                const rotation = index > 0 ? (-20 + (index - 1) * 20) : 0; // 0, 60, 80, 100, 120 for index 1, 2, 3
-                                                return (
-                                                    // {/* check if the fil is an image or video */}
-                                                    <PostContentImgCon key={index} rotation={rotation}>
+                                        // <PostImgGridContainer>
+                                            // {post.files.slice(0, maxVisible).map((file, index) => {
+                                            //     const rotation = index > 0 ? (-20 + (index - 1) * 20) : 0; // 0, 60, 80, 100, 120 for index 1, 2, 3
+                                            //     return (
+                                            //         // {/* check if the fil is an image or video */}
+                                            //         <PostContentImgCon key={index} rotation={rotation}>
+                                            //             {file && file.pinataUrl && (file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png')) ? (
+                                            //                 <PostContentImg src={file.pinataUrl} alt={`Post image ${index + 1}`} />
+                                            //             )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
+                                            //                 <video style={{width:'100%', height:'100%'}} >
+                                            //                 {/* <video style={{width:'100%', height:'100%'}} autoPlay loop controls> */}
+                                            //                     <source src={file.pinataUrl} />
+                                            //                     Your browser does not support the video tag.
+                                            //                 </video>
+                                            //             ) : null}
+                                            //         </PostContentImgCon>
+                                            //     );
+                                            // })}
+                                        // </PostImgGridContainer>
+                                        <PostImagesContainer
+                                            isdragging={isDragging}
+                                            ref={(el) => (scrollContainerRefs.current[index] = el)}
+                                            onMouseDown={(e) => handleMouseDown(e, index)}
+                                            onMouseLeave={handleMouseLeave}
+                                            onMouseUp={handleMouseUp}
+                                            onMouseMove={(e) => handleMouseMove(e, index)}
+                                        >
+                                            {/* list of images in post */}
+                                            {post.files.map((file, index)=>(
+                                                // <Link key={index} className="transparent_click" to={`/@${post.userName}/post/${post._id}`}>
+                                                    <PostContentImgCon onClick={()=>setSelectedFiles(post.files)}>
+                                                        {/* check if the fil is an image or video */}
+
                                                         {file && file.pinataUrl && (file.fileName.endsWith('.jpg') || file.fileName.endsWith('.png')) ? (
-                                                            <PostContentImg src={file.pinataUrl} alt={`Post image ${index + 1}`} />
+                                                            <PostContentImg src={file.pinataUrl} alt={`post ${index}`}/>
                                                         )   :   file && file.pinataUrl && file.fileName.endsWith('.mp4') ? (
-                                                            <video style={{width:'100%', height:'100%'}} autoPlay loop controls>
-                                                                <source src={file.pinataUrl} type={file.pinataUrl} />
+                                                            // <video style={{width:'100%', height:'100%'}}>
+                                                            <PostContentVideo >
+                                                            {/* <video style={{width:'100%', height:'100%', objectFit:'cover'}} autoPlay loop controls> */}
+                                                                <source src={file.pinataUrl}  />
                                                                 Your browser does not support the video tag.
-                                                            </video>
+                                                            </PostContentVideo>
                                                         ) : null}
+                                                        <PostContentImgOverlay/>
+                                                        {/* check if its a video */}
+                                                        {/* the  play button on videos */}
+                                                        {file && file.pinataUrl && file.fileName.endsWith('.mp4') &&
+                                                        <PostContentVideoOverlay><PlayButton><FaPlayCircle size={20} color="var(--twikvibe-white-color)" /></PlayButton></PostContentVideoOverlay>}
                                                     </PostContentImgCon>
-                                                );
-                                            })}
-                                        </PostImgGridContainer>}
+                                                // </Link>
+                                                
+                                            ))}
+                                        </PostImagesContainer>
+                                        
+                                        }
+
+
+
                                     </>
                                 )}
                             </PostContentContainer>
@@ -829,8 +982,8 @@ const Posts = ({posts, setPosts}) => {
                             
                             {/* post likes */}
                             {post.reactionsId.includes(userId)
-                            ?<ReactionItem><AiFillHeart size={20} style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>
-                            :<ReactionItem><AiOutlineHeart size={20}  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>}
+                            ?<ReactionItem><AiFillHeart size={20} color="var(--twikVibe-light-text-color)" style={{cursor:'pointer' ,fill:'var(--twikVibe-brand-color)'}} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>
+                            :<ReactionItem><AiOutlineHeart size={20} color="var(--twikVibe-light-text-color)"  style={{cursor: 'pointer', }} onClick={()=>togglePostReaction({postId: post._id, index})} /> {formatLikes(post.reactionsId.length)}</ReactionItem>}
                             
                             {/* comment button */}
                             <ReactionItem><Link className="transparent_click" to={`/@${post.userName}/post/${post._id}`}><TbMessage2 size={20} color="var(--twikVibe-light-text-color)" style={{cursor: 'pointer'}}/> </Link> {formatLikes(post.commentsCount)}</ReactionItem>
@@ -847,7 +1000,7 @@ const Posts = ({posts, setPosts}) => {
                                     userName: post.userName,
                                     profilePicture: post.profilePicture
                                 }))
-                            }} size={20}  style={{cursor: 'pointer'}}/>
+                            }} size={20} color="var(--twikVibe-light-text-color)"  style={{cursor: 'pointer'}}/>
                             </ReactionItem>}
                         </PostReactionContainer>
                    
@@ -858,6 +1011,7 @@ const Posts = ({posts, setPosts}) => {
 
             {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
             {showPayToSeePost._id&&<PayToSeePost postOwnerUsername={showPayToSeePost.userName} post={showPayToSeePost} setShowPayToSeePost={setShowPayToSeePost} />}
+            {selectedFiles&&<FilesViewer files={selectedFiles} setSelectedFiles={setSelectedFiles}/>}
         </PostParentContainer>
         
 

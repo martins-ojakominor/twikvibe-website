@@ -91,6 +91,8 @@ function App() {
     // this hides the space at the bottom of the webapp 
     const [showPopupMenuButton, setShowPopupMenuButton] = useState(true);
 
+    
+
 
     // screen size provider
     useEffect(()=>{
@@ -219,6 +221,7 @@ function App() {
 
             {popupmenuOpen&&<PopupBackground title="close modal" onClick={()=>{setPopupMenuOpen(false);}}/>}
             {showNotifications&&<PopupBackground title="close modal" onClick={()=>{setShowNotifications(false)}}/>}
+            
             
 
             {/* <BottomSpace/> */}

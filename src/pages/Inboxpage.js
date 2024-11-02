@@ -845,7 +845,7 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
                         <MessageSendButton onClick={handleSendMessage} style={{
                             background: messageContent? 'var(--twikVibe-brand-color)' : 'var(--twikvibe-grey-color)'
                         }}>
-                            <BsFillSendFill color="var(--twikVibe-light-text-color)" size={15}/>
+                            <BsFillSendFill color="var(--twikvibe-white-color)" size={15}/>
                         </MessageSendButton>
                     </BottomInputContainer>
             </MessageContainer>}

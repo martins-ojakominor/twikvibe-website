@@ -10,6 +10,7 @@ import { BsStars } from "react-icons/bs";
 import { IoMdNotifications } from "react-icons/io";
 import { IoArrowBackOutline } from "react-icons/io5"
 import { FaPlus } from "react-icons/fa6";
+import { RiMenu4Fill } from "react-icons/ri";
 
 const Container = styled.div`
     position: sticky;
@@ -56,20 +57,30 @@ const NavigationContainer = styled.div`
     flex-direction: column;
 `;
 
+// const MenuContainer = styled.div`
+//     height: 45px;
+//     width: 45px;
+//     border-radius: 100%;
+//     margin-bottom: 30px;
+//     display: flex;
+//     align-items: center;
+//     justify-content: center;
+//     cursor: pointer;
+//     background: var(--twikVibe-brand-color);
+
+//     &:hover {
+//         color: var(--twikVibe-light-text-color);
+//     }
+// `;
+
+
 const MenuContainer = styled.div`
-    height: 45px;
-    width: 45px;
     border-radius: 100%;
     margin-bottom: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    background: var(--twikVibe-brand-color);
-
-    &:hover {
-        color: var(--twikVibe-light-text-color);
-    }
 `;
 
 
@@ -110,6 +121,20 @@ const IconCon = styled.div`
 `;
 
 
+const ProfilePicCon = styled.div`
+    width: 25px;
+    height: 25px;
+    border-radius: 100%;
+    overflow: hidden;
+`;
+
+const ProfilePic = styled.img`
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+`;
+
+
 
 
 const Header = ({ setHideMobileNav, showPopupMenuButton, unreadChatCount, showBackButton, popupmenuOpen, setPopupMenuOpen, totalUnreadNotifications, setShowNotifications }) => {
@@ -118,8 +143,10 @@ const Header = ({ setHideMobileNav, showPopupMenuButton, unreadChatCount, showBa
     const [menuScale, setMenuScale] = useState(1);
     const [menuColor, setMenuColor] = useState(null);
     const navigate = useNavigate();
+
     
 
+    const profilePicture = localStorage.getItem('profilePicture');
     const userName = localStorage.getItem('userName');
 
     const handleLogoClick = () => {
@@ -180,19 +207,24 @@ const Header = ({ setHideMobileNav, showPopupMenuButton, unreadChatCount, showBa
                     {/* pass the unreadchatcount to th enavbutton to show it  */}
                     <NavButton setHideMobileNav={setHideMobileNav} icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} link='/inbox'/>
                     <NavButton setHideMobileNav={setHideMobileNav} icon={<IoMdNotifications size={25}/>} grey={'var(--twikvibe-grey-color)'} totalUnreadNotifications={totalUnreadNotifications} setShowNotifications={setShowNotifications}/>
-                    <NavButton setHideMobileNav={setHideMobileNav} icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
+                    <NavButton setHideMobileNav={setHideMobileNav} icon={profilePicture?<ProfilePicCon><ProfilePic src={profilePicture}/></ProfilePicCon>:<IoMdPerson size={25}/>} link={`/@${userName}`}/>
 
                 </NavigationContainer>
 
-                <MenuContainer style={{ transform: `scale(${menuScale})`, color: menuColor&&menuColor }} onClick={handleMenuClick}>
-                    <BsStars color="var(--twikvibe-white-color)" size={25}/>
+                <MenuContainer style={{ transform: `scale(${menuScale})`, color: menuColor&&menuColor }}  onClick={handleMenuClick}>
+                    <RiMenu4Fill color="var(--twikVibe-grey-color)" size={25} />
                 </MenuContainer>
+                
+
+                {/* <MenuContainer onClick={handleMenuClick}>
+                    <BsStars color="var(--twikvibe-white-color)" size={25}/>
+                </MenuContainer> */}
 
             </DesktopContainer>
 
             {/* header for mobile */}
             <MobileContainer>
-                
+            
 
                 {/* check if the back button is set to true in the current page else show anempty div */}
                 {showBackButton

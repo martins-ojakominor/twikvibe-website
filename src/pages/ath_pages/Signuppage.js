@@ -399,6 +399,7 @@ const Signuppage = ({ setShowHeader }) => {
             localStorage.setItem('refreshToken', refreshToken)
             localStorage.setItem('userId', user.userId)
             localStorage.setItem('userName', user.userName)
+            localStorage.setItem('profilePicture', user.profilePicture)
 
             // navigate to home page
             navigate('/activate-email')
@@ -577,6 +578,7 @@ const Signuppage = ({ setShowHeader }) => {
                 localStorage.setItem('refreshToken', refreshToken)
                 localStorage.setItem('userId', user.userId)
                 localStorage.setItem('userName', user.userName)
+                localStorage.setItem('profilePicture', user.profilePicture)
     
                 // navigate to home page
                 navigate('/')

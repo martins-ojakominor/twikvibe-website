@@ -5,6 +5,7 @@ import axios from 'axios';
 import { API_ROUTE } from '../utils/Api';
 import { refreshAccessToken } from '../utils/RefreshAccessToken';
 import Users from '../components/Users';
+// import HorizontalUsers from '../components/HorizontalUsers';
 
 
 
@@ -26,17 +27,24 @@ const InnerContainer = styled.div`
         display: block;
     }
 `;
+
+const Title = styled.h1`
+    font-size: 15px;
+`;
 const LeftContainer = styled.div`
     width: 500px;
+    margin: auto;
     // height: 1000px;
 
     @media screen and (max-width: 1100px){
-        margin: auto;
+        
     }
 
-    @media screen and (max-width: 800px){
+    @media screen and (max-width: 600px){
         width: 100%;
     }
+
+
 
 `;
 
@@ -44,28 +52,34 @@ const PostsContainer = styled.div`
     // height: 100vh; 
     // overflow-y: auto;
     padding: 10px;
-
+    
 
 `;
-const MenuContainer = styled.div`
-    display: flex;
-    align-items: center;
-    position: sticky;
-    top: 0px;
-    background: var(--twikVibe-dark-theme-bg-color);
-    // backdrop-filter: blur(10px);
-    justify-content: center;
 
-    z-index: 11;
+// const Line = styled.div`
+//     height: 0.1px;
+//     background: #5c5c5c;
+//     margin: 40px 10px;
+// `;
+// const MenuContainer = styled.div`
+//     display: flex;
+//     align-items: center;
+//     position: sticky;
+//     top: 0px;
+//     background: var(--twikVibe-dark-theme-bg-color);
+//     // backdrop-filter: blur(10px);
+//     justify-content: center;
 
-    @media screen and (max-width: 600px){
-        top: 60px;
-    }
-`;
-const MenuItem = styled.div`
-    padding: 20px;
-    cursor: pointer;
-`;
+//     z-index: 11;
+
+//     @media screen and (max-width: 600px){
+//         top: 60px;
+//     }
+// `;
+// const MenuItem = styled.div`
+//     padding: 20px;
+//     cursor: pointer;
+// `;
 const RightContainer = styled.div`
     // width: 250px;
     position: sticky;
@@ -81,7 +95,8 @@ const RightContainer = styled.div`
 const UsersContainer = styled.div`
     // height: 100vh; 
     // overflow-x: hidden;
-    width: 380px;
+    width: 350px;
+    padding: 10px;
 `;
 
 
@@ -262,13 +277,10 @@ const Homepage = ({setShowBackButton, setShowHeader, storedHomepageScrollPositio
                 <div></div>
                 <div></div>
                 <LeftContainer>
-                    <MenuContainer>
-                        <MenuItem>Discover</MenuItem>
-                        <MenuItem>Following</MenuItem>
-                    </MenuContainer>
 
-                    {/* parse dummy data to the post component  */}
-                    {/* Martins no vex say i do this thing o  */}
+
+
+
                     <PostsContainer>
                         {loadingPosts?'Loading...':(
                             // keep alive stops the posts component from refreshing
@@ -281,7 +293,7 @@ const Homepage = ({setShowBackButton, setShowHeader, storedHomepageScrollPositio
 
                 <RightContainer>
                     <UsersContainer>
-                        <MenuItem>Suggestions</MenuItem>
+                        <Title>Suggested for you</Title>
                     
                         {loadingPopularUsers?'loading':<Users users={popularUsers} setUsers={setPopularUsers}/>}
                     </UsersContainer>

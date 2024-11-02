@@ -251,6 +251,11 @@ const AccountSettings = ({setShowHeader, deviceWidth}) => {
     const [userName, setUserName] = useState('')
     const [gender, setGender] = useState('')
     const [phoneNumber, setPhoneNumber] = useState('')
+    const [facebookLink, setFacebookLink] = useState('')
+    const [xTwitterLink, setXTwitterLink] = useState('')
+    const [instagramLink, setInstagramLink] = useState('')
+    const [websiteLink, setWebsiteLink] = useState('')
+    const [youtubeLink, setYoutubeLink] = useState('')
 
 
     const [passwordConfirmed, setPasswordConfirmed] = useState(false);
@@ -705,6 +710,29 @@ const AccountSettings = ({setShowHeader, deviceWidth}) => {
 
                             <InputContainer>
                                 <Input disabled={loadingProfileUpdate} onChange={(e)=>setPhoneNumber(e.target.value)}  value={phoneNumber} placeholder="Phone number" />
+                            </InputContainer>
+
+
+                            <HeaderContainer>Social links</HeaderContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setWebsiteLink(e.target.value)}  value={websiteLink} placeholder="Phone number" />
+                            </InputContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setInstagramLink(e.target.value)}  value={instagramLink} placeholder="Phone number" />
+                            </InputContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setXTwitterLink(e.target.value)}  value={xTwitterLink} placeholder="Phone number" />
+                            </InputContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setFacebookLink(e.target.value)}  value={facebookLink} placeholder="Phone number" />
+                            </InputContainer>
+
+                            <InputContainer>
+                                <Input disabled={loadingProfileUpdate} onChange={(e)=>setYoutubeLink(e.target.value)}  value={youtubeLink} placeholder="Phone number" />
                             </InputContainer>
 
                             

@@ -44,6 +44,7 @@ const UserImage = styled.img`
     width:100%;
     height:100%;
     object-fit: cover;
+    background: var(--twikvibe-grey-color);
 `;
 
 const UserTextCon = styled.div`
@@ -67,8 +68,8 @@ const UserAbout = styled.div`
 
 const VerficationImageContainer = styled.div`
     position: relative;
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    // height: 18px;
 `;
 const VerficationImage = styled.img`
     width: 100%;
@@ -85,12 +86,17 @@ const Check = styled.div`
     bottom:0;
 `;
 const FollowButton = styled.div`
-    color: var(--twikVibe-dark-text-color);
+    color: var(--twikVibe-brand-color);
     padding: 10px ;
     border-radius: 50px;
-    background-color: var(--twikVibe-light-theme-bg-color);
+    // background-color: var(--twikVibe-light-theme-bg-color);
     cursor: pointer;
-    font-size: 14px;
+    font-size: 12px;
+    font-weight: 600;
+
+    &:hover{
+        color: var(--twikvibe-grey-color);
+    }
 `;
 
 
@@ -193,7 +199,10 @@ const Users = ({users, setUsers}) => {
                     <UserItem>
                         <UserImageAndTextCon>
                             <UserImageCon>
-                                <UserImage src={user.profilePicture} alt={`profile ${index}`} />
+                                {/* check if theres a profile picture */}
+                                {!user.profilePicture
+                                    ?<UserImage></UserImage>
+                                    :<UserImage src={user.profilePicture} alt={`profile ${index}`}/>}
                             </UserImageCon>
 
                             <UserTextCon>
@@ -206,7 +215,7 @@ const Users = ({users, setUsers}) => {
                                     {user.hasVerificationBadge&&
                                     <VerficationImageContainer>
                                         <VerficationImage src={user.verificationBadgeType==='regular'?RegularBadge : user.verificationBadgeType==='silver'?SilverBadge : user.verificationBadgeType==='organisation'? OrganisationBadge : user.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
-                                        <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={10}/></Check>
+                                        <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={7}/></Check>
                                     </VerficationImageContainer>}
 
 

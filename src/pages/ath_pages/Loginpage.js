@@ -301,6 +301,9 @@ const Loginpage = ({setShowHeader }) => {
             localStorage.setItem('refreshToken', refreshToken)
             localStorage.setItem('userId', user.userId)
             localStorage.setItem('userName', user.userName)
+            localStorage.setItem('profilePicture', user.profilePicture)
+
+            console.log(`'picture: ${user.profilePicture}'`)
 
             // check if the darkModeTheme is set to true and show dark mode
             if(darkModeTheme){
@@ -380,6 +383,7 @@ const Loginpage = ({setShowHeader }) => {
                 localStorage.setItem('refreshToken', refreshToken)
                 localStorage.setItem('userId', user.userId)
                 localStorage.setItem('userName', user.userName)
+                localStorage.setItem('profilePicture', user.profilePicture)
 
                 // check if the darkModeTheme is set to true and show dark mode
                 if(darkModeTheme){
