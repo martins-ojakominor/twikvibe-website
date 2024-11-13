@@ -22,6 +22,7 @@ const SplashScreenContainer = styled.div`
     transition: background-color 300ms linear, color 300ms linear;
 `;
 
+
 const SplashScreen = ({ setShowSplashScreen }) => {
     const accessToken = localStorage.getItem('accessToken');
     const navigate = useNavigate();
@@ -39,74 +40,38 @@ const SplashScreen = ({ setShowSplashScreen }) => {
 
             // Set theme for the body
             const theme = darkModeTheme ? 'dark' : 'light';
-            document.querySelector("body").setAttribute('data-theme', theme);
+            document.body.setAttribute('data-theme', theme);
             localStorage.setItem('selectedTheme', theme);
 
-
-            // check if the email is eactivated
-            if(emailActivated){
+            if (emailActivated) {
+                localStorage.setItem('isAuthChecked', 'true');
                 setShowSplashScreen(false);
-            }else{
-                // navigate to email activation
-                setShowSplashScreen(false);
-                navigate('/activate-email')
+            } else {
+                navigate('/activate-email');
             }
-
-            
         } catch (error) {
-            if (error.status === 403) {
-                const { accessToken } = await refreshAccessToken();
-
-                if (accessToken) {
-                    getUserData();
-                }else{
-                    localStorage.clear() // once the local storage is cleared, UnAuthenticatedRoutes in the app.js page will automatically redirect the user to the login page
-                    setShowSplashScreen(false);
-                    navigate('/login');
-
-                    const theme = 'dark';
-                    document.querySelector("body").setAttribute('data-theme', theme);
-                    localStorage.setItem('selectedTheme', theme);
-                }
-            }else{
-                // if something goes wrong, just log them out and send them to login
-                localStorage.clear() // once the local storage is cleared, UnAuthenticatedRoutes in the app.js page will automatically redirect the user to the login page
-                setShowSplashScreen(false);
-                navigate('/login');
-
-                const theme = 'dark';
-                document.querySelector("body").setAttribute('data-theme', theme);
-                localStorage.setItem('selectedTheme', theme);
-                
-                // setTimeout(() => {
-                //     setShowSplashScreen(false);
-                // }, 2000);
-
-            }
+            handleLogout();
         }
-     
-    }, [accessToken, setShowSplashScreen, navigate]);
+    }, [accessToken, navigate, setShowSplashScreen]);
+
+    const handleLogout = () => {
+        localStorage.clear();
+        setShowSplashScreen(false);
+        localStorage.setItem('isAuthChecked', 'true');
+        navigate('/login');
+        document.body.setAttribute('data-theme', 'dark');
+        localStorage.setItem('selectedTheme', 'dark');
+    };
 
     useEffect(() => {
-        // getUserData();
-        // localStorage.clear()
-
-        if(accessToken){
+        if (accessToken) {
             getUserData();
-        }else{
-            // Set theme for the body
-            const theme = 'dark';
-            document.querySelector("body").setAttribute('data-theme', theme);
-            localStorage.setItem('selectedTheme', theme);
-            
-            setTimeout(() => {
-                setShowSplashScreen(false);
-            }, 2000);
+        } else {
+            handleLogout();
         }
+    }, [accessToken, getUserData]);
 
-    }, [accessToken, getUserData, setShowSplashScreen]); 
-
-    const theme = localStorage.getItem('selectedTheme') || 'light'; // Default to light
+    const theme = localStorage.getItem('selectedTheme') || 'light';
 
     return (
         <SplashScreenContainer theme={theme}>
@@ -116,3 +81,100 @@ const SplashScreen = ({ setShowSplashScreen }) => {
 };
 
 export default SplashScreen;
+
+
+
+// const SplashScreen = ({ setShowSplashScreen }) => {
+//     const accessToken = localStorage.getItem('accessToken');
+//     const navigate = useNavigate();
+
+//     const getUserData = useCallback(async () => {
+//         const userId = localStorage.getItem('userId');
+
+//         try {
+//             const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`, {
+//                 headers: { Authorization: accessToken }
+//             });
+
+//             const darkModeTheme = response.data.returnWithoutPassword.darkModeTheme;
+//             const emailActivated = response.data.returnWithoutPassword.emailActivated;
+
+//             // Set theme for the body
+//             const theme = darkModeTheme ? 'dark' : 'light';
+//             document.querySelector("body").setAttribute('data-theme', theme);
+//             localStorage.setItem('selectedTheme', theme);
+
+
+//             // check if the email is eactivated
+//             if(emailActivated){
+//                 setShowSplashScreen(false);
+//             }else{
+//                 // navigate to email activation
+//                 setShowSplashScreen(false);
+//                 navigate('/activate-email')
+//             }
+
+            
+//         } catch (error) {
+//             if (error.status === 403) {
+//                 const { accessToken } = await refreshAccessToken();
+
+//                 if (accessToken) {
+//                     getUserData();
+//                 }else{
+//                     localStorage.clear() // once the local storage is cleared, UnAuthenticatedRoutes in the app.js page will automatically redirect the user to the login page
+//                     setShowSplashScreen(false);
+//                     navigate('/login');
+
+//                     const theme = 'dark';
+//                     document.querySelector("body").setAttribute('data-theme', theme);
+//                     localStorage.setItem('selectedTheme', theme);
+//                 }
+//             }else{
+//                 // if something goes wrong, just log them out and send them to login
+//                 localStorage.clear() // once the local storage is cleared, UnAuthenticatedRoutes in the app.js page will automatically redirect the user to the login page
+//                 setShowSplashScreen(false);
+//                 navigate('/login');
+
+//                 const theme = 'dark';
+//                 document.querySelector("body").setAttribute('data-theme', theme);
+//                 localStorage.setItem('selectedTheme', theme);
+                
+//                 // setTimeout(() => {
+//                 //     setShowSplashScreen(false);
+//                 // }, 2000);
+
+//             }
+//         }
+     
+//     }, [accessToken, setShowSplashScreen, navigate]);
+
+//     useEffect(() => {
+//         // getUserData();
+//         // localStorage.clear()
+
+//         if(accessToken){
+//             getUserData();
+//         }else{
+//             // Set theme for the body
+//             const theme = 'dark';
+//             document.querySelector("body").setAttribute('data-theme', theme);
+//             localStorage.setItem('selectedTheme', theme);
+            
+//             setTimeout(() => {
+//                 setShowSplashScreen(false);
+//             }, 2000);
+//         }
+
+//     }, [accessToken, getUserData, setShowSplashScreen]); 
+
+//     const theme = localStorage.getItem('selectedTheme') || 'light'; // Default to light
+
+//     return (
+//         <SplashScreenContainer theme={theme}>
+//             <div>SplashScreen loading...</div>
+//         </SplashScreenContainer>
+//     );
+// };
+
+// export default SplashScreen;
