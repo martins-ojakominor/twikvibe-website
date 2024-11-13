@@ -59,19 +59,28 @@ const SplashScreen = ({ setShowSplashScreen }) => {
 
                 if (accessToken) {
                     getUserData();
+                }else{
+                    localStorage.clear() // once the local storage is cleared, UnAuthenticatedRoutes in the app.js page will automatically redirect the user to the login page
+                    setShowSplashScreen(false);
+                    navigate('/login');
+
+                    const theme = 'dark';
+                    document.querySelector("body").setAttribute('data-theme', theme);
+                    localStorage.setItem('selectedTheme', theme);
                 }
             }else{
                 // if something goes wrong, just log them out and send them to login
-                localStorage.clear()
-                // navigate('/login');
+                localStorage.clear() // once the local storage is cleared, UnAuthenticatedRoutes in the app.js page will automatically redirect the user to the login page
+                setShowSplashScreen(false);
+                navigate('/login');
 
                 const theme = 'dark';
                 document.querySelector("body").setAttribute('data-theme', theme);
                 localStorage.setItem('selectedTheme', theme);
                 
-                setTimeout(() => {
-                    setShowSplashScreen(false);
-                }, 2000);
+                // setTimeout(() => {
+                //     setShowSplashScreen(false);
+                // }, 2000);
 
             }
         }
