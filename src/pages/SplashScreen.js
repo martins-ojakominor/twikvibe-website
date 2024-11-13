@@ -58,30 +58,12 @@ const SplashScreen = ({ setShowSplashScreen }) => {
                 const { accessToken } = await refreshAccessToken();
 
                 if (accessToken) {
-                    const response = await axios.get(`${API_ROUTE}getUserById?userWhoseAccountWeWantToGetId=${userId}`, {
-                        headers: { Authorization: accessToken }
-                    });
-
-                    const darkModeTheme = response.data.returnWithoutPassword.darkModeTheme;
-                    const theme = darkModeTheme ? 'dark' : 'light';
-                    document.querySelector("body").setAttribute('data-theme', theme);
-                    localStorage.setItem('selectedTheme', theme);
-
-                    // check if the email is eactivated
-                    const emailActivated = response.data.returnWithoutPassword.emailActivated;
-
-                    if(emailActivated){
-                        setShowSplashScreen(false);
-                    }else{
-                        // navigate to email activation
-                        setShowSplashScreen(false);
-                        navigate('/activate-email')
-                    }
+                    getUserData();
                 }
             }else{
                 // if something goes wrong, just log them out and send them to login
                 localStorage.clear()
-                window.location.href = '/login';
+                // navigate('/login');
 
                 const theme = 'dark';
                 document.querySelector("body").setAttribute('data-theme', theme);
