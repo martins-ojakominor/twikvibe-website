@@ -16,11 +16,11 @@ export const refreshAccessToken = async () => {
         return { accessToken };
     } catch (error) {
         // just navigate them to the login page again and log them out
-        localStorage.setItem('accessToken', null)
-        localStorage.setItem('refreshToken', null)
-        localStorage.setItem('userId', null)
-        localStorage.setItem('userName', null)
-        localStorage.setItem('selectedTheme', null)
+        localStorage.removeItem('accessToken')
+        localStorage.removeItem('refreshToken')
+        localStorage.removeItem('userId')
+        localStorage.removeItem('userName')
+        localStorage.removeItem('selectedTheme')
         // localStorage.clear();
         
         window.location.href = '/login';
