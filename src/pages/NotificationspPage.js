@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import  io  from "socket.io-client";
 import axios from "axios";
-import { API_ROUTE } from '../utils/Api';
+import { API_ROUTE, ROOT_API_ROUTE } from '../utils/Api';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { refreshAccessToken } from '../utils/RefreshAccessToken';
 
 
-const socket = io('http://localhost:5000');
+const socket = io(ROOT_API_ROUTE);
 
 
 const Container = styled.div`

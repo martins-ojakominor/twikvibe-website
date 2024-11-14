@@ -24,9 +24,26 @@ const Container = styled.div`
         display: flex;
     }
 `;
+const ProfilePicCon = styled.div`
+    width: 25px;
+    height: 25px;
+    border-radius: 100%;
+    overflow: hidden;
+`;
+
+const ProfilePic = styled.img`
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+`;
+
+
 
 const MobileNav = ({unreadChatCount, showBackButton, popupmenuOpen, setPopupMenuOpen, totalUnreadNotifications, setShowNotifications}) => {
     const userName = localStorage.getItem('userName');
+    const profilePicture = localStorage.getItem('profilePicture');
+
+
     return (
         <Container>
             <MobileNavButton icon={<RiHomeSmile2Fill size={25}/>} link='/'/>
@@ -34,7 +51,7 @@ const MobileNav = ({unreadChatCount, showBackButton, popupmenuOpen, setPopupMenu
             <MobileNavButton icon={<FaPlus size={25}/>} link='/create'/>
             <MobileNavButton icon={<RiMessage3Line size={25}/>} grey={'var(--twikvibe-grey-color)'} unreadChatCount={unreadChatCount} link='/inbox'/>
             <MobileNavButton icon={<IoMdNotifications size={25}/>} grey={'var(--twikvibe-grey-color)'} totalUnreadNotifications={totalUnreadNotifications} setShowNotifications={setShowNotifications}/>
-            <MobileNavButton icon={<IoMdPerson size={25}/>} link={`/@${userName}`}/>
+            <MobileNavButton icon={profilePicture?<ProfilePicCon><ProfilePic src={profilePicture}/></ProfilePicCon>:<IoMdPerson size={25}/>} link={`/@${userName}`}/>
         </Container>
     )
 }

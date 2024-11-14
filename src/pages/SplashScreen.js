@@ -79,9 +79,6 @@ const SplashScreen = ({ setShowSplashScreen }) => {
     }, [accessToken, setShowSplashScreen, navigate]);
 
     useEffect(() => {
-        // getUserData();
-        // localStorage.clear()
-
         if(accessToken){
             getUserData();
         }else{

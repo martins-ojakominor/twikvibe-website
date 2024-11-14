@@ -20,6 +20,7 @@ export const refreshAccessToken = async () => {
         localStorage.removeItem('refreshToken')
         localStorage.removeItem('userId')
         localStorage.removeItem('userName')
+        localStorage.removeItem('profilePicture')
         localStorage.removeItem('selectedTheme')
         // localStorage.clear();
         
