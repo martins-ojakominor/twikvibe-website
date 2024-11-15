@@ -25,6 +25,9 @@ import RegularBadge from "../assets/icons/regular_verification_badge.svg";
 import SilverBadge from "../assets/icons/silver_verification_badge.svg";
 import OrganisationBadge from "../assets/icons/business_verification_badge.svg";
 import PrideBadge from "../assets/icons/pride_verification_tag.svg";
+import PopupMessage from "../components/PopupMessage";
+import FullProfileImage from "../components/FullProfileImage";
+
 
 
 function shortenText(text, maxLength) {
@@ -71,6 +74,7 @@ const ProfileImageContainer = styled.div`
     border-radius: 100%;
     overflow: hidden;
     background: var(--twikVibe-dark-grey-bg);
+    cursor: pointer;
     
 `;
 const ProfileImage = styled.img`
@@ -578,6 +582,13 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
     });
 
 
+    // popupmessage state
+    const [showPopupMessage, setShowPopupMessage] = useState(false);
+    const [popupMessage, setPopupMessage] = useState('')
+
+
+    // show profile image state
+    const [showFullProfileImage, setShowFullProfileImage] = useState(false);
     
 
     // remove side bar 
@@ -780,6 +791,13 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
                 });
 
             setLoadingSubscribe(false);
+            if(isSubscribed){
+                setPopupMessage('Subscription removed');
+                setShowPopupMessage(true)
+            }else{
+                setPopupMessage('Subscription added')
+                setShowPopupMessage(true)
+            }
             // set the subscribe button to the opposite of what it was initially
             // setIsSubscribed(prev => !prev);
 
@@ -924,7 +942,9 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
     };
 
     
-    
+    const showFullProfileImageFunction = ()=>{
+        setShowFullProfileImage(true)
+    }
     
     return (
 
@@ -959,7 +979,7 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
                     <ProfileImageSection>
                         <ProfileImageContainer>
                             {user.returnWithoutPassword.profilePicture
-                            ?<ProfileImage src={user.returnWithoutPassword.profilePicture} alt="profile"/>
+                            ?<ProfileImage onClick={showFullProfileImageFunction} src={user.returnWithoutPassword.profilePicture} alt="profile"/>
                             :<ProfileImage ></ProfileImage>}
                         </ProfileImageContainer>
 
@@ -1133,6 +1153,14 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
             
             {/* tip user modal */}
             {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
+            
+            {/* full profile image */}
+            {showFullProfileImage&&<FullProfileImage setShowFullProfileImage={setShowFullProfileImage} profileLink={`http://localhost:3000/@${cleanUsername}`} username={userName} image={user.returnWithoutPassword.profilePicture}/>}
+
+            {/* popup message  */}
+            {showPopupMessage&&<PopupMessage message={popupMessage} setShowPopupMessage={setShowPopupMessage} showPopupMessage={showPopupMessage}/>}
+
+
         </Container>
     )
 }

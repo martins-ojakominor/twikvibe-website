@@ -220,8 +220,6 @@ function App() {
 
             {popupmenuOpen&&<PopupBackground title="close modal" onClick={()=>{setPopupMenuOpen(false);}}/>}
             {showNotifications&&<PopupBackground title="close modal" onClick={()=>{setShowNotifications(false)}}/>}
-            
-            
 
             {/* <BottomSpace/> */}
             </>}
