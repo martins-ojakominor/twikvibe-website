@@ -22,6 +22,7 @@ import {CopyToClipboard} from 'react-copy-to-clipboard';
 import PayToSeePost from "./PayToSeePost";
 import { FaPlayCircle } from "react-icons/fa";
 import FilesViewer from "./FilesViewer";
+import PopupMessage from "./PopupMessage";
 
 
 // import PostDetail from "./PostDetail";
@@ -183,8 +184,6 @@ const formatLikes = (num) => {
     if (num >= 10000000000 && num < 100000000000) return (num / 1000000000).toFixed(1) + "b"; // 12.5b
     if (num >= 100000000000) return (num / 1000000000).toFixed(2) + "b"; // 100.2b
 };
-  
-
 
 const PostParentContainer = styled.div`
     display:flex;
@@ -221,6 +220,15 @@ const PostProfilePicsCon= styled.div`
     height:40px;
 `;
 
+const NoProfilePicCon = styled.div`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--twikvibe-white-color);
+    border-radius:100%;
+`;
 const PostProfilePics= styled.img`
     border-radius:100%;
     width:100%;
@@ -280,8 +288,6 @@ const ProfileDetailHover = styled.div`
     width: 200px;
     height:200px;
     position: absolute;
-    visibility: hidden;
-    opacity: 0;
     top: 20px;
     border-radius: 10px;
 
@@ -289,7 +295,10 @@ const ProfileDetailHover = styled.div`
     background: var(--twikVibe-dark-theme-bg-color);
     box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
     z-index: 12;
+    visibility: hidden;
+    opacity: 0;
 
+    
     &:hover {
         visibility: visible;
         opacity: 1;
@@ -473,8 +482,25 @@ const ReactionItem = styled.div`
     justify-content: center;
 `;
 
+const PostPopupBG = styled.div`
+    background: var(--twikvibe-transparent-black-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 11;
+
+    @media screen and (max-width: 600px){
+        padding: 10px;
+    }
+`;
+
+
 const PostPopupContainer = styled.div`
-    position: absolute;
     padding: 5px;
     border-radius: 10px;
     box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
@@ -565,16 +591,15 @@ const Posts = ({posts, setPosts}) => {
 
     const [deleting, setDeleting] = useState(false);
 
-    const [showPostPopupIndex, setShowPostPopupIndex] = useState(null)
-
     const [showPayToSeePost, setShowPayToSeePost] = useState({})
-
-    const [showPostPopup, setShowPostPopup] = useState(false);
 
     const [showTipUser, setShowTipUser] = useState({
         userName: null,
         profilePicture: null
     })
+
+    const [selectedPost, setSelectedPost] = useState({})
+    const [selectedPostIndex, setSelectedPostIndex] = useState({})
 
     const [selectedFiles, setSelectedFiles] = useState(null)
 
@@ -583,6 +608,9 @@ const Posts = ({posts, setPosts}) => {
     const [startX, setStartX] = useState(0); // Initial X position when drag starts
     const [scrollLeft, setScrollLeft] = useState(0);
 
+    // popupmessage state
+    const [showPopupMessage, setShowPopupMessage] = useState(false);
+    const [popupMessage, setPopupMessage] = useState('')
 
     const handleMouseDown = (e, index) => {
         const container = scrollContainerRefs.current[index];
@@ -748,10 +776,14 @@ const Posts = ({posts, setPosts}) => {
             // delete the posts from the array without refreshing
             setPosts((prevPosts) => prevPosts.filter((_, i) => i !== index));
 
-            // hide the popup 
-            setShowPostPopup(prev=>!prev);
 
+            setSelectedPost({});
 
+            // add the popup message
+            setPopupMessage('Deleted');
+            setShowPopupMessage(true)
+
+            
         } catch (error) {
             if(error.status === 403){
                 const { accessToken } = await refreshAccessToken();
@@ -766,8 +798,11 @@ const Posts = ({posts, setPosts}) => {
                     // delete the posts from the array without refreshing
                     setPosts((prevPosts) => prevPosts.filter((_, i) => i !== index));
 
-                    // hide the popup 
-                    setShowPostPopup(prev=>!prev);
+                    setSelectedPost({});
+
+                    // add the popup message
+                    setPopupMessage('Deleted');
+                    setShowPopupMessage(true)
                 }
 
             }else{
@@ -786,7 +821,7 @@ const Posts = ({posts, setPosts}) => {
 
     return (
         
-        <PostParentContainer onClick={()=>setShowPostPopup(false)}>
+        <PostParentContainer>
             {posts.map((post, index)=>(
 
                 <span key={index}>
@@ -812,7 +847,7 @@ const Posts = ({posts, setPosts}) => {
 
                                         {/* check if theres a profile picture */}
                                         {!post.profilePicture
-                                        ?<PostProfilePics></PostProfilePics>
+                                        ?<NoProfilePicCon style={{background: post.userBackgroundColor}}>{post.userName[0]}</NoProfilePicCon>
                                         :<PostProfilePics src={post.profilePicture}/>}
                                     </PostProfilePicsCon>
                                 </Link>
@@ -865,28 +900,9 @@ const Posts = ({posts, setPosts}) => {
                             
 
                             {/* the three dots menu on the post item container ============================================================================================================ */}
-                            <MoreContainer onClick={(e)=>{
-                                e.stopPropagation();
-                                setShowPostPopupIndex(index)
-                                setShowPostPopup(prev=>!prev);
-                            }}>
+                            <MoreContainer onClick={()=>{setSelectedPost(post); setSelectedPostIndex(index)}}>
                                 <BsThreeDotsVertical />
                             </MoreContainer>
-                            
-                            {/* the posts popup for deleting */}
-                            {showPostPopup&&showPostPopupIndex===index&&
-                            <PostPopupContainer onClick={(e)=>e.stopPropagation()}>
-                                {/* show report button if the post is not mine */}
-                                {userName!==post.userName&&<PostPopupItem><FiFlag style={{color: 'var(--twikvibe-grey-color)'}}/> Report</PostPopupItem>}
-                                {/* show delete button if the post is mine */}
-                                {userName===post.userName&&<PostPopupItem onClick={()=>deletePost(post._id, index)}><FiTrash2 style={{color: 'var(--twikvibe-grey-color)'}}/> Delete {deleting&&<LoadingSpinnerElement/>}</PostPopupItem>}
-
-                                <CopyToClipboard text={`http://localhost:3000/@${post.userName}/post/${post._id}`} onCopy={()=>{
-                                    setShowPostPopup(prev=>!prev);
-                                }}>
-                                    <PostPopupItem><FiLink2 style={{color: 'var(--twikvibe-grey-color)'}}/> Copy link </PostPopupItem>
-                                </CopyToClipboard>
-                            </PostPopupContainer>}
 
                         </PostProfileContainer>
                         {/* Profile Profile Container ending  */}
@@ -1009,9 +1025,34 @@ const Posts = ({posts, setPosts}) => {
                 
             ))}
 
+            
+            {/* the posts popup actions */}
+            {selectedPost._id&&
+            <PostPopupBG onClick={()=>setSelectedPost({})}>
+                <PostPopupContainer onClick={(e)=>e.stopPropagation()}>
+                    {/* show report button if the post is not mine */}
+                    {userName!==selectedPost.userName&&<PostPopupItem><FiFlag style={{color: 'var(--twikvibe-grey-color)'}}/> Report</PostPopupItem>}
+                    {/* show delete button if the post is mine */}
+                    {userName===selectedPost.userName&&<PostPopupItem onClick={()=>deletePost(selectedPost._id, selectedPostIndex)}><FiTrash2 style={{color: 'var(--twikvibe-grey-color)'}}/> Delete {deleting&&<LoadingSpinnerElement/>}</PostPopupItem>}
+
+                    <CopyToClipboard text={`http://localhost:3000/@${selectedPost.userName}/post/${selectedPost._id}`} onCopy={()=>{
+                        setSelectedPost({});
+
+                        // add the popup message
+                        setPopupMessage('Copied');
+                        setShowPopupMessage(true)
+                    }}>
+                        <PostPopupItem><FiLink2 style={{color: 'var(--twikvibe-grey-color)'}}/> Copy link </PostPopupItem>
+                    </CopyToClipboard>
+                </PostPopupContainer>
+            </PostPopupBG>}
             {showTipUser.userName&&<TipUser userName={showTipUser.userName} profilePicture={showTipUser.profilePicture} setShowTipUser={setShowTipUser}/>}
             {showPayToSeePost._id&&<PayToSeePost postOwnerUsername={showPayToSeePost.userName} post={showPayToSeePost} setShowPayToSeePost={setShowPayToSeePost} />}
             {selectedFiles&&<FilesViewer files={selectedFiles} setSelectedFiles={setSelectedFiles}/>}
+
+            {/* popup message  */}
+            {showPopupMessage&&<PopupMessage message={popupMessage} setShowPopupMessage={setShowPopupMessage} showPopupMessage={showPopupMessage}/>}
+
         </PostParentContainer>
         
 

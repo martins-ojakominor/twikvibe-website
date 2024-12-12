@@ -95,10 +95,32 @@ const RightContainer = styled.div`
 const UsersContainer = styled.div`
     // height: 100vh; 
     // overflow-x: hidden;
-    width: 350px;
+    width: 320px;
     padding: 10px;
 `;
 
+const AboutSection = styled.div`
+    padding: 10px;
+`;
+const AboutItem = styled.a`
+    text-decoration: none;
+    font-size: 12px;
+    color: var(--twikvibe-grey-color);
+    padding: 5px;
+
+    &:hover{
+        text-decoration: underline;
+    }
+`;
+
+const CopyrightText = styled.div`
+    text-decoration: none;
+    font-size: 12px;
+    color: var(--twikvibe-grey-color);
+    padding: 5px;
+    margin-top: 10px;
+
+`;
 
 const Homepage = ({setShowBackButton, setShowPopupMenuButton, setShowHeader, storedHomepageScrollPosition, setStoredHomepageScrollPosition, setHomepageStoredPopularUsers, storedHomepagePopularUsers, storedHomepagePosts, setStoredHomepagePosts}) => {    
     const accessToken = localStorage.getItem('accessToken')
@@ -133,7 +155,8 @@ const Homepage = ({setShowBackButton, setShowPopupMenuButton, setShowHeader, sto
             const subscribers = response.data.returnWithoutPassword.subscribers;
             const hasVerificationBadge = response.data.returnWithoutPassword.hasVerificationBadge;
             const verificationBadgeType = response.data.returnWithoutPassword.verificationBadgeType;
-            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers, hasVerificationBadge: hasVerificationBadge, verificationBadgeType: verificationBadgeType};
+            const userBackgroundColor = response.data.returnWithoutPassword.userBackgroundColor;
+            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers, hasVerificationBadge: hasVerificationBadge, verificationBadgeType: verificationBadgeType, userBackgroundColor: userBackgroundColor};
         } catch (error) {
             
         }
@@ -162,6 +185,7 @@ const Homepage = ({setShowBackButton, setShowPopupMenuButton, setShowHeader, sto
                             subscribers: userProfile.subscribers,
                             hasVerificationBadge: userProfile.hasVerificationBadge,
                             verificationBadgeType: userProfile.verificationBadgeType,
+                            userBackgroundColor: userProfile.userBackgroundColor,
                         };
                     })
                 );
@@ -298,6 +322,17 @@ const Homepage = ({setShowBackButton, setShowPopupMenuButton, setShowHeader, sto
                     
                         {loadingPopularUsers?'loading':<Users users={popularUsers} setUsers={setPopularUsers}/>}
                     </UsersContainer>
+
+                    <AboutSection>
+                        <AboutItem href='#'>About</AboutItem>
+                        <AboutItem href='#'>Help</AboutItem>
+                        <AboutItem href='#'>Jobs</AboutItem>
+                        <AboutItem href='#'>Privacy</AboutItem>
+                        <AboutItem href='#'>Terms</AboutItem>
+                        <AboutItem href='#'>About</AboutItem>
+
+                        <CopyrightText>© 2024 Twikvibe. All rights reserved.</CopyrightText>
+                    </AboutSection>
                     
                 </RightContainer>
             </InnerContainer>

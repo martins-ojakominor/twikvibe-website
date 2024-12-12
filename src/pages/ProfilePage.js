@@ -37,6 +37,8 @@ function shortenText(text, maxLength) {
     return text;
 }
 
+
+
 const Container = styled.div`
     flex: 1;
 `;
@@ -82,6 +84,17 @@ const ProfileImage = styled.img`
     height: 100%;
     object-fit: cover;
     background: var(--twikvibe-grey-color);
+`;
+const NoProfilePicCon = styled.div`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--twikvibe-white-color);
+    border-radius:100%;
+    font-size: 20px;
+    font-weight: 600;
 `;
 const ProfileTopIconsContainer = styled.div`
     display: flex;
@@ -427,7 +440,7 @@ const PostsContainer = styled.div`
 `;
 
 
-
+const MediaContainer = styled.div``;
 
 
 // loadding
@@ -584,12 +597,15 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
 
     // popupmessage state
     const [showPopupMessage, setShowPopupMessage] = useState(false);
-    const [popupMessage, setPopupMessage] = useState('')
+    const [popupMessage, setPopupMessage] = useState('');
+
+    // posts and media toggle
+    const [showPosts, setShowPosts] = useState(true);
 
 
     // show profile image state
     const [showFullProfileImage, setShowFullProfileImage] = useState(false);
-    
+
 
     // remove side bar 
     useEffect(()=>{
@@ -614,7 +630,8 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
             const subscribers = response.data.returnWithoutPassword.subscribers;
             const hasVerificationBadge = response.data.returnWithoutPassword.hasVerificationBadge;
             const verificationBadgeType = response.data.returnWithoutPassword.verificationBadgeType;
-            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers, hasVerificationBadge: hasVerificationBadge, verificationBadgeType: verificationBadgeType};
+            const userBackgroundColor = response.data.returnWithoutPassword.userBackgroundColor;
+            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers, hasVerificationBadge: hasVerificationBadge, verificationBadgeType: verificationBadgeType, userBackgroundColor: userBackgroundColor};
         } catch (error) {
             
         }
@@ -640,6 +657,7 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
                             subscribers: userProfile.subscribers,
                             hasVerificationBadge: userProfile.hasVerificationBadge,
                             verificationBadgeType: userProfile.verificationBadgeType,
+                            userBackgroundColor: userProfile.userBackgroundColor,
                         };
                     })
                 );
@@ -980,7 +998,8 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
                         <ProfileImageContainer>
                             {user.returnWithoutPassword.profilePicture
                             ?<ProfileImage onClick={showFullProfileImageFunction} src={user.returnWithoutPassword.profilePicture} alt="profile"/>
-                            :<ProfileImage ></ProfileImage>}
+                            // user.returnWithoutPassword.userBackgroundColor
+                            :<NoProfilePicCon style={{background: user.returnWithoutPassword.userBackgroundColor}}>{user.returnWithoutPassword.userName[0]}</NoProfilePicCon>}
                         </ProfileImageContainer>
 
                         <ProfileTopIconsContainer>
@@ -1105,18 +1124,24 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
                     {/* posts section */}
 
                     <PostMediaButtonsContainer>
-                        <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(1)}>Posts</PostMediaButton>
-                        <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>setCurrentPostButton(2)}>Media</PostMediaButton>
+                        <PostMediaButton style={{borderBottom: currentPostButton===1&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===1?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>{setCurrentPostButton(1); setShowPosts(true)}}>Posts</PostMediaButton>
+                        <PostMediaButton style={{borderBottom: currentPostButton===2&&'solid .2px var(--twikVibe-light-theme-bg-color)', color: currentPostButton===2?'var(--twikVibe-light-text-color)':'var(--twikvibe-grey-color)'}} onClick={()=>{setCurrentPostButton(2); setShowPosts(false)}}>Media</PostMediaButton>
                     </PostMediaButtonsContainer>
                     
 
 
-
-                    <PostsContainer>
+                    {/* the posts and files section */}
+                    {showPosts
+                    ?<PostsContainer>
                         {loadingPosts
                         ?'loading'
                         :<Posts posts={posts} setPosts={setPosts}/>}
                     </PostsContainer>
+
+                    // the media that include images and videos
+                    :<MediaContainer>
+                    </MediaContainer>}
+                    
                 </InnerProfileContainer>
                 
             </ProfileContainer>}

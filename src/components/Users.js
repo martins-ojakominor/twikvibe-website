@@ -47,6 +47,15 @@ const UserImage = styled.img`
     background: var(--twikvibe-grey-color);
 `;
 
+const NoProfilePicCon = styled.div`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--twikvibe-white-color);
+    border-radius:100%;
+`;
 const UserTextCon = styled.div`
     display:flex;
     flex-direction:column;
@@ -201,7 +210,7 @@ const Users = ({users, setUsers}) => {
                             <UserImageCon>
                                 {/* check if theres a profile picture */}
                                 {!user.profilePicture
-                                    ?<UserImage></UserImage>
+                                    ?<NoProfilePicCon style={{background: user.userBackgroundColor}}>{user.userName[0]}</NoProfilePicCon>
                                     :<UserImage src={user.profilePicture} alt={`profile ${index}`}/>}
                             </UserImageCon>
 

@@ -152,7 +152,8 @@ const Searchpage = ({setShowHeader, setShowPopupMenuButton}) => {
             const subscribers = response.data.returnWithoutPassword.subscribers;
             const hasVerificationBadge = response.data.returnWithoutPassword.hasVerificationBadge;
             const verificationBadgeType = response.data.returnWithoutPassword.verificationBadgeType;
-            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers, hasVerificationBadge: hasVerificationBadge, verificationBadgeType: verificationBadgeType};
+            const userBackgroundColor = response.data.returnWithoutPassword.userBackgroundColor;
+            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers, hasVerificationBadge: hasVerificationBadge, verificationBadgeType: verificationBadgeType, userBackgroundColor: userBackgroundColor};
         } catch (error) {
             
         }
@@ -207,6 +208,7 @@ const Searchpage = ({setShowHeader, setShowPopupMenuButton}) => {
                             subscribers: userProfile.subscribers,
                             hasVerificationBadge: userProfile.hasVerificationBadge,
                             verificationBadgeType: userProfile.verificationBadgeType,
+                            userBackgroundColor: userProfile.userBackgroundColor,
                         };
                     })
                 );

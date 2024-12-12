@@ -1,0 +1,13 @@
+[
+    {
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.example.tegivibe_app",
+        "sha256_cert_fingerprints": [
+          "DE:AE:B4:ED:FC:51:E3:88:8F:05:E7:2E:FB:AB:96:3F:D3:A3:35:65:1B:21:62:08:1B:01:EF:76:E3:94:F0:51"
+        ]
+      }
+    }
+  ]
+  

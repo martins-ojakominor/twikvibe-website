@@ -9,6 +9,12 @@ import { BiArrowBack } from "react-icons/bi";
 import { AiOutlineDollar } from "react-icons/ai";
 import TipUser from "../components/TipUser";
 import { Link } from "react-router-dom";
+import { FaCheck } from "react-icons/fa6";
+import RegularBadge from "../assets/icons/regular_verification_badge.svg";
+import SilverBadge from "../assets/icons/silver_verification_badge.svg";
+import OrganisationBadge from "../assets/icons/business_verification_badge.svg";
+import PrideBadge from "../assets/icons/pride_verification_tag.svg";
+
 
 function detectAndConvertLinks(text) {
     // Regex to match URLs
@@ -171,6 +177,15 @@ const InboxImage = styled.img`
     border-radius: 100%;
 
 `;
+const NoProfilePicCon = styled.div`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--twikvibe-white-color);
+    border-radius:100%;
+`;
 const TextCon = styled.div`
     display: flex;
     flex-direction: column;
@@ -180,6 +195,28 @@ const InboxName = styled.div`
     font-size: 13px;
     font-weight: 600;
     color: var(--twikVibe-light-text-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+`;
+const VerficationImageContainer = styled.div`
+    position: relative;
+    width: 14px;
+    height: 14px;
+`;
+const VerficationImage = styled.img`
+    width: 100%;
+    height:100%;
+`;
+const Check = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
 `;
 const InboxLastMessage = styled.div`
     font-size: 12px;
@@ -483,7 +520,10 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
         userId: null,
         fullName: null,
         profilePicture: null,
-        userName: null
+        subscribers: null,
+        hasVerificationBadge: null,
+        verificationBadgeType: null,
+        userBackgroundColor: null,
     });
     const [messageContent, setMessageContent] = useState('');
     const chatEndRef = useRef(null);
@@ -537,7 +577,11 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
             const userName = response.data.returnWithoutPassword.userName;
             const fullName = response.data.returnWithoutPassword.fullName;
             const profilePicture = response.data.returnWithoutPassword.profilePicture;
-            return {fullName: fullName, profilePicture: profilePicture, userName: userName};
+            const subscribers = response.data.returnWithoutPassword.subscribers;
+            const hasVerificationBadge = response.data.returnWithoutPassword.hasVerificationBadge;
+            const verificationBadgeType = response.data.returnWithoutPassword.verificationBadgeType;
+            const userBackgroundColor = response.data.returnWithoutPassword.userBackgroundColor;
+            return {fullName: fullName, profilePicture: profilePicture, userName: userName, subscribers: subscribers, hasVerificationBadge: hasVerificationBadge, verificationBadgeType: verificationBadgeType, userBackgroundColor: userBackgroundColor};
         } catch (error) {
             
         }
@@ -559,6 +603,10 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
                         userName: userProfile.userName,
                         fullName: userProfile.fullName, // Attach the fetched full name to the chat
                         profilePicture: userProfile.profilePicture, // Attach the fetched full name to the chat
+                        subscribers: userProfile.subscribers,
+                        hasVerificationBadge: userProfile.hasVerificationBadge,
+                        verificationBadgeType: userProfile.verificationBadgeType,
+                        userBackgroundColor: userProfile.userBackgroundColor,
                     };
                 })
             );
@@ -649,13 +697,17 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
         scrollToBottom(); 
     };
     
-    const handleSelectUser = ({userId, profilePicture, fullName, userName}) => {
+    const handleSelectUser = ({userId, profilePicture, fullName, userName, subscribers, hasVerificationBadge, verificationBadgeType, userBackgroundColor}) => {
         setSelectedUser((prevUser)=>({
             ...prevUser,
             userId: userId,
             profilePicture: profilePicture,
             fullName: fullName,
             userName: userName,
+            subscribers: subscribers,
+            hasVerificationBadge: hasVerificationBadge,
+            verificationBadgeType: verificationBadgeType,
+            userBackgroundColor: userBackgroundColor,
         }));
         setMessages([]); // Clear messages when switching user
 
@@ -699,6 +751,10 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
                 profilePicture: null,
                 fullName: null,
                 userName: null,
+                subscribers: null,
+                hasVerificationBadge: null,
+                verificationBadgeType: null,
+                userBackgroundColor: null,
             }))
 
             // show the mobile nav when a user has been unselected
@@ -755,13 +811,30 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
                 :chatList.length && !loading
                 ?<InboxListContainr>
                 {filteredChatList.map((chat, index)=>(
-                    <InboxItem style={{backgroundColor: chat.unreadCount > 0 && chat.lastMessage.receiver===userId ? 'var(--twikVibe-dark-grey-bg)' : 'var(--twikVibe-dark-theme-bg-color)'}} onClick={() => handleSelectUser({userId:chat.userId, fullName: chat.fullName, profilePicture: chat.profilePicture, userName: chat.userName})} key={index}>
+                    <InboxItem style={{backgroundColor: chat.unreadCount > 0 && chat.lastMessage.receiver===userId ? 'var(--twikVibe-dark-grey-bg)' : 'var(--twikVibe-dark-theme-bg-color)'}} onClick={() => handleSelectUser({userId:chat.userId, fullName: chat.fullName, profilePicture: chat.profilePicture, userName: chat.userName, hasVerificationBadge: chat.hasVerificationBadge, verificationBadgeType: chat.verificationBadgeType, userBackgroundColor: chat.userBackgroundColor })} key={index}>
                         <InboxImageAndTextCon>
                             <InboxImageCon>
-                                <InboxImage src={chat.profilePicture} alt="profile"/>
+                                {chat.profilePicture
+                                ?<InboxImage src={chat.profilePicture} alt="profile"/>
+                                :<NoProfilePicCon style={{background: chat.userBackgroundColor}}>{chat.userName[0]}</NoProfilePicCon>}
                             </InboxImageCon>
                             <TextCon>
-                                <InboxName>{shortenText(chat.fullName, 40)}</InboxName>
+                                <InboxName>
+                                    {/* username  */}
+                                    {chat.userName}
+
+
+                                    {/* verification badge */}
+
+                                    {/* check if this user has purchased a verification badge first */}
+                                    {chat.hasVerificationBadge&&
+                                    <VerficationImageContainer>
+
+                                        {/* get the exact verification badge type the user has if they have a verification badge */}
+                                        <VerficationImage src={chat.verificationBadgeType==='regular'?RegularBadge : chat.verificationBadgeType==='silver'?SilverBadge : chat.verificationBadgeType==='organisation'? OrganisationBadge : chat.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
+                                        <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={8}/></Check>
+                                    </VerficationImageContainer>}
+                                </InboxName>
                                 <InboxLastMessage>{shortenText(chat.lastMessage.content,40)}</InboxLastMessage>
                             </TextCon>
                         </InboxImageAndTextCon>
@@ -792,12 +865,24 @@ const Inboxpage = ({setShowHeader, setShowBackButton, setHideMobileNav, deviceWi
                             {/* link to the users profile */}
                             <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${selectedUser.userName}`}>
                                 <ChatHeaderImageCon>
-                                    <ChatHeaderImage src={selectedUser.profilePicture} alt="profile"/>
+                                    {selectedUser.profilePicture
+                                    ?<ChatHeaderImage src={selectedUser.profilePicture} alt="profile"/>
+                                    :<NoProfilePicCon style={{background: selectedUser.userBackgroundColor}}>{selectedUser.userName[0]}</NoProfilePicCon>}
                                 </ChatHeaderImageCon>
                             </Link>
                             <Link style={{color:'var(--twikVibe-light-text-color)'}} className="transparent_click" to={`/@${selectedUser.userName}`}>
-                                <ChatHeaderName> {selectedUser.fullName}</ChatHeaderName>
+                                <ChatHeaderName> {selectedUser.userName}</ChatHeaderName>
                             </Link>
+                            {/* verification badge */}
+
+                            {/* check if this user has purchased a verification badge first */}
+                            {selectedUser.hasVerificationBadge&&
+                            <VerficationImageContainer>
+
+                                {/* get the exact verification badge type the user has if they have a verification badge */}
+                                <VerficationImage src={selectedUser.verificationBadgeType==='regular'?RegularBadge : selectedUser.verificationBadgeType==='silver'?SilverBadge : selectedUser.verificationBadgeType==='organisation'? OrganisationBadge : selectedUser.verificationBadgeType==='pride'?PrideBadge : null} alt="verification badge"/>
+                                <Check><FaCheck color="var(--twikVibe-dark-text-color)" size={8}/></Check>
+                            </VerficationImageContainer>}
                             
                             <ChatHeaderActive></ChatHeaderActive>
                         </ChatHeaderImageAndTextCon>
