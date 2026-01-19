@@ -914,7 +914,7 @@ const ProfilePage = ({setShowHeader, setShowPopupMenuButton}) => {
 
     const handleInputChange = (e)=>{
         const value = e.target.value;
-        setMessageContent(value);
+        setMessageContent   
 
         const maxRows = 5;
 
